@@ -10,10 +10,10 @@ export default defineConfig({
   use: {
     trace: "on",
   },
-
   projects: [
+    // { name: "Auth Setup", testMatch: /authSetup\/.*\.setup\.ts/ },
     {
-      name: "Google Chrome",
+      name: "Tests",
       testMatch: [/.*\.spec\.ts/],
       use: {
         ...devices["Desktop Chrome"],
