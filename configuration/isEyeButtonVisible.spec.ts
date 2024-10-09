@@ -74,6 +74,6 @@ test('using spotlight Search selecting "Configruation" with the help of cursor',
     "passwordMaskIcon.png"
   );
   await expect(
-    page.locator("data-test-id=toggle-password-visibility")
+    page.locator("data-test-id=password-visibility-icon")
   ).toBeHidden();
 });
