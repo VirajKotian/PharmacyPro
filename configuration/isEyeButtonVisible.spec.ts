@@ -16,7 +16,7 @@ test("using Home Page's Header", async ({ page }) => {
     "passwordMaskIcon.png"
   );
   await expect(
-    page.locator("data-test-id=toggle-password-visibility")
+    page.locator("data-test-id=password-visibility-icon")
   ).toBeHidden();
 });
 
@@ -45,7 +45,7 @@ test("using spotlight Search with only keyboard", async ({ page }) => {
     "passwordMaskIcon.png"
   );
   await expect(
-    page.locator("data-test-id=toggle-password-visibility")
+    page.locator("data-test-id=password-visibility-icon")
   ).toBeHidden();
 });
 
