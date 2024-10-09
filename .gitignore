@@ -35,3 +35,6 @@ playwright/.auth
 
 
 playwright/.auth
+node_modules/
+/blob-report/
+/playwright/.cache/
