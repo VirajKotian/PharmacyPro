@@ -35,4 +35,5 @@ test('test', async ({ page }) => {
   await page.getByLabel('EAN/Barcode').press('Tab');
   await page.getByLabel('Limit').press('Tab');
   await page.getByLabel('Start Date').press('ControlOrMeta+Enter');
+  await page.close();
 });

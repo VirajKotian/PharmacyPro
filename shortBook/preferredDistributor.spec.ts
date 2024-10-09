@@ -26,4 +26,5 @@ test('test', async ({ page }) => {
   await page.getByLabel('Preferred Purchased').press('ArrowDown');
   await page.getByLabel('Preferred Purchased').press('Enter');
   await page.getByLabel('Start Date').press('ControlOrMeta+Enter');
+  await page.close();
 });

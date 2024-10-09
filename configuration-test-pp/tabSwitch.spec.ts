@@ -40,4 +40,5 @@ test('test', async ({ page }) => {
   await page.getByLabel('Set Number of Days for Report').press('Alt+7');
   await page.getByRole('button', { name: 'Allow' }).press('Alt+6');
   await page.getByLabel('Imap Host').press('Alt+5');
+  await page.close();
 });
