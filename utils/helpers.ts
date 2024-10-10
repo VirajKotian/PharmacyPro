@@ -1,5 +1,5 @@
 const login = async ({ page }) => {
-  await page.goto("http://localhost:3000/terminal/asd");
+  await page.goto("http://localhost:3000/terminal/mayur");
   await page.goto("http://localhost:3000/login");
   await page.getByLabel("Open").click();
   await page.getByRole("option", { name: "admin" }).click();

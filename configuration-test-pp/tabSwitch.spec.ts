@@ -1,14 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { login } from '../utils/helpers';
 
 test('test', async ({ page }) => {
-  await page.goto('http://localhost:3000/terminal/mayur');
-  await page.goto('http://localhost:3000/login');
-  await page.getByLabel('Username').fill('admin');
-  await page.getByRole('combobox', { name: 'Username' }).press('Enter');
-  await page.getByPlaceholder('Password').fill('pharmapro');
-  await page.getByPlaceholder('Password').press('Enter');
-  await page.getByPlaceholder('Retailer Code').fill('MAHESH');
-  await page.getByRole('button', { name: 'Login Enter' }).click();
+  await login({ page });
   await expect(page.getByLabel('Configuration')).toBeVisible();
   await page.getByLabel('Configuration').click();
   await page.getByPlaceholder('Password').fill('PharmacyPr0@1');
