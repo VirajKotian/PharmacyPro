@@ -1,19 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { login } from "../utils/helpers";
+
 let page;
-test("Testing Shortcut (Ctrl + O) on Sales Page", async ({ browser }) => {
+test.beforeAll("login", async ({ browser }) => {
   page = await browser.newPage();
-  await page.goto("http://localhost:3000/terminal/mahesh");
+  login({ page });
+});
 
-  await page.getByLabel("Username").click();
-  await page.getByRole("combobox", { name: "Username" }).fill("admin");
-  await page.getByRole("combobox", { name: "Username" }).press("Enter");
-  await page.getByPlaceholder("Password").click();
-  await page.getByPlaceholder("Password").fill("pharmapro");
-  await page.getByPlaceholder("Retailer Code").click();
-  await page.getByPlaceholder("Retailer Code").fill("MAHESH");
-
-  await page.getByPlaceholder("Retailer Code").press("Enter");
-
+test("Testing Shortcut (Ctrl + O) on Sales Page", async ({ browser }) => {
   await page.getByPlaceholder("Search products you want to").click();
   await page.getByPlaceholder("Search products you want to").fill("dolo");
   await page.waitForTimeout(500);
