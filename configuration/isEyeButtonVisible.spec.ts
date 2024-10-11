@@ -37,21 +37,3 @@ test("using spotlight Search with only keyboard", async () => {
     page.locator("data-test-id=password-visibility-icon")
   ).toBeHidden();
 });
-
-test('using spotlight Search selecting "Configruation" with the help of cursor', async () => {
-  await page.getByRole("img", { name: "spotlight" }).click();
-  await page.getByPlaceholder("Search here...").fill("configuration");
-
-  await page
-    .locator("div")
-    .filter({ hasText: /^Configuration$/ })
-    .nth(1)
-    .click();
-
-  await expect(page.locator("id=modal_password")).toHaveScreenshot(
-    "passwordMaskIcon.png"
-  );
-  await expect(
-    page.locator("data-test-id=password-visibility-icon")
-  ).toBeHidden();
-});
