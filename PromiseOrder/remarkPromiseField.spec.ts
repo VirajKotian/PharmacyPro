@@ -13,11 +13,13 @@ test('test', async ({ page }) => {
   await page.getByPlaceholder('Search to add product').fill('s');
   await page.getByPlaceholder('Search to add product').press('ArrowDown');
   await page.getByPlaceholder('Search to add product').press('ArrowDown');
+  await page.waitForTimeout(2000);
   await page.getByPlaceholder('Search to add product').press('Enter');
   await expect(page.locator('div').filter({ hasText: /^Remarks$/ })).toBeVisible();
   await page.locator('#remarks').click();
   await page.locator('#remarks').fill('sorry');
   await page.locator('#remarks').press('Tab');
+  await page.waitForTimeout(2000);
   await page.getByRole('button', { name: 'Promise Order Ctrl S' }).press('Enter');
-  await page.close();
+  // await page.close();
 });

@@ -13,11 +13,11 @@ test('test', async ({ page }) => {
   await page.getByRole('button', { name: 'Alt F Filter' }).click();
   await page.getByLabel('Start Date').fill('09/01/2023');
   await expect(page.getByLabel('Prior Purchased Distributor', { exact: true })).toBeVisible();
-  // await page.getByLabel('Prior Purchased Distributor', { exact: true }).click();
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).fill('a');
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
+  await page.waitForTimeout(2000);
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('Enter');
   await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('Tab');
   await page.getByLabel('Preferred Purchased').press('Tab');
@@ -28,5 +28,5 @@ test('test', async ({ page }) => {
   await page.getByLabel('EAN/Barcode').press('Tab');
   await page.getByLabel('Limit').press('Tab');
   await page.getByLabel('Start Date').press('ControlOrMeta+Enter');
-  await page.close();
+  // await page.close();
 });
