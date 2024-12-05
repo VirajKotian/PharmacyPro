@@ -9,7 +9,7 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
-    "@playwright/test": "^1.45.1",
+    "@playwright/test": "^1.47.2",
     "@types/node": "^20.14.10",
     "monocart-reporter": "^2.6.5"
   },

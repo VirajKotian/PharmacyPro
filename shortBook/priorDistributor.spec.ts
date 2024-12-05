@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+import { login } from '../utils/helpers';
+
+test('test', async ({ page }) => {
+  await login({ page });
+  await expect(page.getByLabel('Spotlight')).toBeVisible();
+  await page.getByLabel('Spotlight').click();
+  await expect(page.locator('div').filter({ hasText: /^Reports$/ }).first()).toBeVisible();
+  await page.getByText('Reports').click();
+  await expect(page.locator('div').filter({ hasText: /^Short Book$/ }).first()).toBeVisible();
+  await page.locator('div').filter({ hasText: /^Short Book$/ }).first().click();
+  await expect(page.locator('#grid_reports').getByText('Prior Purchased Distributor')).toBeVisible();
+  await page.getByRole('button', { name: 'Alt F Filter' }).click();
+  await page.getByLabel('Start Date').fill('09/01/2023');
+  await expect(page.getByLabel('Prior Purchased Distributor', { exact: true })).toBeVisible();
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).fill('a');
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('ArrowDown');
+  await page.waitForTimeout(2000);
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('Enter');
+  await page.getByLabel('Prior Purchased Distributor', { exact: true }).press('Tab');
+  await page.getByLabel('Preferred Purchased').press('Tab');
+  await page.getByLabel('Req.Qty').press('Tab');
+  await page.getByLabel('Rack1').press('Tab');
+  await page.getByLabel('Rack2').press('Tab');
+  await page.getByLabel('Terminal').press('Tab');
+  await page.getByLabel('EAN/Barcode').press('Tab');
+  await page.getByLabel('Limit').press('Tab');
+  await page.getByLabel('Start Date').press('ControlOrMeta+Enter');
+  // await page.close();
+});
