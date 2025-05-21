@@ -1,0 +1,113 @@
+import { APIRequestContext } from "playwright";
+import { APiEndpoints } from "../constants/api-endpoints";
+import { faker, he } from "@faker-js/faker";
+import { purchaseMedicineRequestBody } from "../request-body/purchase-medicine";
+
+const headers = {
+  terminal: `SERVER`, // it can be any string, but it should not be null or undefined
+  Origin: process.env.PORTAL_URL!,
+};
+
+export const getRandomAvailableMedicine = async (
+  request: APIRequestContext,
+  token: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.MEDICINE_SEARCH}`,
+    {
+      params: {
+        searchByGeneric: true,
+        limit: 80,
+      },
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  if (responseJson.status === "success" && responseJson.result.length > 0) {
+    const validMedicines = responseJson.result.filter(
+      (medicine: any) =>
+        medicine.medicineNameDetailed &&
+        !medicine.medicineNameDetailed.includes("%")
+    );
+    const randomIndex = Math.floor(Math.random() * validMedicines.length);
+    const randomMedicine = validMedicines[randomIndex];
+    return randomMedicine;
+  }
+};
+
+export const getDistributorDetails = async (
+  request: APIRequestContext,
+  token: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.GET_DISTRIBUTOR}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+
+  if (
+    responseJson.result.count === 0 ||
+    responseJson.result.rows.length === 0
+  ) {
+    const getResponse = await request.post(
+      `${APiEndpoints.BASE_URL}${APiEndpoints.ADD_DISTRIBUTOR}`,
+      {
+        data: { distributorName: faker.person.firstName() },
+        headers: {
+          ...headers,
+          token: `${token}`,
+        },
+      }
+    );
+    const responseJson = await getResponse.json();
+    return responseJson.result;
+  } else {
+    return responseJson.result.rows[0];
+  }
+};
+
+export const purchaseMedicine = async (
+  request: APIRequestContext,
+  token: string,
+  medicineId: string,
+  distributorId: string
+) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.PURCHASE_MEDICINE}`,
+    {
+      data: purchaseMedicineRequestBody(medicineId, distributorId),
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const purchaseMedicineResponse = await getResponse.json();
+  return purchaseMedicineResponse.result;
+};
+
+export const getBatchDetails = async (
+  request: APIRequestContext,
+  token: string,
+  batchId: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.BATCH_SEARCH}?id=${batchId}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const batchDetailsResponse = await getResponse.json();
+  return batchDetailsResponse.result;
+};
