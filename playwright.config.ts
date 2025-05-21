@@ -1,35 +1,66 @@
+import { tr } from "@faker-js/faker";
 import { defineConfig, devices } from "@playwright/test";
+import fs from "fs/promises";
+import path from "path";
 
 export default defineConfig({
-  testDir: "./",
-  timeout: 60 * 2000,
-  fullyParallel: false,
+  //testDir: './QuestionType',
+  snapshotPathTemplate:
+    "{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}{ext}",
+  testDir: "./src",
+  timeout: 30 * 1000,
+  fullyParallel: true,
+  /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   workers: 1,
+  globalSetup: "./src/session/global-setup.ts",
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    [
+      "monocart-reporter",
+      {
+        name: "PharmacyPro Test Report",
+        outputFile: "./test-results/report.html",
+        onEnd: async (reportData, helper) => {
+          const keysToExtract = [
+            "tests",
+            "passed",
+            "failed",
+            "flaky",
+            "skipped",
+          ];
+          const obj = JSON.parse(
+            await fs.readFile(path.resolve(reportData.jsonPath), "utf8")
+          );
+
+          const filteredJson = Object.fromEntries(
+            Object.entries(obj["summary"]).filter(([key]) =>
+              keysToExtract.includes(key)
+            )
+          );
+        },
+      },
+    ],
+  ],
   use: {
+    headless: true,
+    video: "retain-on-failure",
+    launchOptions: {
+      args: ["--window-position=0,0"],
+    },
     trace: "on",
   },
   projects: [
-    // { name: "Auth Setup", testMatch: /authSetup\/.*\.setup\.ts/ },
     {
-      name: "Tests",
+      name: "Google Chrome",
       testMatch: [/.*\.spec\.ts/],
       use: {
         ...devices["Desktop Chrome"],
         channel: "chrome",
         viewport: { width: 1324, height: 620 },
-        // storageState: "playwright/.auth/user.json",
       },
-      //   dependencies: ["Auth Setup"],
     },
   ],
-
-  expect: {
-    toMatchSnapshot: {
-      threshold: 0.3,
-      maxDiffPixels: 1602,
-      maxDiffPixelRatio: 0.2,
-    },
-  },
 });
