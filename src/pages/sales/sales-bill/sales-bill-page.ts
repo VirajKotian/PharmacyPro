@@ -1,26 +1,56 @@
-import { expect, Page } from "@playwright/test";
-import { commonLocator } from "../../common/locator";
+import { APIRequest, APIRequestContext, expect, Page } from "@playwright/test";
+import { billSummary, errorMessageList, gstValues, multiPaymentModes, patientConstants, salesColumns, searchConstants, warnMessageList, } from "../../../constants/test-constant";
+import {
+  searchAndAddMedicine,
+  toastMessageSelector,
+  footerSelectors,
+  paymentDetails,
+  billSummarySelectors,
+  salesPromiseOrderLocator,
+} from "./locator";
+import { getFormattedDate, scrollHorizontally } from "../../../utils/user-data";
+import { APiEndpoints } from "../../../constants/api-endpoints";
 import {
   addBatchAutoComplete,
   salesGridLocator,
-  searchAndAddMedicine,
   salesBatchSelect,
   getMedicineStockSelector,
   salesActorLocator,
   editPatientLocator,
   patientAutocompleteLocator,
+  salesBillFooterSelectors,
+  patientProfileSelector,
+  doctorSelectors,
+  addServiceItemSelectors,
+  patientselectors,
+  prescriptionSelectors,
+  doctorLocator,
 } from "./locator";
 import {
-  errorMessageList,
-  searchConstants,
+  searchMessage,
+  successMessageList,
 } from "../../../constants/test-constant";
-import { CommonFieldPage } from "../../common/common-page";
 import { fakerUtils } from "../../../utils/faker";
+import { MODULE_NAME } from "../../../constants/enums";
+import { expectRoundedTextMatch } from "../../../utils/user-data";
+import { CommonFieldPage } from "../../common/common-page";
+import { commonLocator } from "../../common/locator";
+import { constantData } from "../../../constants/test-data";
+import {
+  getDistributorDetails,
+  getRandomAvailableMedicine,
+  purchaseMedicine,
+} from "../../../utils/medicine-api";
 export class SalesBillPage {
   readonly page: Page;
+  readonly commonFieldPage: CommonFieldPage;
+  readonly discPer = 'discPer';
+  readonly quantity = 'quantity';
+  readonly medicineName = 'medicineNameDetailed';
 
   constructor(page: Page) {
     this.page = page;
+    this.commonFieldPage = new CommonFieldPage(page);
   }
 
   getCommonLocator = () => {
@@ -35,20 +65,75 @@ export class SalesBillPage {
       ),
     };
   };
-
   getSearchAndAddMedicineLocator = () => {
     return {
       source_product_search: this.page.getByPlaceholder(
         searchConstants().SALES_BILL_SEARCH_FIELD
       ),
+      searchField: this.page.locator(searchAndAddMedicine.SEARCH_FIELD).nth(1),
+      searchProduct: this.page.getByPlaceholder(
+        searchAndAddMedicine.SEARCH_PRODUCT
+      ),
+      column_header: this.page.locator(searchAndAddMedicine.COLUMN_HEADER),
+      medicineList: this.page.locator(
+        searchAndAddMedicine.SEARCHED_MEDICINE_LIST
+      ),
+      first_highlighted_product: this.page
+        .locator(searchAndAddMedicine.FIRST_HIGHLIGHTED_PRODUCT)
+        .nth(1)
+        .locator(".."),
+      salesMedicineContainer: this.page
+        .getByTestId(searchAndAddMedicine.SALES_MEDICINE_CONTAINER)
+        .first(),
+      added_product: this.page.locator(searchAndAddMedicine.ADDED_PRODUCT),
+      product_name: this.page.locator(searchAndAddMedicine.ADDED_PRODUCT_NAME),
       medicine_details: this.page.getByTestId(
         searchAndAddMedicine.FIRST_MEDICINE_DETAIL
       ),
+      add_new_batch: this.page.getByTestId(searchAndAddMedicine.ADD_NEW_BATCH),
+      add_button: this.page.getByTestId(searchAndAddMedicine.ADD_BUTTON),
+      batchSearchField: this.page.getByTestId(
+        searchAndAddMedicine.BATCH_SEARCH_Field
+      ),
+      batchField: (index) =>
+        this.page.locator(searchAndAddMedicine.BATCH).nth(index),
+      batch_input: this.page
+        .locator(searchAndAddMedicine.BATCH)
+        .locator("input")
+        .nth(1),
+      qtyField: (index) =>
+        this.page.locator(searchAndAddMedicine.QUANTITY).nth(index),
+      qtyInput: this.page
+        .locator(searchAndAddMedicine.QUANTITY)
+        .locator("input")
+        .nth(1),
+      barCodeField: (index) =>
+        this.page.locator(searchAndAddMedicine.BARCODE).nth(index),
+      expiryDateField: (index) =>
+        this.page.locator(searchAndAddMedicine.EXPIRY).nth(index),
+      mrpField: (index) =>
+        this.page.locator(searchAndAddMedicine.MRP).nth(index),
+      gstField: (index) =>
+        this.page.locator(searchAndAddMedicine.GST).nth(index),
+      column_checkbox: this.page.locator(searchAndAddMedicine.COLUMN_CHECKBOX),
+      select_all: this.page
+        .locator(searchAndAddMedicine.COLUMN_CHECKBOX)
+        .first(),
+      column_button: this.page.getByRole("button", {
+        name: searchAndAddMedicine.COLUMN_BUTTON,
+      }),
+      search_substitute_medicine: this.page.getByRole("textbox", {
+        name: searchAndAddMedicine.SEARCH_SUBSTITUTE_MEDICINE,
+      }),
+      newMedicineSearch: this.page.locator(
+        searchAndAddMedicine.NEW_MEDICINE_SEARCH
+      ),
+      currentStock: this.page.locator(searchAndAddMedicine.CURRENT_STOCK),
+      marginField: (index) =>
+        this.page.locator(searchAndAddMedicine.MARGIN_FIELD(index)),
       first_highlighted_medicine: this.page
         .locator(searchAndAddMedicine.FIRST_HIGHLIGHTED_MEDICINE)
         .first(),
-      add_new_batch: this.page.getByTestId(searchAndAddMedicine.ADD_NEW_BATCH),
-      add_button: this.page.getByTestId(searchAndAddMedicine.ADD_BUTTON),
       batch_search_table: this.page.getByTestId(
         searchAndAddMedicine.BATCH_SEARCH_TABLE
       ),
@@ -61,9 +146,6 @@ export class SalesBillPage {
       selected_items_checkbox: this.page.locator(
         salesGridLocator.SELECTED_ITEMS_CHECKBOX
       ),
-      searched_field_row_id: this.page.getByTestId(
-        searchAndAddMedicine.SEARCHED_FIELD_ROW_ID
-      ),
       selected_medicine_first_row: this.page.getByTestId(
         searchAndAddMedicine.SELECTED_MEDICINE_FIRST_ROW
       ),
@@ -73,6 +155,98 @@ export class SalesBillPage {
       sales_medicine_autocomplete: this.page.getByTestId(
         searchAndAddMedicine.SALES_MEDICINE_AUTOCOMPLETE
       ),
+      orderList: this.page.locator(searchAndAddMedicine.ORDER_LIST),
+    };
+  };
+
+  getBillSummaryLocators = () => {
+    return {
+      billSummaryContainer: this.page.getByTestId(
+        billSummarySelectors.BILL_SUMMARY_CONTAINER
+      ),
+      expiryAlertImage: this.page.locator(
+        billSummarySelectors.EXPIRY_ALERT_IMAGE
+      ),
+      billDetailButton: this.page.getByTestId(
+        billSummarySelectors.BILL_DETAIL_BUTTON
+      ),
+      billSummaryFieldsAndValues: this.page.locator(
+        billSummarySelectors.BILL_SUMMARY_FIELDS_AND_VALUES
+      ),
+    };
+  };
+
+  getPaymentDetailsLocators = () => {
+    return {
+      viewPaymentModesButton: this.page.getByRole("button", {
+        name: paymentDetails.VIEW_PAYMENT_MODES,
+      }),
+      paymentModeAmount: this.page
+        .locator(paymentDetails.PAYMENT_MODE_AMOUNT)
+        .nth(1),
+      paymentModeInSalesOrder: this.page
+        .locator(paymentDetails.SALES_ORDER_PAYMENT_MODE)
+        .nth(1),
+      refPaymentIdInsalesOrder: this.page
+        .locator(paymentDetails.SALES_ORDER_REFERENCE_PAYMENT_ID)
+        .nth(1),
+      chequeNumber: this.page.getByRole("textbox", {
+        name: paymentDetails.CHEQUE_NUMBER,
+      }),
+      payeeName: this.page.getByRole("textbox", {
+        name: paymentDetails.PAYEE_NAME,
+      }),
+      bankName: this.page.getByRole("textbox", {
+        name: paymentDetails.BANK_NAME,
+      }),
+      chequeDate: this.page.getByRole("textbox", {
+        name: paymentDetails.CHEQUE_DATE,
+      }),
+      accountNumber: this.page.getByRole("textbox", {
+        name: paymentDetails.ACCOUNT_NUMBER,
+      }),
+      ifscCode: this.page.getByRole("textbox", {
+        name: paymentDetails.IFSC_CODE,
+      }),
+      multiPaymentMode: this.page.locator(paymentDetails.MULTI_PAYMENT_MODE),
+      viewPaymentModes: this.page.locator(paymentDetails.VIEW_PAYMENT_MODES),
+      salesOrderPaymentMode: this.page.locator(paymentDetails.SALES_ORDER_PAYMENT_MODE),
+      salesOrderReferencePaymentId: this.page.locator(paymentDetails.SALES_ORDER_REFERENCE_PAYMENT_ID),
+      patientContactNumber: this.page.locator(paymentDetails.PATIENT_CONTACT_NUMBER),
+
+    }
+  }
+
+
+  getToastMessageLocators = () => {
+    return {
+      error_toast_message: this.page
+        .locator(toastMessageSelector.TOAST_ERROR_MESSAGE)
+        .locator(".."),
+      warn_toast_message: this.page
+        .locator(toastMessageSelector.TOAST_WARN_MESSAGE)
+        .locator(".."),
+      success_toast_message: this.page
+        .locator(toastMessageSelector.TOAST_SUCCESS_MESSAGE)
+        .locator(".."),
+    };
+  };
+
+  getFooterLocators = () => {
+    return {
+      returnButton: this.page.getByTestId(footerSelectors.RETURN_BUTTON),
+      delete_button: this.page.locator(footerSelectors.DELETE_BUTTON),
+      exit_button: this.page.locator(footerSelectors.EXIT_BUTTON),
+      close_tab: this.page.locator(footerSelectors.CLOSE_TAB),
+      paymentMode: this.page.locator(footerSelectors.PAYMENT_MODE),
+      saveBill: this.page.locator(footerSelectors.SAVEBILL),
+      refPaymentId: this.page.locator(footerSelectors.REFERENCE_PAYMENT_ID),
+      listbox: this.page.locator(footerSelectors.LISTBOX),
+      extraDiscount: this.page.locator(footerSelectors.EXTRA_DISCOUNT),
+      billLevelDiscountPercent: this.page.locator(
+        footerSelectors.DISCOUNT_PERCENT
+      ),
+      roundedTotal: this.page.locator(footerSelectors.ROUNDED_TOTAL),
     };
   };
 
@@ -115,6 +289,10 @@ export class SalesBillPage {
         salesActorLocator.DELIVERY_AGENT_INPUT
       ),
       patient_input: this.page.getByTestId(salesActorLocator.PATIENT_INPUT),
+      edit_patient_icon: this.page.getByTestId(
+        salesActorLocator.EDIT_PATIENT_ICON
+      ),
+      discount_input: this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT),
       save_bill_button: this.page.getByTestId(
         salesActorLocator.SAVE_BILL_BUTTON
       ),
@@ -123,28 +301,335 @@ export class SalesBillPage {
 
   getPatientEditLocator = () => {
     return {
+      edit_patient_container: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_CONTAINER
+      ),
+      edit_patient_general_tab: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_GENERAL_TAB
+      ),
       edit_patient_name_input: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_NAME_INPUT
       ),
       edit_patient_number_input: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_NUMBER_INPUT
       ),
+      edit_patient_discount_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_DISCOUNT_INPUT
+      ),
+      edit_patient_address_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_ADDRESS_INPUT
+      ),
       edit_patient_save_button: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_SAVE_BUTTON
+      ),
+      edit_patient_tb_details_checkbox: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_TB_DETAILS_CHECKBOX
+      ),
+      edit_patient_tb_details_tab: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_TB_DETAILS_TAB
+      ),
+      edit_patient_father_husband_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_FATHER_HUSBAND_INPUT
+      ),
+      edit_patient_registration_no_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_REGISTRATION_NO_INPUT
+      ),
+      edit_patient_diagnosed_on_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_DIAGNOSED_ON_INPUT
+      ),
+      edit_patient_treatment_from_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_TREATMENT_FROM_INPUT
+      ),
+      edit_patient_prescription_date_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_PRESCRIPTION_DATE_INPUT
+      ),
+      edit_patient_dispensing_medium_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_DISPENSING_MEDIUM_INPUT
+      ),
+      edit_patient_dispensing_days_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_DISPENSING_DAYS_INPUT
+      ),
+      edit_patient_treating_medical_input: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_TREATING_MEDICAL_INPUT
       ),
     };
   };
 
-  getPatientAutocompleteLocator = (patientName?: string) => {
+  getPatientAutocompleteLocator = (personName?: string) => {
     return {
       patient_autocomplete: this.page.getByTestId(
         patientAutocompleteLocator.PATIENT_AUTOCOMPLETE
       ),
       patient_search_table_add_option: this.page.getByRole("gridcell", {
-        name: `+Add ${patientName}`,
+        name: `+Add ${personName}`,
       }),
+      no_patient_details_container: this.page.getByTestId(
+        patientAutocompleteLocator.NO_PATIENT_DETAILS_CONTAINER
+      ),
+      new_patient_text: this.page.getByTestId(
+        patientAutocompleteLocator.NEW_PATIENT_TEXT
+      ),
+      new_patient_image: this.page.getByTestId(
+        patientAutocompleteLocator.NEW_PATIENT_IMAGE
+      ),
     };
   };
+
+  getDoctorLocator = () => {
+    return {
+      doctor_search_field: this.page.getByTestId(
+        doctorLocator.SEARCH_DOCTOR_FIELD
+      ),
+      doctor_search_autocomplete: this.page.getByTestId(
+        doctorLocator.SEARCH_DOCTOR_AUTOCOMPLETE
+      ),
+      doctor_details: this.page.getByTestId(doctorLocator.DOCTOR_DETAILS),
+      new_doctor_message: this.page.getByTestId(
+        doctorLocator.NEW_DOCTOR_MESSAGE
+      ),
+      first_highlighted_doctor: this.page.getByTestId(
+        doctorLocator.FIRST_HIGHLIGHTED_DOCTOR
+      ),
+      edit_doctor_button: this.page.getByTestId(
+        doctorLocator.EDIT_DOCTOR_BUTTON
+      ),
+      save_doctor_button: this.page.getByTestId(
+        doctorLocator.SAVE_DOCTOR_BUTTON
+      ),
+      doctor_name_input: this.page.getByTestId(doctorLocator.DOCTOR_NAME_INPUT),
+      doctor_address_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_ADDRESS_INPUT
+      ),
+      doctor_pincode_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_PINCODE_INPUT
+      ),
+      doctor_mobile_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_MOBILE_INPUT
+      ),
+      doctor_hospital_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_HOSPITAL_INPUT
+      ),
+      doctor_qualification_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_QUALIFICATION_INPUT
+      ),
+      doctor_licence_no_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_LICENCE_NO_INPUT
+      ),
+      doctor_speciality_input: this.page.getByTestId(
+        doctorLocator.DOCTOR_SPECIALITY_INPUT
+      ),
+      add_doctor_autocomplete: this.page.getByTestId(
+        doctorLocator.ADD_DOCTOR_AUTOCOMPLETE
+      ),
+      add_doctor_button: this.page.getByTestId(doctorLocator.ADD_DOCTOR_BUTTON),
+      doctor_update_success_toast: this.page.getByTestId(
+        doctorLocator.DOCTOR_UPDATE_SUCCESS_TOAST
+      ),
+    };
+  };
+  getSalesBillFooterLocators = () => {
+    return {
+      patientName: this.page.locator(salesBillFooterSelectors.PATIENT_NAME),
+      doctorName: this.page.locator(salesBillFooterSelectors.DOCTOR_NAME),
+      discountPercent: this.page.locator(
+        salesBillFooterSelectors.DISCOUNT_PERCENT
+      ),
+      extraDiscount: this.page.locator(salesBillFooterSelectors.EXTRA_DISCOUNT),
+      invoiceNumber: this.page.locator(salesBillFooterSelectors.INVOICE_NUMBER),
+      date: this.page.locator(salesBillFooterSelectors.DATE),
+      fulfillmentMethod: this.page.locator(
+        salesBillFooterSelectors.FULLFILLMENT_METHOD
+      ),
+      remarks: this.page.locator(salesBillFooterSelectors.REMARKS),
+      nextOrderDays: this.page.locator(
+        salesBillFooterSelectors.NEXT_ORDER_DAYS
+      ),
+      paymentMode: this.page.locator(salesBillFooterSelectors.PAYMENT_MODE),
+      paymentModeOptions: this.page.locator(
+        salesBillFooterSelectors.PAYMENT_MODE_OPTIONS
+      ),
+      prescription: this.page.locator(salesBillFooterSelectors.PRESCRIPTION),
+      scheduleOrder: this.page.locator(salesBillFooterSelectors.SCHEDULE_ORDER),
+      additionalShortcutLabels: this.page.locator(
+        salesBillFooterSelectors.ADDITIONAL_SHORTCUT_LABELS
+      ),
+      patientProfile: this.page.locator(
+        salesBillFooterSelectors.PATIENT_PROFILE
+      ),
+      lastSavedBill: this.page.locator(
+        salesBillFooterSelectors.LAST_SAVED_BILL
+      ),
+      datePicker: this.page.getByTestId(salesBillFooterSelectors.DATE_PICKER),
+      disabledDate: this.page.locator(salesBillFooterSelectors.DISABLED_DATE),
+    };
+  };
+
+  getPatientLocators = () => {
+    return {
+      patientSearch: this.page.locator(patientselectors.PATIENTSEARCH),
+      patientContextMenu: this.page.locator(
+        patientselectors.PATIENT_CONTEXT_MENU
+      ),
+      progressBar: (index) => this.page.locator(patientselectors.PROGRESS_BAR).nth(index),
+      firstAddedPatient: this.page.locator(
+        patientselectors.FIRST_ADDED_PATIENT
+      ),
+      addPatientLogo: this.page.locator(patientselectors.ADD_PATIENT_LOGO),
+      patientSaveButton: this.page.locator(
+        patientselectors.PATIENT_SAVE_BUTTON
+      ),
+      salesOrderPayeeName: this.page
+        .locator(patientselectors.SALES_ORDER_PAYEE_NAME)
+        .nth(1),
+      salesOrderBankName: this.page
+        .locator(patientselectors.SALES_ORDER_BANK_NAME)
+        .nth(1),
+      salesOrderNetTotal: (index) =>
+        this.page.locator(patientselectors.SALES_ORDER_NET_TOTAL).nth(index),
+    };
+  };
+
+  getPatientProfileLocators = () => {
+    return {
+      header: this.page.locator(patientProfileSelector.HEADER),
+      headerSectionsLabels: this.page.locator(
+        patientProfileSelector.HEADER_SECTIONS_LABELS
+      ),
+      shortcutLabels: this.page.locator(patientProfileSelector.SHORTCUT_LABELS),
+      columnsList: this.page.locator(patientProfileSelector.COLUMNS_LIST),
+      doctorList: this.page.locator(patientProfileSelector.DOCTOR_LIST),
+      invoiceNumberList: this.page.locator(
+        patientProfileSelector.INVOICE_NUMBER_LIST
+      ),
+      roundOffList: this.page.locator(patientProfileSelector.ROUND_OFF_LIST),
+      extraDiscountList: this.page.locator(
+        patientProfileSelector.EXTRA_DISCOUNT_LIST
+      ),
+      discountList: this.page.locator(patientProfileSelector.DISCOUNT_LIST),
+      orderDateList: this.page.locator(patientProfileSelector.ORDER_DATE_LIST),
+      paymentMode: this.page.locator(patientProfileSelector.PAYMENT_MODE),
+      netAmount: this.page.locator(patientProfileSelector.NET_AMOUNT),
+      remarksList: this.page.locator(patientProfileSelector.REMARKS_LIST),
+      scheduleOrderId: this.page.locator(patientProfileSelector.SCHEDULE_ORDER_ID),
+      scheduleStartDate: this.page.locator(patientProfileSelector.SCHEDULE_START_DATE),
+      scheduleEndDate: this.page.locator(patientProfileSelector.SCHEDULE_END_DATE),
+      scheduleProduct: this.page.locator(patientProfileSelector.SCHEDULE_PRODUCTS),
+      productList: this.page.locator(patientProfileSelector.PRODUCT_LIST),
+      soldQuantityList: this.page.locator(patientProfileSelector.SOLD_QUANTITY_LIST),
+      lastPurchaseDateList: this.page.locator(patientProfileSelector.LAST_PURCHASE_DATE_LIST),
+      frequencyList: this.page.locator(patientProfileSelector.FREQUENCY_LIST),
+      last5Invoice: this.page.locator(patientProfileSelector.LAST_5_INVOICE),
+      quantity: this.page.locator(patientProfileSelector.QUANTITY),
+      loose: this.page.locator(patientProfileSelector.LOOSE),
+      status: this.page.locator(patientProfileSelector.STATUS),
+      promiseOrderDate: this.page.locator(patientProfileSelector.PROMISE_ORDER_DATE),
+      promiseOrderCheckbox: this.page.locator(patientProfileSelector.PROMISE_ORDER_CHECKBOX),
+    };
+  };
+
+  getDoctorLocators = () => {
+    return {
+      doctorSpeciality: this.page.locator(doctorSelectors.DOCTOR_SPECIALITY),
+      firstAddedDoctor: this.page.locator(doctorSelectors.FIRST_ADDED_DOCTOR),
+      addDoctorLogo: this.page.locator(doctorSelectors.ADD_DOCTOR_LOGO),
+    };
+  };
+
+  getAddServiceItemLocators = () => {
+    return {
+      addServiceItemLabels: this.page.locator(
+        addServiceItemSelectors.ADD_SERVICE_ITEM_LABELS
+      ),
+      addServiceItemValues: this.page.locator(
+        addServiceItemSelectors.ADD_SERVICE_ITEM_VALUES
+      ),
+      serviceItemDropdown: this.page.locator(
+        addServiceItemSelectors.SERVICE_ITEM_DROPDOWN
+      ),
+      addRowButton: this.page.locator(addServiceItemSelectors.ADD_ROW_BUTTON),
+      saveButton: this.page.locator(addServiceItemSelectors.SAVE_BUTTON),
+      mrp: this.page.locator(addServiceItemSelectors.MRP),
+      gst: this.page.locator(addServiceItemSelectors.GST),
+    };
+  };
+
+  getPrescriptionLocators = () => {
+    return {
+      staticPrescription: this.page.locator(
+        prescriptionSelectors.STATIC_PRESCRIPTION
+      ),
+      noPrescriptionTitle: this.page.locator(
+        prescriptionSelectors.NO_PRESCRIPTION_TITLE
+      ),
+      noPrescriptionSubTitle: this.page.locator(
+        prescriptionSelectors.NO_PRESCRIPTION_SUB_TITLE
+      ),
+      uploadPrescriptionButton: this.page.locator(
+        prescriptionSelectors.UPLOAD_PRESCRIPTION_BUTTON
+      ),
+      captureSnapshotButton: this.page.locator(
+        prescriptionSelectors.CAPTURE_SNAPSHOT_BUTTON
+      ),
+      fileInput: this.page.locator(prescriptionSelectors.FILE_INPUT),
+      addSelectedButton: this.page.locator(
+        prescriptionSelectors.ADD_SELECTED_BUTTON
+      ),
+      prescriptionCount: this.page.locator(
+        prescriptionSelectors.PRESCRIPTION_COUNT
+      ),
+      prescriptionPreview: this.page.locator(
+        prescriptionSelectors.PRESCRIPTION_PREVIEW
+      ),
+      selectedCheckbox: this.page.locator(
+        prescriptionSelectors.SELECTED_CHECKBOX
+      ),
+    };
+  };
+
+  getSalesPromiseOrderLocators = () => {
+    return {
+      promiseOrderWrapper: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_WRAPPER),
+      promiseOrderHeaderContainer: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_HEADER_CONTAINER),
+      promiseOrderHeader: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_HEADER),
+      autocompleteCloseIcon: this.page.getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON),
+      promiseOrderProductInput: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PRODUCT_INPUT),
+      promiseOrderPatientName: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PATIENT_NAME),
+      promiseOrderDeleteButton: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_DELETE_BUTTON),
+      promiseOrderAddButton: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_ADD_BUTTON),
+      promiseOrderRemark: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_REMARK),
+      promiseOrderSaveButton: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_SAVE_BUTTON),
+      promiseOrderContainer: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_CONTAINER),
+      promiseOrderSaveProductError: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_SAVE_PRODUCT_ERROR),
+      promiseOrderProductGridFirstRow: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PRODUCT_GRID_FIRST_ROW),
+      promiseOrderMedicineGridFirstRow: this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_MEDICINE_GRID_FIRST_ROW),
+    };
+  };
+
+  getErrorList() {
+    return {
+      fatherHusbandNameErrorMessage:
+        errorMessageList().getFatherHusbandNameErrorMessage,
+      registrationNoErrorMessage:
+        errorMessageList().getRegistrationNoErrorMessage,
+      diagnosedOnErrorMessage: errorMessageList().getDiagnosedOnErrorMessage,
+      treatmentFromErrorMessage:
+        errorMessageList().getTreatmentFromErrorMessage,
+      prescriptionDateErrorMessage:
+        errorMessageList().getPrescriptionDateErrorMessage,
+      dispensingMediumErrorMessage:
+        errorMessageList().getDispensingMediumErrorMessage,
+      dispensingDaysErrorMessage:
+        errorMessageList().getDispensingDaysErrorMessage,
+      treatingMedicalErrorMessage:
+        errorMessageList().getTreatingMedicalErrorMessage,
+    };
+  }
+
+  getPatientConstants = () => {
+    return {
+      new_patient_text: patientConstants.NEW_PATIENT_TEXT,
+    };
+  }
 
   async verifyAddNewBatchOption(medicineName: string) {
     await this.getSearchAndAddMedicineLocator().sales_medicine_autocomplete.waitFor();
@@ -161,6 +646,109 @@ export class SalesBillPage {
     ).toBeVisible();
   }
 
+  async getSalesDefaultColumn() {
+    await this.getSearchAndAddMedicineLocator().searchField.click();
+    const initialColumns =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
+    const columnsAfterScroll =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
+      arr
+        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
+    // console.log(new Set(clean(allColumns)));
+    expect(new Set(clean(allColumns))).toEqual(
+      new Set(clean(salesColumns.defaultColumns))
+    );
+  }
+
+  async verifySelectAllFunctionality() {
+    await this.getSearchAndAddMedicineLocator().column_button.click();
+    await this.getSearchAndAddMedicineLocator().select_all.waitFor({
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
+    for (let i = 0; i < salesColumns.columnOptions.length; i++) {
+      const checkboxLocator =
+        this.getSearchAndAddMedicineLocator().column_checkbox.nth(i + 1);
+      if (
+        salesColumns.uncheckedColumns.includes(salesColumns.columnOptions[i])
+      ) {
+        await expect(checkboxLocator).toBeChecked();
+      }
+    }
+    await this.page.keyboard.press("Escape");
+    await this.getSearchAndAddMedicineLocator().source_product_search.hover();
+    const initialColumns =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
+    const columnsAfterScroll =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts(); // Combine the initial and after-scroll columns (deduplicate if needed)
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
+      arr
+        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
+    expect(new Set(clean(allColumns))).toEqual(
+      new Set(clean(salesColumns.columnOptions))
+    );
+  }
+
+  async verifyByDefaultColumns() {
+    await this.getSearchAndAddMedicineLocator().column_button.click();
+    await this.getSearchAndAddMedicineLocator().select_all.waitFor({
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
+    await this.getSearchAndAddMedicineLocator().select_all.uncheck();
+    await this.page.keyboard.press("Escape");
+    await this.getSearchAndAddMedicineLocator()
+      .column_header.last()
+      .waitFor({ state: "attached" });
+    const initialColumns =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
+    const columnsAfterScroll =
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts(); // Combine the initial and after-scroll columns (deduplicate if needed)
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
+      arr
+        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
+    // console.log(new Set(clean(allColumns)));
+    expect(new Set(clean(allColumns))).toEqual(
+      new Set(clean(salesColumns.byDefaultColumns))
+    );
+  }
+
+  async getPurchasedBatchNo(batchNo: any) {
+    await this.getSearchAndAddMedicineLocator().batchField(1).click();
+    await this.getSalesBatchSelectLocator().batch_select_container.waitFor({
+      state: "visible",
+    });
+    await this.page.waitForResponse((response) => {
+      return (
+        response.url().includes(APiEndpoints.BATCH_ID_DETAILS) &&
+        response.status() === 200
+      );
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().batchField(1)
+    ).toBeVisible();
+    await this.getSearchAndAddMedicineLocator()
+      .batchSearchField.getByRole("gridcell", { name: `${batchNo}` })
+      .click();
+    await this.getSearchAndAddMedicineLocator().batchSearchField.press("Enter");
+  }
+
   async verifyAddButton() {
     await this.getSearchAndAddMedicineLocator().add_button.click();
     await expect(
@@ -168,16 +756,16 @@ export class SalesBillPage {
     ).toBeFocused();
   }
 
-  async batchSearchField(
-    batch_name: string,
-    expiry_date: string,
-    margin_percentage: string,
-    stock: string,
-    loose: string,
-    rack: string,
-    mrp: string,
-    landing_price: string
-  ) {
+  async openBatchSearchField([
+    batch_name,
+    expiry_date,
+    margin_percentage,
+    stock,
+    loose,
+    rack,
+    mrp,
+    landing_price,
+  ]) {
     await this.getSearchAndAddMedicineLocator().medicine_details.click();
     await this.page.keyboard.press("ArrowRight");
     const fieldsToCheck = [
@@ -212,7 +800,7 @@ export class SalesBillPage {
     ).toBeVisible();
     await expect(
       this.getSearchAndAddMedicineLocator().return_mode_toast_message
-    ).toHaveText(errorMessageList().getReturnModeErrorMessage);
+    ).toHaveText(warnMessageList().getReturnModeErrorMessage);
   }
 
   async verifyAddBatchAutoCompleteMedicineAutoPopulated(medicineName?: string) {
@@ -503,18 +1091,21 @@ export class SalesBillPage {
   }
 
   async verifyPatientNameAutoPopulated() {
-    const patientName = fakerUtils().patientName;
+    const personName = fakerUtils().personName;
     await this.getSalesActorLocator().patient_input.click();
-    await this.getSalesActorLocator().patient_input.fill(patientName);
+    await this.getSalesActorLocator().patient_input.fill(personName);
     await this.getPatientAutocompleteLocator(
-      patientName
+      personName
     ).patient_search_table_add_option.press("Enter");
+    await this.getPatientEditLocator().edit_patient_general_tab.waitFor({
+      state: "visible",
+    });
     await expect(
       this.getPatientEditLocator().edit_patient_name_input
     ).toBeVisible();
     await expect(
       this.getPatientEditLocator().edit_patient_name_input
-    ).toHaveValue(patientName);
+    ).toHaveValue(personName);
   }
 
   async verifyToastMessageWithoutPatientAndHomeDelivery() {
@@ -522,7 +1113,7 @@ export class SalesBillPage {
     await this.verifyDeliveryAgentField();
     await this.getSalesActorLocator().save_bill_button.click();
     await this.verifyToastMessage(
-      errorMessageList().getPatientRequiredErrorMessage
+      warnMessageList().getPatientRequiredErrorMessage
     );
   }
 
@@ -539,38 +1130,1648 @@ export class SalesBillPage {
   }
 
   async verifyToastMessageWithPatientWhoseAddressIsNotPresentAndHomeDelivery() {
+    const contact = fakerUtils().personContact;
     await this.page.waitForLoadState("networkidle");
     await this.verifyDeliveryAgentField();
-    await this.verifyPatientNameAutoPopulated();
-    await this.getPatientEditLocator().edit_patient_number_input.click();
-    await this.getPatientEditLocator().edit_patient_number_input.fill(
-      fakerUtils().patientContact
-    );
-    await this.getPatientEditLocator().edit_patient_save_button.click();
+    await this.savePatient(undefined, contact, undefined);
     await this.page.waitForLoadState("networkidle");
     await this.getSalesActorLocator().save_bill_button.click();
     await this.verifyToastMessage(
-      errorMessageList().getPatientAddressRequiredErrorMessage
+      warnMessageList().getPatientAddressRequiredErrorMessage
+    );
+  }
+  
+  async openDoctorList(doctorName: string, randomName?: boolean) {
+    await this.getDoctorLocator().doctor_search_field.click();
+    await this.getDoctorLocator().doctor_search_field.fill(
+      randomName ? doctorName : doctorName.slice(0, 3)
+    );
+    await this.getDoctorLocator().doctor_search_autocomplete.waitFor({
+      state: "visible",
+    });
+    await expect(
+      this.getDoctorLocator().doctor_search_autocomplete
+    ).toBeVisible();
+    if (randomName) {
+      await expect(this.getDoctorLocator().doctor_details).toBeVisible();
+      await expect(this.getDoctorLocator().new_doctor_message).toHaveText(
+        searchMessage().getDoctorMessage
+      );
+    }
+  }
+  async verifyDoctorNameInDoctorField(doctorName: string) {
+    await this.getDoctorLocator().doctor_search_field.click();
+    await this.getDoctorLocator().doctor_search_field.fill(doctorName);
+    await this.getDoctorLocator().doctor_search_autocomplete.waitFor({
+      state: "visible",
+    });
+    await this.page.getByText(doctorName, { exact: true }).first().click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.getDoctorLocator().doctor_search_field).toHaveValue(
+      doctorName
+    );
+  }
+  async verifyDoctorDetailsInList({
+    doctorName,
+    doctorHospital,
+    speciality,
+    doctorAddress,
+    qualification,
+    licenceNo,
+  }) {
+    await this.getDoctorLocator().doctor_search_field.click();
+    await this.getDoctorLocator().doctor_search_field.fill(doctorName);
+    await this.getDoctorLocator().doctor_search_autocomplete.waitFor({
+      state: "visible",
+    });
+    await expect(this.getDoctorLocator().doctor_details).toBeVisible();
+    const doctorDetails = [
+      { locator: doctorLocator.DOCTOR_HOSPITAL, expectedText: doctorHospital },
+      { locator: doctorLocator.DOCTOR_SPECIALITY, expectedText: speciality },
+      {
+        locator: doctorLocator.DOCTOR_QUALIFICATION,
+        expectedText: qualification,
+      },
+      {
+        locator: doctorLocator.DOCTOR_LICENCE_NO,
+        expectedText: licenceNo || "NA",
+      },
+      {
+        locator: doctorLocator.DOCTOR_ADDRESS,
+        expectedText: doctorAddress,
+      },
+      {
+        locator: doctorLocator.TOTAL_BILL_AMOUNT,
+        expectedText: "NA",
+      },
+      {
+        locator: doctorLocator.AVERAGE_BILL_AMOUNT,
+        expectedText: "NA",
+      },
+    ];
+    for (const detail of doctorDetails) {
+      await expect(this.page.getByTestId(detail.locator)).toHaveText(
+        detail.expectedText
+      );
+    }
+    await expect(
+      this.page.getByTestId(doctorLocator.NO_PRESCRIPTION_MESSAGE)
+    ).toHaveText(searchMessage().getNoPrescriptionMessage);
+    await this.page.keyboard.press("Escape");
+  }
+  async firstHighlightedDoctor(doctorName: string) {
+    await this.getDoctorLocator().doctor_search_field.click();
+    await this.getDoctorLocator().doctor_search_field.fill(doctorName);
+    await this.getDoctorLocator().doctor_search_autocomplete.waitFor({
+      state: "visible",
+    });
+    await expect(
+      this.page.locator(doctorLocator.HIGHLIGHTED_DOCTOR).first()
+    ).toHaveCSS("background-color", "rgb(253, 206, 87)");
+  }
+
+  async addDoctorAutoComplete(doctorName?: string) {
+    await this.openDoctorList(
+      doctorName ? doctorName : fakerUtils().personName,
+      true
+    );
+    await this.getDoctorLocator().add_doctor_button.click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.getDoctorLocator().add_doctor_autocomplete).toBeVisible();
+  }
+
+  async verifySearchTermInDoctorName(doctorName?: string) {
+    await this.addDoctorAutoComplete(
+      doctorName ? doctorName : fakerUtils().personName
+    );
+    const fullText =
+      await this.getDoctorLocator().add_doctor_button.textContent();
+    const searchTerm = fullText?.replace(/^\+Add\s*/, "").trim();
+    const inputValue = await this.getDoctorLocator()
+      .doctor_name_input.locator("input")
+      .inputValue();
+    await expect(this.getDoctorLocator().doctor_search_field).toHaveValue(
+      inputValue
     );
   }
 
-  async verifyPatientAutocompleteOpens(patientName?: string) {
-    if (!patientName) {
-      patientName = fakerUtils().threeLetterName;
+  async saveDoctorIfNotPresent(doctor?: string, verifyToast?: boolean) {
+    const doctorName = doctor ? doctor : fakerUtils().personName;
+    if (!verifyToast) {
+      await this.verifySearchTermInDoctorName(doctorName);
     }
-    await this.getSalesActorLocator().patient_input.click();
-    await this.getSalesActorLocator().patient_input.fill(patientName);
+    const formData = {
+      [doctorLocator.DOCTOR_SPECIALITY_INPUT]: fakerUtils().speciality,
+      [doctorLocator.DOCTOR_MOBILE_INPUT]: fakerUtils().personContact,
+      [doctorLocator.DOCTOR_HOSPITAL_INPUT]: fakerUtils().companyName,
+      [doctorLocator.DOCTOR_LICENCE_NO_INPUT]: fakerUtils().licenseNo,
+      [doctorLocator.DOCTOR_ADDRESS_INPUT]: fakerUtils().address,
+      [doctorLocator.DOCTOR_PINCODE_INPUT]: fakerUtils().pincode,
+      [doctorLocator.DOCTOR_QUALIFICATION_INPUT]:
+        fakerUtils().doctorQualification,
+    };
+    await Promise.all(
+      Object.entries(formData).map(([locator, value]) =>
+        this.page.getByTestId(locator).locator("input").fill(value)
+      )
+    );
+
+    await this.getDoctorLocator().save_doctor_button.click();
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.getDoctorLocator().doctor_search_field).toHaveValue(
+      doctorName
+    );
     await expect(
-      this.getPatientAutocompleteLocator().patient_autocomplete
+      this.getDoctorLocator().doctor_update_success_toast
+    ).toHaveText(successMessageList().getDoctorUpdatedSuccessMessage);
+  }
+  async verifyEditAutocomplete() {
+    await this.page.waitForLoadState("networkidle");
+    await expect(this.getDoctorLocator().edit_doctor_button).toBeVisible();
+    await this.getDoctorLocator().edit_doctor_button.click();
+    await this.page.waitForLoadState("networkidle");
+    await expect(
+      this.page.getByTestId(commonLocator.AUTOCOMPLETE_OPEN)
+    ).toBeVisible();
+  }
+  async verifyEditDoctorDetails(saveDoctorResponse: any, isEdit?: boolean) {
+    await this.page.waitForLoadState("networkidle");
+    const fieldVerifications = [
+      {
+        locator: this.getDoctorLocator().doctor_name_input,
+        value: saveDoctorResponse.doctorName,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_hospital_input,
+        value: saveDoctorResponse.doctorHospital,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_speciality_input,
+        value: saveDoctorResponse.speciality,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_qualification_input,
+        value: saveDoctorResponse.qualification,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_licence_no_input,
+        value: saveDoctorResponse.licenceNo || "",
+      },
+      {
+        locator: this.getDoctorLocator().doctor_address_input,
+        value: saveDoctorResponse.doctorAddress,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_pincode_input,
+        value: saveDoctorResponse.pincode,
+      },
+      {
+        locator: this.getDoctorLocator().doctor_mobile_input,
+        value: saveDoctorResponse.doctorPhone,
+      },
+    ];
+    await Promise.all(
+      fieldVerifications.map(({ locator, value }) =>
+        expect(locator.locator("input")).toHaveValue(value)
+      )
+    );
+    if (isEdit) {
+      const doctorName = fakerUtils().personName;
+      await this.getDoctorLocator().doctor_name_input.click();
+      await this.getDoctorLocator()
+        .doctor_name_input.locator("input")
+        .fill(doctorName);
+      await this.page.waitForLoadState("networkidle");
+      await this.getDoctorLocator().save_doctor_button.click();
+      await this.page.waitForLoadState("networkidle");
+      await expect(this.getDoctorLocator().doctor_search_field).toHaveValue(
+        doctorName
+      );
+    }
+  }
+  async verifyNewSalesBill() {
+    const autoComplete =
+      this.getSearchAndAddMedicineLocator().sales_medicine_autocomplete;
+    await autoComplete.waitFor({ state: "visible" });
+    await this.getSearchAndAddMedicineLocator().medicine_details.click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+    const row = this.page.getByTestId("sales-medicine-grid-row-3");
+    await row.waitFor({ state: "visible" });
+    const checkbox = row.getByLabel("");
+    await checkbox.waitFor({ state: "visible" });
+    await checkbox.click();
+    await this.page.waitForLoadState("networkidle");
+    await this.getSalesActorLocator().save_bill_button.click();
+  }
+
+  async verifyWarningMsgForMaximumDiscount(
+    discountPercent: string,
+    msg: string
+  ) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.getSalesBillFooterLocators().discountPercent.isVisible();
+    await this.getSalesBillFooterLocators().discountPercent.fill(
+      discountPercent
+    );
+    await this.page.keyboard.press("Control+S");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "visible",
+    });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(
+      msg
+    );
+  }
+
+  async verifyCurrentDateIsSelected(expectedDate: string) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.getSalesBillFooterLocators().date.isVisible();
+    const currentdate =
+      await this.getSalesBillFooterLocators().date.getAttribute("value");
+    expect(currentdate).toBe(expectedDate);
+  }
+
+  async verifyWarningMsgForFutureDate(futureDate: string, msg: string) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().date.isVisible();
+    await this.getSalesBillFooterLocators().date.fill(futureDate);
+    await this.page.keyboard.press('Control+S');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(msg);
+  }
+
+  async verifyWarningMsgToSelectPatient(msg: string) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.getSalesBillFooterLocators().prescription.isVisible();
+    await this.page.keyboard.press("Alt+E");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "visible",
+    });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(
+      msg
+    );
+  }
+
+  async verifyNextOrderAndScheduleIsEnabled(
+    patient: string,
+    contactNumber: string
+  ) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await expect(this.getSalesBillFooterLocators().nextOrderDays).toBeVisible();
+    await expect(this.getSalesBillFooterLocators().scheduleOrder).toBeVisible();
+    await expect(
+      this.getSalesBillFooterLocators().nextOrderDays
+    ).toBeDisabled();
+    await expect(
+      this.getSalesBillFooterLocators().scheduleOrder
+    ).toBeDisabled();
+    await this.addAndGetPatient(patient);
+    await expect(this.getSalesBillFooterLocators().nextOrderDays).toBeEnabled();
+    await expect(this.getSalesBillFooterLocators().scheduleOrder).toBeEnabled();
+  }
+
+  async verifyPaymentModeDropdownOptions(options: string[]) {
+    await this.getSalesBillFooterLocators().paymentMode.isVisible();
+    await this.getSalesBillFooterLocators().paymentMode.click();
+    const paymentModelist = this.getSalesBillFooterLocators().paymentModeOptions;
+    const paymentModelistCount = await paymentModelist.count();
+    expect(paymentModelistCount).toBeGreaterThan(0);
+    for (let i = 0; i < paymentModelistCount; i++) {
+      const paymentMode = await paymentModelist.nth(i).textContent();
+      expect(paymentMode).toBe(options[i]);
+    }
+    await this.page.keyboard.press("Escape");
+  }
+
+  async verifyCashIsSelectedByDefault(paymentMode: string) {
+    await this.getSalesBillFooterLocators().paymentMode.isVisible();
+    const cashValue =
+      await this.getSalesBillFooterLocators().paymentMode.getAttribute("value");
+    expect(cashValue).toBe(paymentMode);
+  }
+
+  async verifyAdditionalShortcutLabelsIsDisplayed(options: string[]) {
+    const additionalShortcutLabels =
+      this.getSalesBillFooterLocators().additionalShortcutLabels;
+    const additionalShortcutLabelsCount =
+      await additionalShortcutLabels.count();
+    expect(additionalShortcutLabelsCount).toBeGreaterThan(0);
+    for (let i = 0; i < additionalShortcutLabelsCount; i++) {
+      await expect(
+        this.getSalesBillFooterLocators().additionalShortcutLabels.nth(i)
+      ).toBeVisible();
+      const additionalShortcutText = await additionalShortcutLabels
+        .nth(i)
+        .textContent();
+      expect(additionalShortcutText).toBe(options[i]);
+    }
+  }
+
+  async verifyDataOnAddServiceItem(options: string[]) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.keyboard.press("Alt+N");
+
+    const addServiceItemLabelslist =
+      this.getAddServiceItemLocators().addServiceItemLabels;
+    const addServiceItemLabelslistCount =
+      await addServiceItemLabelslist.count();
+    expect(addServiceItemLabelslistCount).toBeGreaterThan(0);
+    for (let i = 0; i < addServiceItemLabelslistCount; i++) {
+      await expect(
+        this.getAddServiceItemLocators().addServiceItemLabels.nth(i)
+      ).toBeVisible();
+      const addServiceItemLabelsText = await addServiceItemLabelslist
+        .nth(i)
+        .textContent();
+      expect(addServiceItemLabelsText).toBe(options[i]);
+    }
+    expect(this.getAddServiceItemLocators().addRowButton).toBeVisible();
+    expect(this.getAddServiceItemLocators().saveButton).toBeVisible();
+    expect(this.getAddServiceItemLocators().serviceItemDropdown).toBeVisible();
+    expect(this.getAddServiceItemLocators().mrp).toBeVisible();
+    expect(this.getAddServiceItemLocators().gst).toBeVisible();
+    await this.page.keyboard.press('Escape');
+  }
+
+  async verifyDiscountIsAppliedOnRowLevel(discPercent: number) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.DISCOUNT_PERCENT, {
+      state: "visible",
+    });
+    await this.getSalesBillFooterLocators().discountPercent.isVisible();
+    await this.getSalesBillFooterLocators().discountPercent.click();
+    await this.getSalesBillFooterLocators().discountPercent.fill(
+      discPercent.toString()
+    );
+    await this.page.keyboard.press("Tab");
+    const discPer = await this.getSearchAndAddMedicineLocator()
+      .orderList.locator(searchAndAddMedicine.ORDER_LIST_COLUMN(this.discPer))
+      .innerText();
+    expectRoundedTextMatch(discPer, discPercent, {
+      removeTrailingZeros: true,
+      roundTo: 2,
+    });
+  }
+
+  async verifyExtraDiscountAppliedOnBillSummary(extraDiscount: number) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.EXTRA_DISCOUNT, { state: 'visible' });
+    await this.getSalesBillFooterLocators().extraDiscount.isVisible();
+    await this.getSalesBillFooterLocators().extraDiscount.click();
+    await this.getSalesBillFooterLocators().extraDiscount.fill(extraDiscount.toString());
+    await this.page.keyboard.press('Tab');
+    const extraDisc = await this.getBillSummaryLocators().billSummaryFieldsAndValues.nth(7).textContent();
+    const extraDiscText = extraDisc?.replace(/[^\d.]/g, '').trim();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.EXTRA_DISCOUNT, {
+      state: "visible",
+    });
+    await this.getSalesBillFooterLocators().extraDiscount.isVisible();
+    await this.getSalesBillFooterLocators().extraDiscount.click();
+    await this.getSalesBillFooterLocators().extraDiscount.fill(
+      extraDiscount.toString()
+    );
+    await this.page.keyboard.press("Tab");
+    expectRoundedTextMatch(extraDiscText, extraDiscount, {
+      removeTrailingZeros: true,
+      roundTo: 2,
+    });
+  }
+
+  async verifyAltPlusDIsWorking() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.DISCOUNT_PERCENT, { state: 'visible' });
+    await this.page.keyboard.press('Alt+D');
+    await expect(this.getSalesBillFooterLocators().discountPercent).toBeFocused();
+  }
+
+  async verifyAltPlusRIsWorking() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.REMARKS, { state: 'visible' });
+    await this.page.keyboard.press('Alt+R');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.DISCOUNT_PERCENT, {
+      state: "visible",
+    });
+    await this.page.keyboard.press("Alt+D");
+    await expect(
+      this.getSalesBillFooterLocators().discountPercent
+    ).toBeFocused();
+  }
+
+
+  async verifyAltPlusPIsWorking() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.PATIENT_NAME, { state: 'visible' });
+    await this.page.keyboard.press('Alt+P');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.PATIENT_NAME, {
+      state: "visible",
+    });
+    await this.page.keyboard.press("Alt+P");
+    await expect(this.getSalesBillFooterLocators().patientName).toBeFocused();
+  }
+
+  async verifyAltPlusTIsWorking() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.DOCTOR_NAME, { state: 'visible' });
+    await this.page.keyboard.press('Alt+T');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.DOCTOR_NAME, {
+      state: "visible",
+    });
+    await this.page.keyboard.press("Alt+T");
+    await expect(this.getSalesBillFooterLocators().doctorName).toBeFocused();
+  }
+
+  async verifyDefaultQuantityOneIsSet() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.keyboard.press('Tab');
+    const expectedQuantity = await this.getSearchAndAddMedicineLocator().orderList.locator(searchAndAddMedicine.ORDER_LIST_COLUMN(this.quantity)).textContent();
+    expect(expectedQuantity).toBe('1');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+  }
+
+  async getGstColumn() {
+    await this.getSearchAndAddMedicineLocator().column_button.click();
+    await this.getSearchAndAddMedicineLocator().select_all.waitFor({
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
+    await this.page.keyboard.press("Escape");
+    await scrollHorizontally(this.page, 2000);
+    await expect(
+      this.getSearchAndAddMedicineLocator().gstField(1)
     ).toBeVisible();
   }
 
-  async verifyAddPatientOptionAvailableOnPatientSearchTable() {
-    const patientName = fakerUtils().patientName;
-    await this.verifyPatientAutocompleteOpens(patientName);
+  async salesQuantity(medicineName: string) {
+    await this.page.locator("body").click();
+    await this.page.locator("body").press("Control+m");
+    await this.getSearchAndAddMedicineLocator().newMedicineSearch.fill(
+      medicineName
+    );
+    // await this.page.getByRole('option', { name: `${medicineName}`}).waitFor({state:"visible"})
     await expect(
-      this.getPatientAutocompleteLocator(patientName)
-        .patient_search_table_add_option
+      this.page.getByRole("option", { name: `${medicineName}` })
+    ).toBeVisible();
+    await this.page.keyboard.press("Enter");
+    await expect(
+      this.getSearchAndAddMedicineLocator().newMedicineSearch
+    ).toHaveValue(medicineName);
+    await this.page.keyboard.press("Alt+2");
+    const quantity =
+      await this.getSearchAndAddMedicineLocator().currentStock.inputValue();
+    await this.getFooterLocators().exit_button.click();
+    return quantity;
+  }
+
+  async verifyReturnInSalesOrder(patientName: string, paymentMode: string) {
+    await this.getFooterLocators().returnButton.click();
+    await this.addAndGetPatient(patientName);
+    const totalNegativeAmount = await this.addPaymentMode(paymentMode);
+    await expect(totalNegativeAmount).toContain(`-`);
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(patientName, totalNegativeAmount);
+    return totalNegativeAmount;
+  }
+
+  async viewBillSummary() {
+    await this.getSearchAndAddMedicineLocator().salesMedicineContainer.click();
+    await this.getSearchAndAddMedicineLocator().salesMedicineContainer.press(
+      "Alt+f"
+    );
+    //await expect(this.getBillSummaryLocators().billSummaryContainer).toBeHidden();
+  }
+
+  async getTotalAmount() {
+    await expect(this.getSearchAndAddMedicineLocator().qtyInput).toBeFocused();
+    const totalAmount =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    return reqAmount;
+  }
+
+  async purchaseMultipleMedicine(request: APIRequestContext, token) {
+    const getMedicineResponse = await getRandomAvailableMedicine(
+      request,
+      token
+    );
+    const distributorDetailsResponse = await getDistributorDetails(
+      request,
+      token
+    );
+    const purchaseMedicineResponse = await purchaseMedicine(
+      request,
+      token,
+      getMedicineResponse.medicineId,
+      distributorDetailsResponse.distributorId
+    );
+    return {
+      medicine: getMedicineResponse,
+      purchase: purchaseMedicineResponse,
+    };
+  }
+
+  async verifyRowsOnBillSummary(rowName: string) {
+    const billsummay =
+      await this.getBillSummaryLocators().billSummaryContainer.innerText();
+    const billsummayfields = billsummay
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    // Find index of "Extra Discount"
+    const rowIndex = billsummayfields.findIndex((item) => item === rowName);
+    expect(rowIndex).not.toBe(-1); // Ensure the label exists
+    const rowValue = billsummayfields[rowIndex + 1];
+    return rowValue;
+  }
+
+  async verifyExtraDiscountOnTotal(fakerData: any, totalAmt: string) {
+    await this.page.waitForSelector(footerSelectors.EXTRA_DISCOUNT, {
+      state: "visible",
+    });
+    await this.getFooterLocators().extraDiscount.click();
+    await this.getFooterLocators().extraDiscount.fill(
+      fakerData.discount.toString()
+    );
+    await this.page.keyboard.press("Tab");
+    const discountedTotal =
+      parseFloat(totalAmt) - parseFloat(fakerData.discount);
+    const totalAmount =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    await expect(reqAmount).toEqual(discountedTotal.toFixed(2));
+  }
+
+  async verifySumOfTwoMedicinesTotal(
+    request: APIRequestContext,
+    token: string
+  ) {
+    const firstTotalAmt = await this.getTotalAmount();
+    await this.getSearchAndAddMedicineLocator().qtyInput.fill("0");
+    // console.log("First medicine total amount:", firstTotalAmt);
+    const { medicine: medicineOne } = await this.purchaseMultipleMedicine(
+      request,
+      token
+    );
+    await this.searchAndGetmedicine(medicineOne.medicineNameNospace);
+    const secondTotalAmt = await this.getTotalAmount();
+    await this.getSearchAndAddMedicineLocator().qtyField(1).click();
+    await this.getSearchAndAddMedicineLocator().qtyInput.fill("1");
+    await this.getSearchAndAddMedicineLocator().qtyInput.press("Enter");
+    await this.getSearchAndAddMedicineLocator().searchField.click();
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    console.log("Second medicine total amount:", secondTotalAmt);
+    const exactTotalAmt =
+      parseFloat(firstTotalAmt) + parseFloat(secondTotalAmt);
+    // console.log("Calculated sum of all three totals:", exactTotalAmt.toFixed(2));
+    const totalAmount =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    // console.log("Actual total amount from UI:", reqAmount);
+    await expect(reqAmount).toEqual(exactTotalAmt.toFixed(2));
+  }
+
+  async verifyDeletedMedicineInBillSummary() {
+    await this.getSearchAndAddMedicineLocator().searchField.click();
+    await this.page.keyboard.press("ArrowDown");
+    await this.page.keyboard.press("Delete");
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await expect(await this.getFooterLocators().roundedTotal).toHaveText(
+      "₹0.00",
+      { timeout: 10000 }
+    );
+    const totalAmount =
+      await this.getFooterLocators().roundedTotal.textContent();
+    await expect(totalAmount).toEqual("₹0.00");
+    const billsummay =
+      await this.getBillSummaryLocators().billSummaryContainer.innerText();
+    const billsummayfields = billsummay
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(new Set(billsummayfields)).toEqual(new Set(billSummary));
+  }
+
+  async verifyDiscountpercentInBillSummary(fakerData: any) {
+    const originalTotalElement =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const originalTotal = parseFloat(
+      originalTotalElement!.replace(/[₹,]/g, "").trim()
+    );
+    await this.getFooterLocators().billLevelDiscountPercent.click();
+    await this.getFooterLocators().billLevelDiscountPercent.fill(
+      fakerData.discountPercent.toFixed(2)
+    );
+    await this.getFooterLocators().billLevelDiscountPercent.press("Enter");
+    const discountedTotalElement =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const discountedTotal = parseFloat(
+      discountedTotalElement!.replace(/[₹,]/g, "").trim()
+    );
+    const discountPercent = parseFloat(fakerData.discountPercent.toFixed(2));
+    const discountAmount = originalTotal * (discountPercent / 100);
+    const expectedTotal = originalTotal - discountAmount;
+    expect(discountedTotal).toEqual(Math.round(expectedTotal));
+  }
+
+  async add_substitute_medicine() {
+    await this.page
+      .getByTestId("sales-medicine-grid-substitutes-button")
+      .click();
+    await this.page.waitForResponse(
+      (resp) =>
+        resp.url().includes(APiEndpoints.SUBSTITUTE_DETAILS) &&
+        resp.status() === 200
+    );
+    await this.page.locator("body").press("Escape");
+  }
+  async search_substitute_medicine() {
+    await this.add_substitute_medicine();
+    await this.getSearchAndAddMedicineLocator().search_substitute_medicine.fill(
+      "###"
+    );
+  }
+
+  async addAndGetPatient(PatientName: string) { //please add patient without space eg: PatientOne
+    await this.page.waitForLoadState('load')
+    await this.getPatientLocators().patientSearch.click();
+    await this.getPatientLocators().patientSearch.fill(PatientName);
+    const PatientResponse = await this.page.waitForResponse((response) =>
+      response.url().includes(`/service/protected/v0/patient/search?query=${PatientName}`) && response.status() === 200
+    );
+    const PatientResponseData = await PatientResponse.json();
+    if (PatientResponseData.result.count > 0) {
+      await this.getPatientLocators().progressBar(0).waitFor({ state: "visible" });
+      await this.getPatientLocators().firstAddedPatient.click();
+      await this.page.keyboard.press("Enter");
+    }
+    else if (PatientResponseData.result.count === 0) {
+      await this.getPatientLocators().addPatientLogo.waitFor({ state: 'visible' });
+      await this.page.keyboard.press("Enter");
+      await this.page.keyboard.press('Control+S');
+      await this.getToastMessageLocators().success_toast_message.waitFor({ state: "hidden" });
+    }
+  }
+
+  async addAndGetDoctor(DoctorName: string) {
+    await this.page.waitForLoadState('load')
+    await this.getSalesBillFooterLocators().doctorName.click();
+    await this.getSalesBillFooterLocators().doctorName.fill(DoctorName);
+    const encodedName = encodeURIComponent(DoctorName);
+    const doctorResponse = await this.page.waitForResponse(response =>
+      response.url().includes(`/service/protected/v0/doctor/search?query=${encodedName}`) && response.status() === 200
+    );
+    const doctorResponseData = await doctorResponse.json();
+    if (doctorResponseData.result.count > 0) {
+      await this.getDoctorLocators().doctorSpeciality.waitFor({ state: "visible" });
+      await this.getDoctorLocators().firstAddedDoctor.click();
+      await this.page.keyboard.press("Enter");
+    }
+    else if (doctorResponseData.result.count === 0) {
+      await this.getDoctorLocators().addDoctorLogo.waitFor({ state: 'visible' });
+      await this.getDoctorLocators().firstAddedDoctor.click();
+      await this.page.keyboard.press("Enter");
+      await this.page.keyboard.press('Control+S');
+      await this.commonFieldPage.getCommonLocators().toastMsg.waitFor({ state: "hidden" });
+    }
+  }
+
+  async verifyPatientProfileIsDisplayed(
+    patient: string,
+    contactNumber: string
+  ) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await expect(
+      this.getSalesBillFooterLocators().patientProfile
+    ).not.toBeVisible();
+    await this.addAndGetPatient(patient);
+    await expect(
+      this.getSalesBillFooterLocators().patientProfile
     ).toBeVisible();
   }
-}
+
+  async verifyPatientProfileDrawerIsOpen(
+    patient: string,
+    contactNumber: string,
+    options: string[],
+    shortcutLabels: string[]
+  ) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await expect(
+      this.getSalesBillFooterLocators().patientProfile
+    ).not.toBeVisible();
+    await this.addAndGetPatient(patient);
+    await this.page.waitForSelector(salesBillFooterSelectors.PATIENT_PROFILE, {
+      state: "visible",
+    });
+    await expect(
+      this.getSalesBillFooterLocators().patientProfile
+    ).toBeVisible();
+    await this.page.keyboard.press("Alt+5");
+    await this.page.waitForSelector(patientProfileSelector.HEADER, {
+      state: "visible",
+    });
+    await expect(this.getPatientProfileLocators().header).toBeVisible();
+
+    const sectionLabellist =
+      this.getPatientProfileLocators().headerSectionsLabels;
+    const sectionLabellistCount = await sectionLabellist.count();
+    expect(sectionLabellistCount).toBeGreaterThan(0);
+    for (let i = 0; i < sectionLabellistCount; i++) {
+      const sectionLabel = await sectionLabellist.nth(i).textContent();
+      expect(sectionLabel).toBe(options[i]);
+    }
+    const shortcutLabelslist = this.getPatientProfileLocators().shortcutLabels;
+    const shortcutLabelslistCount = await shortcutLabelslist.count();
+    expect(shortcutLabelslistCount).toBeGreaterThan(0);
+    for (let i = 0; i < shortcutLabelslistCount; i++) {
+      const shortcutLabel = await shortcutLabelslist.nth(i).textContent();
+      expect(shortcutLabel).toBe(shortcutLabels[i]);
+    }
+    await this.page.keyboard.press('Escape');
+  }
+
+
+  async salesMedicineWithAllInputFields(
+    patient: string,
+    doctor: string,
+    discountPercent: string,
+    extraDiscount: number,
+    remarks: string,
+    successMsg: string
+  ) {
+
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.addAndGetPatient(patient);
+    await this.addAndGetDoctor(doctor);
+    await this.getSalesBillFooterLocators().discountPercent.isVisible();
+    await this.getSalesBillFooterLocators().discountPercent.fill(discountPercent);
+    await this.getSalesBillFooterLocators().extraDiscount.isVisible();
+    await this.getSalesBillFooterLocators().extraDiscount.click();
+    await this.getSalesBillFooterLocators().extraDiscount.fill(extraDiscount.toString());
+    await this.getSalesBillFooterLocators().remarks.isVisible();
+    await this.getSalesBillFooterLocators().remarks.fill(remarks);
+    const saveResponsePromise = this.page.waitForResponse(response =>
+      response.url().includes("/service/private/v0/oms/save/v1") &&
+      response.status() === 200
+    );
+    await this.page.keyboard.press('Control+S');
+    const saveResponse = await saveResponsePromise;
+    const saveResponseData = await saveResponse.json();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMsg);
+    return saveResponseData.result;
+
+  }
+
+  async verifyColumnsOnOrderDetails(options: string[]) {
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, {
+      state: "visible",
+    });
+    const columnHeaders = this.getPatientProfileLocators().columnsList;
+    const columnHeadersCount = await columnHeaders.count();
+    expect(columnHeadersCount).toBeGreaterThan(0);
+    for (let i = 0; i < columnHeadersCount; i++) {
+      const columnHeader = await columnHeaders.nth(i).textContent();
+      expect(columnHeader).toBe(options[i]);
+    }
+  }
+
+  async verifyValuesOnOrderDetails(
+    invoiceNumber: string,
+    doctorName: string,
+    roundOffAmount: number,
+    discountAmount: number,
+    orderDate: string,
+    paymentMode: string,
+    netTotalAmount: number,
+    remarks: string
+  ) {
+    await this.getPatientProfileLocators().doctorList.nth(0).click();
+    const InvoiceNumber = await this.getPatientProfileLocators().invoiceNumberList.nth(0).textContent();
+    expect(InvoiceNumber).toBe(invoiceNumber.trim());
+    const DoctorName = await this.getPatientProfileLocators().doctorList.nth(0).textContent();
+    expect(DoctorName).toBe(doctorName.trim());
+    const RoundOffAmount = await this.getPatientProfileLocators().roundOffList.nth(0).textContent();
+    const actualRoundOff = parseFloat(RoundOffAmount || "0");
+    expect(actualRoundOff).toBeCloseTo(roundOffAmount, 2);
+    const DiscountAmount = await this.getPatientProfileLocators().discountList.nth(0).textContent();
+    expectRoundedTextMatch(DiscountAmount, discountAmount, {
+      removeTrailingZeros: true,
+      roundTo: 2,
+    });
+    const OrderDateText = await this.getPatientProfileLocators().orderDateList.nth(0).textContent();
+    const actualDate = OrderDateText?.split(" ")[0];
+    expect(actualDate).toBe(orderDate.trim());
+    const PaymentMode = await this.getPatientProfileLocators().paymentMode.nth(0).textContent();
+    expect(PaymentMode).toBe(paymentMode.trim());
+    const NetTotalAmount = await this.getPatientProfileLocators()
+      .netAmount.nth(0)
+      .textContent();
+    expectRoundedTextMatch(NetTotalAmount, netTotalAmount, {
+      removeTrailingZeros: true,
+      roundTo: 2,
+    });
+    const Remarks = await this.getPatientProfileLocators().remarksList.nth(0).textContent();
+    expect(Remarks).toBe(remarks.trim());
+  }
+
+  async verifyFunctionalityOfControlPlusP(
+    patient: string,
+    successMsg: string,
+    printSuccessMsg: string
+  ) {
+
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.addAndGetPatient(patient);
+    await this.page.keyboard.press('Control+P');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMsg);
+    await this.page.keyboard.press('Escape');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(printSuccessMsg);
+  }
+
+  async verifyAltPlusIIsWorking() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, {
+      state: "hidden",
+    });
+    await this.page.waitForSelector(salesBillFooterSelectors.INVOICE_NUMBER, {
+      state: "visible",
+    });
+    await this.page.keyboard.press("Alt+I");
+    await expect(this.getSalesBillFooterLocators().invoiceNumber).toBeFocused();
+  }
+
+  async verifyInvoiceNumberIsDisabled() {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.INVOICE_NUMBER, { state: 'visible' });
+    await expect(this.getSalesBillFooterLocators().invoiceNumber).toBeDisabled();
+  }
+
+  async verifyLastSavedBillIsDisplayed(invoiceNumber: string) {
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.waitForSelector(salesBillFooterSelectors.LAST_SAVED_BILL, { state: 'visible' });
+    await expect(this.getSalesBillFooterLocators().lastSavedBill).toBeVisible();
+    const expectedInvoiceNumber = await this.getSalesBillFooterLocators().lastSavedBill.textContent();
+    expect(expectedInvoiceNumber).toBe(invoiceNumber);
+  }
+
+  async verifyProductFetchedAfterEnteringInvoice(invoiceNumber: string, medicineName: string) {
+    await this.page.waitForSelector(salesBillFooterSelectors.INVOICE_NUMBER, { state: 'visible' });
+    await expect(this.getSalesBillFooterLocators().invoiceNumber).toBeVisible();
+    await this.getSalesBillFooterLocators().invoiceNumber.fill(invoiceNumber);
+    await this.page.keyboard.press('Enter');
+    await expect(this.getSearchAndAddMedicineLocator().orderList.locator(searchAndAddMedicine.ORDER_LIST_COLUMN(this.medicineName))).toBeVisible();
+    const expectedMedicineName = await this.commonFieldPage.getCommonLocators().searchField.nth(1).textContent();
+    const matched = expectedMedicineName!.match(/^(.*?)(\d+::\d+)?$/);
+    const productName = matched?.[1].trim();
+    expect(productName).toBe(medicineName);
+    await this.commonFieldPage.getCommonLocators().crossIconLocator(MODULE_NAME.SALES).nth(1).click();
+    await this.commonFieldPage.getCommonLocators().discardButton.click();
+  }
+
+  async searchForSalesMedicine(userInput: string) {
+    await this.commonFieldPage.getCommonLocators().searchField.click();
+    await this.commonFieldPage.getCommonLocators().searchField.locator('input').fill(userInput);
+    await expect(this.getSearchAndAddMedicineLocator().medicine_details).toBeVisible();
+  }
+
+  async searchAndGetmedicine(medicineName: string) {
+    await this.searchForSalesMedicine(medicineName);
+    await this.getSearchAndAddMedicineLocator().medicine_details.click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("load");
+  }
+
+  async verifyErrorMsgForScheduleOrder(
+    patient: string,
+    nextOrderDays: string,
+    errorMsg: string
+  ) {
+
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.addAndGetPatient(patient);
+    await this.getSalesBillFooterLocators().nextOrderDays.fill(nextOrderDays);
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.page.keyboard.press('Control+S');
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(errorMsg);
+    await this.page.keyboard.press('Escape');
+  }
+
+  async addAndGetPatientWithContactNumber(
+    PatientName: string,
+    contactNumber: string
+  ) {
+    //please add patient without space eg: PatientOne
+    await this.page.waitForLoadState("load");
+    await this.getPatientLocators().patientSearch.click();
+    await this.getPatientLocators().patientSearch.fill(PatientName);
+    const PatientResponse = await this.page.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(
+            `/service/protected/v0/patient/search?query=${PatientName}`
+          ) && response.status() === 200
+    );
+    const PatientResponseData = await PatientResponse.json();
+    if (PatientResponseData.result.count > 0) {
+      await this.getPatientLocators()
+        .progressBar(0)
+        .waitFor({ state: "visible" });
+      await this.getPatientLocators().firstAddedPatient.click();
+      await this.page.keyboard.press("Enter");
+    } else if (PatientResponseData.result.count === 0) {
+      await this.getPatientLocators().addPatientLogo.waitFor({
+        state: "visible",
+      });
+      await this.page.keyboard.press("Enter");
+      await expect(
+        this.getPaymentDetailsLocators().patientContactNumber
+      ).toBeVisible();
+      await this.getPaymentDetailsLocators().patientContactNumber.click();
+      await this.getPaymentDetailsLocators().patientContactNumber.fill(
+        contactNumber
+      );
+      await this.page.keyboard.press("Control+S");
+      await this.commonFieldPage
+        .getCommonLocators()
+        .toastMsg.waitFor({ state: "hidden" });
+    }
+  }
+
+  async verifyScheduleOrderTabIsOpen(
+    patientName: string,
+    contactNumber: string,
+    tabName: string
+  ) {
+
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.addAndGetPatientWithContactNumber(patientName, contactNumber);
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().nextOrderDays.click();
+    await this.page.keyboard.press('Alt+C');
+    await expect(this.commonFieldPage.getCommonLocators().tabName).toHaveCount(3);
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toBeVisible();
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toHaveText(tabName);
+    await this.commonFieldPage.getCommonLocators().crossIconLocator(MODULE_NAME.SCHEDULE_ORDER).click();
+    await this.commonFieldPage.getCommonLocators().discardButton.click();
+  }
+
+  async verifyFutureDateIsDisabledInCalender() {
+    await this.getSalesBillFooterLocators().datePicker.click();
+    if (
+      await this.getSalesBillFooterLocators().disabledDate.first().isVisible()
+    ) {
+      await expect(
+        this.getSalesBillFooterLocators().disabledDate.first()
+      ).toBeDisabled();
+    }
+    await this.page.keyboard.press("Escape");
+  }
+
+  async verifyPrescriptionElementsVisibleAndSameText(patientName: string, options: string[]) {
+    await this.addAndGetPatient(patientName);
+    await this.getSalesBillFooterLocators().patientName.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await this.page.waitForSelector(prescriptionSelectors.UPLOAD_PRESCRIPTION_BUTTON, { state: 'visible' });
+    await expect(this.getPrescriptionLocators().staticPrescription).toBeVisible();
+    await expect(this.getPrescriptionLocators().noPrescriptionTitle).toBeVisible();
+    await expect(this.getPrescriptionLocators().noPrescriptionTitle).toHaveText(options[0]);
+    await expect(this.getPrescriptionLocators().noPrescriptionSubTitle).toBeVisible();
+    await expect(this.getPrescriptionLocators().noPrescriptionSubTitle).toHaveText(options[1]);
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeEnabled();
+    await expect(this.getPrescriptionLocators().captureSnapshotButton).toBeEnabled();
+    await this.page.keyboard.press("Escape");
+
+  }
+
+  async verifyUploadPrescription(patientName: string) {
+    await this.addAndGetPatient(patientName);
+    await this.getSalesBillFooterLocators().patientName.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeEnabled();
+    await this.getPrescriptionLocators().fileInput.setInputFiles('./src/test-data/TestPrescription.jpg');
+    await expect(this.getPrescriptionLocators().selectedCheckbox).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await expect(this.getPrescriptionLocators().addSelectedButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toHaveText('1');
+    await this.getPrescriptionLocators().addSelectedButton.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await this.page.keyboard.press("Escape");
+  }
+
+  async addPaymentMode(paymentMode: string) {
+    await this.getFooterLocators().paymentMode.click();
+    await this.page.getByRole("option", { name: paymentMode }).click();
+    await expect(this.getFooterLocators().paymentMode).toHaveValue(paymentMode);
+    const totalAmount =
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    return reqAmount;
+  }
+
+  async addPaymentModeAndSave(paymentMode: string, PatientName: string) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().saveBill.click({ force: true });
+    if (paymentMode === "MULTI") {
+      await this.page
+        .getByRole("textbox", { name: "Cash Received" })
+        .fill(reqAmount);
+      await this.page.keyboard.press("Enter");
+      await this.page
+        .getByRole("button", { name: "Process Payments Ctrl S" })
+        .click();
+    }
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount);
+    if (paymentMode === "MULTI") {
+      await expect(
+        this.getPaymentDetailsLocators().paymentModeInSalesOrder
+      ).toHaveText("CASH");
+    } else {
+      await expect(
+        this.getPaymentDetailsLocators().paymentModeInSalesOrder
+      ).toHaveText(paymentMode);
+    }
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async addRefPaymentModeAndSave(
+    paymentMode: string,
+    PatientName: string,
+    fakerData: any
+  ) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().refPaymentId.click();
+    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId);
+    await expect(this.getFooterLocators().refPaymentId).toHaveValue(
+      fakerData.paymentRefId
+    );
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount);
+    //await expect(this.getPatientLocators().refPaymentIdInsalesOrder).toHaveText(fakerData.paymentRefId);
+    await expect(
+      this.getPaymentDetailsLocators().paymentModeInSalesOrder
+    ).toHaveText(paymentMode);
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async addChequePaymentModeAndSave(
+    paymentMode: string,
+    PatientName: string,
+    fakerData: any
+  ) {
+    const todayDate = await getFormattedDate().today;
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getPaymentDetailsLocators().chequeNumber.fill(
+      fakerData.chequeNumber
+    );
+    await this.getPaymentDetailsLocators().payeeName.click();
+    await this.getPaymentDetailsLocators().payeeName.fill(fakerData.payeeName);
+    await this.getPaymentDetailsLocators().bankName.click();
+    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName);
+    await this.getPaymentDetailsLocators().chequeDate.fill(todayDate);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount);
+    await expect(
+      this.getPaymentDetailsLocators().refPaymentIdInsalesOrder
+    ).toHaveText(fakerData.chequeNumber);
+    await expect(
+      this.getPaymentDetailsLocators().paymentModeInSalesOrder
+    ).toHaveText(paymentMode);
+    //await expect(this.getPaymentDetailsLocators().salesOrderPayeeName).toHaveText(fakerData.payeeName);
+    //await expect(this.getPaymentDetailsLocators().salesOrderBankName).toHaveText(fakerData.bankName);
+
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async addOtherPaymentModeAndSave(
+    paymentMode: string,
+    PatientName: string,
+    fakerData: any
+  ) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId);
+    await this.getPaymentDetailsLocators().accountNumber.fill(
+      fakerData.chequeNumber
+    );
+    await this.getPaymentDetailsLocators().ifscCode.fill(fakerData.ifscCode);
+    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount);
+    await expect(
+      this.getPaymentDetailsLocators().refPaymentIdInsalesOrder
+    ).toHaveText(fakerData.paymentRefId);
+    await expect(
+      this.getPaymentDetailsLocators().paymentModeInSalesOrder
+    ).toHaveText(paymentMode);
+    //await expect(this.getPaymentDetailsLocators().salesOrderPayeeName).toHaveText(fakerData.payeeName);
+    //await expect(this.getPaymentDetailsLocators().salesOrderBankName).toHaveText(fakerData.bankName);
+
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async addCreditPaymentMode(paymentMode: string, fakerData: any) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.page.getByRole("textbox", { name: "Credit Lmt ₹" }).click();
+    await this.page
+      .getByRole("textbox", { name: "Credit Lmt ₹" })
+      .fill(reqAmount);
+    await this.page.locator('[id="sales_edit_patient_save_button"]').click();
+    await expect(
+      this.getToastMessageLocators().success_toast_message
+    ).toHaveText("Patient updated successfully");
+    await this.getToastMessageLocators().success_toast_message.waitFor({
+      state: "detached",
+    });
+    await this.page.waitForLoadState("load");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
+      state: "attached",
+    });
+    await expect(
+      this.getSearchAndAddMedicineLocator().searchProduct
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(fakerData.patientName, reqAmount);
+    //await expect(this.getPatientLocators().refPaymentIdInsalesOrder).toHaveText(fakerData.paymentRefId);
+    await expect(
+      this.getPaymentDetailsLocators().paymentModeInSalesOrder
+    ).toHaveText(paymentMode);
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async multiPaymentModes(paymentMode: string) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.page.locator("#row_item_0_0").click();
+    const paymentmodes =
+      await this.getFooterLocators().listbox.allTextContents();
+    for (const mode of multiPaymentModes) {
+      if (mode !== "CASH") {
+        await this.getPaymentDetailsLocators().multiPaymentMode.click();
+        await this.page.getByRole("option", { name: mode }).click();
+        await expect(
+          this.getPaymentDetailsLocators().multiPaymentMode
+        ).toHaveValue(mode);
+        if (!["CASH", "CREDIT", "UPI", "CARD"].includes(mode)) {
+          await expect(
+            this.page.getByRole("textbox", { name: "Amount" })
+          ).toHaveValue(reqAmount);
+        }
+      }
+    }
+    expect(paymentmodes).toEqual(multiPaymentModes);
+
+    await this.getFooterLocators().exit_button.click();
+  }
+
+  async openPaymentDetailsInSalesOrder(patientName: string, totalAmt: string) {
+    const todayDate = await getFormattedDate().today;
+    await this.page.locator("body").focus();
+    await this.page.locator("body").press("ControlOrMeta+F1");
+    await expect(this.page.getByTitle("SALES ORDER")).toBeVisible();
+    await this.page.locator("body").press("Alt+r");
+    await this.page
+      .getByRole("gridcell", { name: patientName })
+      .first()
+      .click();
+    await this.page
+      .getByRole("gridcell", { name: patientName })
+      .first()
+      .press("ControlOrMeta+i");
+    await this.getPaymentDetailsLocators().viewPaymentModesButton.click();
+    await expect(
+      this.page.getByRole("gridcell", { name: todayDate, exact: true })
+    ).toBeVisible();
+    await expect(this.getPaymentDetailsLocators().paymentModeAmount).toHaveText(
+      totalAmt.toString()
+    );
+  }
+  async savePatient(discount?: string, contact?: string, address?: string) {
+    await this.verifyPatientNameAutoPopulated();
+    if (discount) {
+      await this.getPatientEditLocator().edit_patient_discount_input.fill(
+        discount
+      );
+    }
+    if (contact) {
+      await this.getPatientEditLocator().edit_patient_number_input.fill(
+        contact
+      );
+    }
+    if (address) {
+      await this.getPatientEditLocator().edit_patient_address_input.fill(
+        address
+      );
+    }
+    await this.getPatientEditLocator().edit_patient_save_button.click();
+  }
+
+  async verifyPatientNameErrorToastMessage() {
+    await this.getPatientEditLocator().edit_patient_name_input.click();
+    await this.getPatientEditLocator().edit_patient_name_input.fill("a");
+    await this.page.keyboard.press("Backspace");
+    await this.getPatientEditLocator().edit_patient_save_button.click();
+    await this.verifyToastMessage(
+      errorMessageList().getPatientNameErrorMessage
+    );
+  }
+
+  async verifyPatientPhoneNumberErrorToastMessage() {
+    const contact = fakerUtils().invalidContact.toString();
+    await this.savePatient(undefined, contact, undefined);
+    await this.verifyToastMessage(
+      errorMessageList().getPatientPhoneNumberErrorMessage
+    );
+  }
+
+  async verifyPatientLevelDiscountAutofilled() {
+    const discount = fakerUtils().discount.toFixed(2);
+    await this.savePatient(discount);
+    await expect(this.getSalesActorLocator().discount_input).toHaveValue(
+      discount
+    );
+  }
+
+  async verifyTBDetailsErrorToastMessage() {
+    const dateFields = [
+      this.getPatientEditLocator().edit_patient_father_husband_input,
+      this.getPatientEditLocator().edit_patient_registration_no_input,
+      this.getPatientEditLocator().edit_patient_dispensing_medium_input,
+      this.getPatientEditLocator().edit_patient_dispensing_days_input,
+      this.getPatientEditLocator().edit_patient_treating_medical_input,
+    ];
+    const errorMessages = [
+      this.getErrorList().fatherHusbandNameErrorMessage,
+      this.getErrorList().registrationNoErrorMessage,
+      this.getErrorList().dispensingMediumErrorMessage,
+      this.getErrorList().dispensingDaysErrorMessage,
+      this.getErrorList().treatingMedicalErrorMessage,
+    ];
+    for (let index = 0; index < dateFields.length; index++) {
+      const field = dateFields[index];
+      await expect(field).toBeVisible();
+      await field.click();
+      await this.page.keyboard.press("Tab");
+      await this.verifyToastMessage(errorMessages[index]);
+    }
+  }
+
+  async verifyDiagnosedOnTreatementFromAndPrescriptionDateFields() {
+    const dateFields = [
+      this.getPatientEditLocator().edit_patient_diagnosed_on_input,
+      this.getPatientEditLocator().edit_patient_treatment_from_input,
+      this.getPatientEditLocator().edit_patient_prescription_date_input,
+    ];
+    for (const field of dateFields) {
+      await expect(field).toBeVisible();
+      await field.click();
+      await this.page.keyboard.press("Tab");
+      await expect(field).toHaveValue(fakerUtils().todayDate);
+    }
+  }
+
+  async closeTab(tab: number) {
+    await this.getFooterLocators().close_tab.nth(tab).click();
+    await this.page.getByText("Discard", { exact: true }).click();
+  }
+
+  async validateCountBecomesZeroOnDeselect(patientName: string) {
+    await this.addAndGetPatient(patientName);
+    await this.getSalesBillFooterLocators().patientName.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeEnabled();
+    await this.getPrescriptionLocators().fileInput.setInputFiles('./src/test-data/TestPrescription.jpg');
+    await expect(this.getPrescriptionLocators().selectedCheckbox).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await expect(this.getPrescriptionLocators().addSelectedButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toHaveText('1');
+    await this.page.keyboard.press('Space');
+    await expect(this.getPrescriptionLocators().prescriptionCount).not.toBeVisible();
+    await this.getPrescriptionLocators().addSelectedButton.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+  }
+
+  async validatePrescriptionNotVisibleOnUncheck(patientName: string) {
+    await this.addAndGetPatient(patientName);
+    await this.getSalesBillFooterLocators().patientName.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().uploadPrescriptionButton).toBeEnabled();
+    await this.getPrescriptionLocators().fileInput.setInputFiles('./src/test-data/TestPrescription.jpg');
+    await expect(this.getPrescriptionLocators().selectedCheckbox).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await expect(this.getPrescriptionLocators().addSelectedButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toHaveText('1');
+    await this.page.keyboard.press('Space');
+    await expect(this.getPrescriptionLocators().prescriptionCount).not.toBeVisible();
+    await this.getPrescriptionLocators().addSelectedButton.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).not.toBeVisible();
+    await this.page.keyboard.press("Escape");
+  }
+
+
+  async takeAndValidateScreenshot(patientName: string) {
+
+    await this.addAndGetPatient(patientName);
+    await this.getSalesBillFooterLocators().patientName.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().captureSnapshotButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().captureSnapshotButton).toBeEnabled();
+    await this.getPrescriptionLocators().captureSnapshotButton.click();
+
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForSelector(commonLocator.MODAL_HEADER, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().modal_header).toHaveText(constantData.CAPTURE_SCREENSHOT_MODAL_HEADER_TEXT);
+    await this.commonFieldPage.getCommonLocators().modalOKButton.click();
+    await expect(this.getPrescriptionLocators().selectedCheckbox).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await expect(this.getPrescriptionLocators().addSelectedButton).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toBeVisible();
+    await expect(this.getPrescriptionLocators().prescriptionCount).toHaveText('1');
+    await this.getPrescriptionLocators().addSelectedButton.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+    await this.getSalesBillFooterLocators().prescription.click();
+    await expect(this.getPrescriptionLocators().prescriptionPreview).toBeVisible();
+    await this.page.keyboard.press("Escape");
+  }
+
+  async validateFrequentlyBoughtProductColumns(options: string[]) {
+    await this.page.keyboard.press('Alt+2');
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: 'visible' });
+    const columnHeaders = this.getPatientProfileLocators().columnsList;
+    const columnHeadersCount = await columnHeaders.count();
+    expect(columnHeadersCount).toBeGreaterThan(0);
+    for (let i = 0; i < columnHeadersCount; i++) {
+      const columnHeader = await columnHeaders.nth(i).textContent();
+      expect(columnHeader).toBe(options[i]);
+    }
+  }
+
+  async verifyValuesOnFrequentlyBoughtProduct(
+    medicine: string,
+    quantity: string,
+    orderDate: string,
+    frequencyQty: string,
+    invoiceNumber: string,
+  ) {
+
+    const medicineName = await this.getPatientProfileLocators().productList.nth(0).textContent();
+    expect(medicineName).toBe(medicine.trim());
+    const Quantity = await this.getPatientProfileLocators().soldQuantityList.nth(0).textContent();
+    expect(Quantity).toBe(quantity.trim());
+    const OrderDateText = await this.getPatientProfileLocators().lastPurchaseDateList.nth(0).textContent();
+    const actualDate = OrderDateText?.split(" ")[0];
+    expect(actualDate).toBe(orderDate.trim());
+    const frequencyQuantity = await this.getPatientProfileLocators().frequencyList.nth(0).textContent();
+    expect(frequencyQuantity).toBe(frequencyQty.trim());
+    const InvoiceNumber = await this.getPatientProfileLocators().last5Invoice.nth(0).textContent();
+    expect(InvoiceNumber).toBe(invoiceNumber.trim());
+  }
+
+  async salesMedicineWithScheduleDays(
+    patient: string,
+    contact: string,
+    scheduleDays: number,
+    successMsg: string
+  ) {
+    await this.addAndGetPatientWithContactNumber(patient, contact);
+    await this.getSalesBillFooterLocators().nextOrderDays.isVisible();
+    await this.getSalesBillFooterLocators().nextOrderDays.click();
+    await this.getSalesBillFooterLocators().nextOrderDays.fill(scheduleDays.toString());
+    const saveResponsePromise = this.page.waitForResponse(response =>
+      response.url().includes("/service/private/v0/scheduled/order/save") &&
+      response.status() === 200
+    );
+    await this.page.keyboard.press('Control+S');
+    const saveResponse = await saveResponsePromise;
+    const saveResponseData = await saveResponse.json();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMsg);
+    return saveResponseData.result;
+  }
+
+  async validateScheduleOrderColumns(options: string[]) {
+    await this.page.keyboard.press('Alt+4');
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: 'visible' });
+    const columnHeaders = this.getPatientProfileLocators().columnsList;
+    const columnHeadersCount = await columnHeaders.count();
+    expect(columnHeadersCount).toBeGreaterThan(0);
+    for (let i = 0; i < columnHeadersCount; i++) {
+      const columnHeader = await columnHeaders.nth(i).textContent();
+      expect(columnHeader).toBe(options[i]);
+    }
+  }
+
+  async verifyValuesOnScheduleOrder(
+    id: string,
+    scheduleStartDate: string,
+    scheduleEndDate: string,
+    productName: string,
+  ) {
+
+    const scheduleId = await this.getPatientProfileLocators().scheduleOrderId.nth(0).textContent();
+    expect(scheduleId).toBe(id.trim());
+    const ScheduleStartDate = await this.getPatientProfileLocators().scheduleStartDate.nth(0).textContent();
+    const startDate = ScheduleStartDate?.split(" ")[0];
+    expect(startDate).toBe(scheduleStartDate.trim());
+    const ScheduleEndDate = await this.getPatientProfileLocators().scheduleEndDate.nth(0).textContent();
+    const endDate = ScheduleEndDate?.split(" ")[0];
+    expect(endDate).toBe(scheduleEndDate.trim());
+    const scheduleProducts = await this.getPatientProfileLocators().scheduleProduct.nth(0).textContent();
+    expect(scheduleProducts).toBe(productName.trim());
+  }
+
+  async verifyPromiseOrderModelOpen(patient: string, contact: string) {
+    await this.addAndGetPatientWithContactNumber(patient, contact);
+    await expect(this.getSalesBillFooterLocators().extraDiscount).toBeVisible();
+    await this.getSalesBillFooterLocators().extraDiscount.click();
+    await this.page.keyboard.press("Alt+M");
+    await this.page.waitForLoadState("networkidle");
+    await expect(
+      this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_WRAPPER)
+    ).toBeVisible();
+    await expect(
+      this.page.getByTestId(
+        salesPromiseOrderLocator.PROMISE_ORDER_HEADER_CONTAINER
+      )
+    ).toBeVisible();
+    await expect(
+      this.page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_HEADER)
+    ).toHaveText("Promise Order");
+    return patient;
+  }
+
+  async verifyPromiseOrderMedicineSearch(medicineName: string) {
+    await this.page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PRODUCT_INPUT)
+      .fill(medicineName);
+    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForResponse(response =>
+      response.url().includes("/service/protected/v0/medicine/search/v1?searchByGeneric=true") &&
+      response.status() === 200
+    );
+    await this.page.locator(salesPromiseOrderLocator.PROMISE_ORDER_STOCK_GRID).nth(1).click();
+    this.page.keyboard.press("Enter");
+    this.page.keyboard.press("Control+S");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+  }
+
+  async verifyColumnsOnActivePromiseOrder(options: string[]) {
+    await this.page.keyboard.press("Alt+3");
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, {
+      state: "visible",
+    });
+    const columnHeaders = this.getPatientProfileLocators().columnsList;
+    const columnHeadersCount = await columnHeaders.count();
+    expect(columnHeadersCount).toBeGreaterThan(0);
+    for (let i = 0; i < columnHeadersCount; i++) {
+      const columnHeader = await columnHeaders.nth(i).textContent();
+      expect(columnHeader).toBe(options[i]);
+    }
+  }
+
+  async verifyValuesOnActivePromiseOrder(
+    medicine: string,
+    orderDate: string,
+    quantity: string,
+    looseQty: string,
+    status: string,
+  ) {
+
+    const medicineName = await this.getPatientProfileLocators().productList.nth(0).textContent();
+    expect(medicineName).toBe(medicine.trim());
+    const OrderDateText = await this.getPatientProfileLocators().promiseOrderDate.nth(0).textContent();
+    const actualDate = OrderDateText?.split(" ")[0];
+    expect(actualDate).toBe(orderDate.trim());
+    const Quantity = await this.getPatientProfileLocators().quantity.nth(0).textContent();
+    expect(Quantity).toBe(quantity.trim());
+    const looseQuantity = await this.getPatientProfileLocators().loose.nth(0).textContent();
+    expect(looseQuantity).toBe(looseQty.trim());
+    const statusText = await this.getPatientProfileLocators().status.nth(0).textContent();
+    expect(statusText).toBe(status.trim());
+  }
+
+  async verifyPromiseOrderWarningMsg(warningMsg: string) {
+    await this.page.keyboard.press("Alt+3");
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: "visible", })
+    await this.getPatientProfileLocators().productList.nth(0).click();
+    await this.page.keyboard.press("Control+S");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(warningMsg);
+  }
+
+  async verifyPromiseOrderResolveMsg(warningMsg: string) {
+    await this.page.keyboard.press("Alt+3");
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: "visible", })
+    await this.getPatientProfileLocators().promiseOrderCheckbox.nth(1).click();
+    await this.page.keyboard.press("Control+S");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(warningMsg);
+  }
+
+  async verifyPromiseOrderDeleteMsg(warningMsg: string) {
+    await this.page.keyboard.press("Alt+3");
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: "visible", })
+    await this.getPatientProfileLocators().promiseOrderCheckbox.nth(1).click();
+    await this.page.keyboard.press("Delete");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(warningMsg);
+  }
+
+  async verifyPromiseOrderWarningMsgForDelete(warningMsg: string) {
+    await this.page.keyboard.press("Alt+3");
+    await this.page.waitForSelector(patientProfileSelector.COLUMNS_LIST, { state: "visible", })
+    await this.getPatientProfileLocators().productList.nth(0).click();
+    await this.page.keyboard.press("Delete");
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(warningMsg);
+  }
+
+} 

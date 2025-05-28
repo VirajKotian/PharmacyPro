@@ -1,0 +1,53 @@
+export const testData = {
+    EDIT_PASSWORD: 'pro',
+}
+
+export enum constantData {
+    STATUS = 200,
+    RESPONSE_STATUS = 'success',
+    HEADER_TEXT = 'Please enter password to proceed.',
+    DELETE_HEADER_TEXT = 'Are you sure you want to delete the record?',
+    DELETE_TOAST_MSG = 'Successfully deleted',
+    INVALID_PASSWORD_TOAST_MSG = 'Invalid Password',
+    PURCHASE_TAB_TITLE = 'PPurchase',
+    PRINT_BARCODE_SUCCESS_TOAST_MSG = 'File will be downloaded shortly',
+    MAXIMUM_DISCOUNT_WARNING_MSG = 'Maximum discount cannot be more than',
+    FUTURE_DATE_WARNING_MSG = 'Future or Past dates are not allowed',
+    SELECT_PATIENT_WARNING_MSG = 'Please select a patient first.',
+    SUCCESSFULL_SALES_TOAST_MSG = 'Bill saved successfully',
+    SUCCESSFULL_SCHEDULE_TOAST_MSG = 'Bill saved and order scheduled successfully',
+    PRINT_SUCCESS_TOAST_MSG = 'Bill printed successfully',
+    SCHEDULE_ORDER_WARNING_MSG = 'Patient phone number is required to schedule the order.',
+    CAPTURE_SCREENSHOT_MODAL_HEADER_TEXT = 'Are you sure you want save this prescription?',
+    PROMISE_ORDER_WARNING_MSG = 'Please select atleast one product to resolve',
+    PROMISE_ORDER_RESOLVE_SUCCESS_MSG = 'Resolved Successfully',
+    PROMISE_ORDER_DELETE_MSG ='Deleted Successfully',
+}
+
+export enum ExportType {
+    CSV = 'CSV',
+    PDF = 'PDF'
+}
+
+export enum BillingMode {
+    CREDIT = 'Credit',
+    CASH = 'Cash'
+}
+
+export enum PaymentStatus {
+    UNPAID = 'UNPAID',
+}
+
+export enum PaymentMode {
+    CASH = "CASH",
+    CHEQUE = "CHEQUE",
+    CREDIT = "CREDIT"
+  }
+
+  export enum GSTVALUE {
+    NETGST=18.00
+  }
+
+  export enum PROMISEORDERSTATUS {
+    STATUS = "PENDING"
+  }

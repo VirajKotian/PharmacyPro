@@ -278,7 +278,7 @@ test.describe("Verify purchase bill", () => {
       getSecondMedicine.medicineNameDetailed
     );
     await purchaseBill.verify_delete(
-      errorMessageList().getDeleteProductMessage,
+  errorMessageList().getDeleteProductMessage,
       getRandomMedicineName,
       getSecondMedicine.medicineNameDetailed
     );

@@ -1,7 +1,9 @@
 import { APIRequestContext } from "playwright";
 import { APiEndpoints } from "../constants/api-endpoints";
-import { faker, he } from "@faker-js/faker";
+import { faker } from "@faker-js/faker";
 import { purchaseMedicineRequestBody } from "../request-body/purchase-medicine";
+import { salesDoctorRequestBody } from "../request-body/sales-doctor";
+import { doctorDetails } from "./user-data";
 
 const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
@@ -110,4 +112,54 @@ export const getBatchDetails = async (
   );
   const batchDetailsResponse = await getResponse.json();
   return batchDetailsResponse.result;
+};
+
+export const saveDoctor = async (request: APIRequestContext, token: string) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_DOCTOR}`,
+    {
+      data: doctorDetails,
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson.result;
+};
+export const getDoctorDetails = async (
+  request: APIRequestContext,
+  token: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.GET_DOCTOR}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+
+  if (
+    responseJson.result.count === 0 ||
+    responseJson.result.rows.length === 0
+  ) {
+    const getResponse = await request.post(
+      `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_DOCTOR}`,
+      {
+        data: salesDoctorRequestBody(),
+        headers: {
+          ...headers,
+          token: `${token}`,
+        },
+      }
+    );
+    const responseJson = await getResponse.json();
+    return responseJson.result;
+  } else {
+    return responseJson.result.rows[0];
+  }
 };

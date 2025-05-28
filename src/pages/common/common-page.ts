@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from "@playwright/test";
-import { commonLocator } from "./locator";
 import { MODULE_NAME } from "../../constants/enums";
+import { commonLocator } from "./locator";
 
 export class CommonFieldPage {
   readonly page: Page;
@@ -20,6 +20,12 @@ export class CommonFieldPage {
       noMedicineFound: this.page.getByRole("img", {
         name: commonLocator.NO_MEDICINE_FOUND_ICON,
       }),
+      discardButton: this.page.getByText(commonLocator.DISCARD_BUTTON),
+      toastMsg: this.page.locator(commonLocator.TOAST_MESSAGE),
+      searchField: this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV),
+      tabName: this.page.locator(commonLocator.TAB_NAME),
+      modal_header: this.page.locator(commonLocator.MODAL_HEADER),
+      modalOKButton: this.page.locator(commonLocator.MODAL_OK_BUTTON),
     };
   };
 
@@ -59,11 +65,11 @@ export class CommonFieldPage {
     await this.page.keyboard.press("Escape");
   }
 
-  async searchPatient(patientName: string) {
+  async searchPatient(personName: string) {
     await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click();
     await this.page
       .getByRole("textbox", { name: "Search Patient" })
-      .fill(patientName);
-    await this.page.getByRole("gridcell", { name: patientName }).click();
+      .fill(personName);
+    await this.page.getByRole("gridcell", { name: personName }).click();
   }
 }

@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { expect } from "@playwright/test";
 import { Locator, Page } from "playwright";
 import fs from "fs";
 import { fakerUtils } from "./faker";
@@ -22,12 +23,14 @@ export const scrollHorizontally = async (page: Page, scroll: number) => {
   } // Small delay between scroll actions (if needed)
 };
 
-// export const scrollcolumnsVeritcally = async (page: Page, scroll: number) => {
-//     await page.locator('body').hover();
-//     for (let i = 0; i < 5; i++) { // Adjust the number of iterations depending on the content width
-//       await page.mouse.wheel(0, scroll); // Scroll horizontally by 2000 pixels
-//       await page.waitForTimeout(100); }// Small delay between scroll actions (if needed)
-// }
+export const scrollcolumnsVeritcally = async (page: Page, scroll: number) => {
+  await page.locator("body").hover();
+  for (let i = 0; i < 5; i++) {
+    // Adjust the number of iterations depending on the content width
+    await page.mouse.wheel(0, scroll); // Scroll horizontally by 2000 pixels
+    await page.waitForTimeout(100);
+  } // Small delay between scroll actions (if needed)
+};
 
 export const NetCostPrice = (
   fakerData: any
@@ -154,6 +157,26 @@ export const distributorDetails = {
   manufacturer: fakerData.manufacturer,
 };
 
+export function expectRoundedTextMatch(
+  actualValue: number | string | null | undefined,
+  expected: string | number,
+  options?: {
+    removeTrailingZeros?: boolean;
+    roundTo?: number;
+  }
+) {
+  if (!actualValue) throw new Error("Actual value is null or undefined");
+  const roundTo = options?.roundTo ?? 2;
+  // Convert to float and round
+  const parsedValue = parseFloat(actualValue.toString());
+  let rounded = parsedValue.toFixed(roundTo); // e.g., "41.80"
+  // Remove trailing zeros (e.g., "41.80" -> "41.8", "42.00" -> "42")
+  if (options?.removeTrailingZeros) {
+    rounded = parseFloat(rounded).toString();
+  }
+  expect(rounded).toBe(expected.toString());
+}
+
 export const getUserData = (keyName: string[]) => {
   const filePath = "./src/session/token.json";
   if (!fs.existsSync(filePath)) {
@@ -183,4 +206,42 @@ export const setUserSessionData = async (page: Page, { token, _u, _z }) => {
     { token, _u, _z }
   );
   await page.reload();
+};
+
+export function getCurrentDate() {
+  const today = new Date();
+  const date = String(today.getDate()).padStart(2, "0");
+  const month = String(today.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const year = today.getFullYear();
+  return `${date}/${month}/${year}`;
+}
+
+export function addScheduleDaysToCurrentDate(dateStr: string, daysToAdd: number): string {
+  const [day, month, year] = dateStr.split('/').map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + daysToAdd);
+
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+export const doctorDetails = {
+  name: faker.person.fullName(),
+  speciality: faker.helpers.arrayElement([
+    "General",
+    "Cardiology",
+    "Neurology",
+    "Pediatrics",
+  ]),
+  address: faker.location.streetAddress(),
+  doctorHospital: faker.company.name(),
+  licenceNumber: faker.string.alphanumeric(
+    faker.number.int({ min: 6, max: 8 })
+  ),
+  pincode: faker.location.zipCode("######"),
+  qualification: faker.helpers.arrayElement(["MBBS", "MD", "MS", "MDS", "MCH"]),
+  phone: faker.helpers.arrayElement(["7", "8", "9"]) + faker.string.numeric(9),
 };

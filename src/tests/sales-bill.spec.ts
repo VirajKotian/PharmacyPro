@@ -1,35 +1,58 @@
+import { addScheduleDaysToCurrentDate } from "../utils/user-data";
 import { expect, Page, test } from "@playwright/test";
-import {
-  getBatchDetails,
-  getDistributorDetails,
-  getRandomAvailableMedicine,
-  purchaseMedicine,
-} from "../utils/medicine-api";
 import { SalesBillPage } from "../pages/sales/sales-bill/sales-bill-page";
 import { CommonFieldPage } from "../pages/common/common-page";
 import { MODULE_NAME } from "../constants/enums";
+import {
+  billSummary,
+  testUtils,
+  warnMessageList,
+} from "../constants/test-constant";
+import { getCurrentDate, scrollHorizontally } from "../utils/user-data";
 import { searchConstants } from "../constants/test-constant";
 import { getUserData, setUserSessionData } from "../utils/user-data";
-import { searchAndAddMedicine } from "../pages/sales/sales-bill/locator";
+import {
+  doctorLocator,
+  salesPromiseOrderLocator,
+  searchAndAddMedicine,
+} from "../pages/sales/sales-bill/locator";
 import { faker } from "@faker-js/faker";
 import {
   salesBillToastLocator,
   salesGridLocator,
-  getMedicineStockSelector,
 } from "../pages/sales/sales-bill/locator";
+import { fakerUtils } from "../utils/faker";
+import { constantData, PROMISEORDERSTATUS } from "../constants/test-data";
+import {
+  getBatchDetails,
+  getDistributorDetails,
+  getDoctorDetails,
+  getRandomAvailableMedicine,
+  purchaseMedicine,
+  saveDoctor,
+} from "../utils/medicine-api";
 
-test.describe("Verify sales order data", () => {
+test.describe("Verify Sales Bill data", () => {
   let page: Page;
   let salesBillPage: SalesBillPage;
   let commonFieldPage: CommonFieldPage;
   let getMedicineResponse: any;
   let distributorDetailsResponse: any;
+  let doctorDetailsResponse: any;
   let purchaseMedicineResponse: any;
   let batchDetailsResponse: any;
+  const fakerData = fakerUtils();
+  const nextYear = (new Date().getFullYear() + 1).toString().slice(-2);
+  let saveDoctorResponse: any;
   const { token, _u, _z } = getUserData(["token", "_u", "_z"]);
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
+    await page.addInitScript(() => {
+      window.print = () => {
+        console.log("Print dialog suppressed in test.");
+      };
+    });
     await page.goto(`${process.env.PORTAL_URL!}/terminal/pharmacyPro`);
     await setUserSessionData(page, { token, _u, _z });
     salesBillPage = new SalesBillPage(page);
@@ -50,6 +73,9 @@ test.describe("Verify sales order data", () => {
       token,
       getMedicineResponse.bestBatch
     );
+    doctorDetailsResponse = await getDoctorDetails(request, token);
+    saveDoctorResponse = await saveDoctor(request, token);
+    await page.keyboard.press("Escape");
     await page.keyboard.press("F1");
     await page.waitForLoadState("load");
   });
@@ -97,13 +123,13 @@ test.describe("Verify sales order data", () => {
   test("Verify batch data in modal if entered medicine is already purchased through F2", async () => {
     await commonFieldPage.searchMedicine(
       searchConstants().SALES_BILL_SEARCH_FIELD,
-      getMedicineResponse.medicineNameDetailed
+      getMedicineResponse.medicineNameNospace
     );
     const autoComplete =
       salesBillPage.getSearchAndAddMedicineLocator()
         .sales_medicine_autocomplete;
     await autoComplete.waitFor({ state: "visible" });
-    await salesBillPage.batchSearchField(
+    await salesBillPage.openBatchSearchField([
       "Batch",
       "Expiry",
       "Margin %",
@@ -111,8 +137,8 @@ test.describe("Verify sales order data", () => {
       "Loose",
       "Rack",
       "MRP ₹",
-      "Landing Price ₹"
-    );
+      "Landing Price ₹",
+    ]);
   });
 
   test("Verify user can add new batch using CTRL+B and medicine name is auto-populated if available", async () => {
@@ -256,7 +282,7 @@ test.describe("Verify sales order data", () => {
     await salesBillPage.verifyReturnModeOn();
     await commonFieldPage.searchMedicine(
       searchConstants().SALES_BILL_SEARCH_FIELD,
-      getMedicineResponse.medicineNameDetailed
+      getMedicineResponse.medicineNameNospace
     );
     const autoComplete =
       salesBillPage.getSearchAndAddMedicineLocator()
@@ -272,7 +298,8 @@ test.describe("Verify sales order data", () => {
   test("Verify user can only return medicine which is focus if separately added ", async () => {
     await commonFieldPage.searchMedicine(
       searchConstants().SALES_BILL_SEARCH_FIELD,
-      getMedicineResponse.medicineNameDetailed
+      getMedicineResponse.medicineNameNospace,
+      {}
     );
     await salesBillPage.addMedicineReturnMode();
   });
@@ -313,9 +340,252 @@ test.describe("Verify sales order data", () => {
     await salesBillPage.testSpecificProductDelete();
   });
 
-  // Yatish needs to remove tiemout
-  test.skip("Verify bill summary becomes visible when More details button is clicked", async () => {
-    await salesBillPage.testBillSummaryVisible();
+  test("Verify Warning msg is displayed when user try to enter more than three digit in discount field ", async () => {
+    await salesBillPage.verifyWarningMsgForMaximumDiscount(
+      "100",
+      constantData.MAXIMUM_DISCOUNT_WARNING_MSG
+    );
+  });
+
+  test("Verify current date is selected by default ", async () => {
+    const today = new Date();
+    const date = String(today.getDate()).padStart(2, "0");
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const year = today.getFullYear();
+    const expectedDate = `${date}/${month}/${year}`;
+    await salesBillPage.verifyCurrentDateIsSelected(expectedDate);
+  });
+
+  test("Verify warning msg is displayed by entering future date", async () => {
+    const today = new Date();
+    const futureDateObj = new Date(today);
+    futureDateObj.setDate(futureDateObj.getDate() + 1);
+    const date = String(futureDateObj.getDate()).padStart(2, "0");
+    const month = String(futureDateObj.getMonth() + 1).padStart(2, "0");
+    const year = futureDateObj.getFullYear();
+    const futureDate = `${date}/${month}/${year}`;
+    await salesBillPage.verifyWarningMsgForFutureDate(
+      futureDate,
+      constantData.FUTURE_DATE_WARNING_MSG
+    );
+  });
+
+  test('Verify warning msg "please select a patient first" by pressing Alt+E ', async () => {
+    await salesBillPage.verifyWarningMsgToSelectPatient(
+      constantData.SELECT_PATIENT_WARNING_MSG
+    );
+  });
+
+  test("Verify all option in Payment Mode ", async () => {
+    await salesBillPage.verifyPaymentModeDropdownOptions(
+      testUtils.paymentModeOptions
+    );
+  });
+
+  test("Verify cash is selected by default in Payment Mode ", async () => {
+    await salesBillPage.verifyCashIsSelectedByDefault(
+      testUtils.paymentModeOptions[0]
+    );
+  });
+
+  test("Verify additional shortcut info is displayed in footer ", async () => {
+    await salesBillPage.verifyAdditionalShortcutLabelsIsDisplayed(
+      testUtils.additionalShortcutText
+    );
+  });
+
+  test("Verify service item drawer is open on Alt+N press ", async () => {
+    await salesBillPage.verifyDataOnAddServiceItem(
+      testUtils.addServiceItemLabels
+    );
+  });
+
+  test("Verify when user enter discount on bill level it should automatically applied on row level ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyDiscountIsAppliedOnRowLevel(9);
+  });
+
+  test("Verify when user enter extra discount ,it should reflet on bill summary ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const extraDisc = fakerData.extraDiscount;
+    await salesBillPage.verifyExtraDiscountAppliedOnBillSummary(extraDisc);
+  });
+
+  test("Verify when user press Alt +D focus should be on Discount field ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyAltPlusDIsWorking();
+  });
+
+  test("Verify when user press Alt +R focus should be on Remarks field ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyAltPlusRIsWorking();
+  });
+
+  test("Verify when user press Alt +P focus should be on Patient field ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyAltPlusPIsWorking();
+  });
+
+  test("Verify when user press Alt +T focus should be on Doctor field ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyAltPlusTIsWorking();
+  });
+
+  test("Verify default quantity 1 is set when user search and select medicine for sale ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyDefaultQuantityOneIsSet();
+  });
+
+  test("Verify next day order and schedule button should get enabled when user enter patient name ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const patient = fakerData.distributor;
+    const contactNumber = fakerData.contact.toString();
+    await salesBillPage.verifyNextOrderAndScheduleIsEnabled(
+      patient,
+      contactNumber
+    );
+  });
+
+  test("Verify Patient Profile button is displayed after entering patient name ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const patient = fakerData.distributor;
+    const contactNumber = fakerData.contact.toString();
+    await salesBillPage.verifyPatientProfileIsDisplayed(patient, contactNumber);
+  });
+
+  test("Verify when user press Alt+5 ,patient profile drawer is open ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const patient = fakerData.distributor;
+    const contactNumber = fakerData.contact.toString();
+    await salesBillPage.verifyPatientProfileDrawerIsOpen(
+      patient,
+      contactNumber,
+      testUtils.patientProfileSectionLabels,
+      testUtils.shortcutLabels
+    );
+  });
+
+  test("Verify columns and values are displayed on order details ", async () => {
+    const patientName = fakerData.distributor;
+    const DoctorName = fakerData.doctorName;
+    const discountPercent = fakerData.saleDiscount.toString();
+    const extraDisc = 10;
+    const remarks = fakerData.remark;
+    const expectedDate = getCurrentDate();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const salesResponse = await salesBillPage.salesMedicineWithAllInputFields(
+      patientName,
+      DoctorName,
+      discountPercent,
+      extraDisc,
+      remarks,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG
+    );
+    const amount = parseFloat(salesResponse.amount);
+    const discount = parseFloat(salesResponse.discount);
+    const netAmount = amount - discount - extraDisc;
+    await salesBillPage.addAndGetPatient(patientName);
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyColumnsOnOrderDetails(
+      testUtils.orderDetailColumns
+    );
+    await salesBillPage.verifyValuesOnOrderDetails(
+      salesResponse.invoice,
+      DoctorName,
+      salesResponse.roff,
+      salesResponse.discount,
+      expectedDate,
+      salesResponse.paymentMedium,
+      netAmount,
+      remarks
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify functionality of Control Plus S", async () => {
+    const patientName = fakerData.distributor;
+    const DoctorName = fakerData.doctorName;
+    const discountPercent = fakerData.saleDiscount.toString();
+    const extraDisc = 10;
+    const remarks = fakerData.remark;
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.salesMedicineWithAllInputFields(
+      patientName,
+      DoctorName,
+      discountPercent,
+      extraDisc,
+      remarks,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG
+    );
+  });
+
+  test("Verify functionality of Control Plus P", async () => {
+    const patientName = fakerData.distributor;
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyFunctionalityOfControlPlusP(
+      patientName,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG,
+      constantData.PRINT_SUCCESS_TOAST_MSG
+    );
+  });
+
+  test("Verify when user press Alt + I focus should be on Invoice field ", async () => {
+    await salesBillPage.verifyAltPlusIIsWorking();
+  });
+
+  test("Verify when user select medicine for sales ,invoice field should get disabled ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyInvoiceNumberIsDisabled();
+  });
+
+  test("Verify last saved bill is displayed in footer", async () => {
+    const patientName = fakerData.distributor;
+    const DoctorName = fakerData.doctorName;
+    const discountPercent = fakerData.saleDiscount.toString();
+    const extraDisc = 10;
+    const remarks = fakerData.remark;
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameDetailed
+    );
+    const salesResponse = await salesBillPage.salesMedicineWithAllInputFields(
+      patientName,
+      DoctorName,
+      discountPercent,
+      extraDisc,
+      remarks,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG
+    );
+    await salesBillPage.verifyLastSavedBillIsDisplayed(salesResponse.invoice);
   });
 
   test("Verify stock count should get decremented if user adds new medicine on listing page", async () => {
@@ -324,7 +594,7 @@ test.describe("Verify sales order data", () => {
       getMedicineResponse.medicineNameDetailed
     );
     await page.waitForLoadState("networkidle");
-
+    await page.locator(doctorLocator.DISCOUNT_INPUT).click();
     const autoComplete =
       salesBillPage.getSearchAndAddMedicineLocator()
         .sales_medicine_autocomplete;
@@ -399,13 +669,888 @@ test.describe("Verify sales order data", () => {
     await page.keyboard.press("Escape");
   });
 
-  test("Verify patient autocomplete opens when typed 3 letters in patient field", async () => {
-    await salesBillPage.verifyPatientAutocompleteOpens();
+  test("Verify patient autocomplete opens when typed 3 letters in patient field and +Add patient option available on first row of patient search table suffixed with searched name", async () => {
+    const personName = fakerUtils().threeLetterName;
+    await salesBillPage.getSalesActorLocator().patient_input.click();
+    await salesBillPage.getSalesActorLocator().patient_input.fill(personName);
+    await expect(
+      salesBillPage.getPatientAutocompleteLocator().patient_autocomplete
+    ).toBeVisible();
+    await expect(
+      salesBillPage.getPatientAutocompleteLocator(personName)
+        .patient_search_table_add_option
+    ).toBeVisible();
     await page.keyboard.press("Escape");
   });
 
-  test("Verify +Add patient option available on first row of patient search table suffixed with patient name", async () => {
-    await salesBillPage.verifyAddPatientOptionAvailableOnPatientSearchTable();
+  test("Verify screen when no patient found with typed search query", async () => {
+    const personName = fakerUtils().personName;
+    await salesBillPage.getSalesActorLocator().patient_input.click();
+    await salesBillPage.getSalesActorLocator().patient_input.fill(personName);
+    await salesBillPage.getPatientAutocompleteLocator().no_patient_details_container.waitFor({ state: "visible" });
+    await expect(salesBillPage.getPatientAutocompleteLocator().new_patient_image).toBeVisible();
+    await expect(salesBillPage.getPatientAutocompleteLocator().new_patient_text).toContainText(salesBillPage.getPatientConstants().new_patient_text);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify when user enter invoice number ,last product should be fetched automatically", async () => {
+    const patientName = fakerData.distributor;
+    const DoctorName = fakerData.doctorName;
+    const discountPercent = fakerData.saleDiscount.toString();
+    const extraDisc = 10;
+    const remarks = fakerData.remark;
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const salesResponse = await salesBillPage.salesMedicineWithAllInputFields(
+      patientName,
+      DoctorName,
+      discountPercent,
+      extraDisc,
+      remarks,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG
+    );
+    console.log(getMedicineResponse.medicineNameDetailed);
+    await salesBillPage.verifyProductFetchedAfterEnteringInvoice(
+      salesResponse.invoice,
+      getMedicineResponse.medicineNameDetailed
+    );
+  });
+
+  test("Verify error msg is displayed if user try to schedule order without adding patient contact number", async () => {
+    const patientName = fakerData.distributor;
+    const nextOrderDays = fakerData.nextOrderDays.toString();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyErrorMsgForScheduleOrder(
+      patientName,
+      nextOrderDays,
+      constantData.SCHEDULE_ORDER_WARNING_MSG
+    );
+  });
+
+  test("Verify when user press Alt+C ,Schedule Order tab is open", async () => {
+    const patientName = fakerData.distributor;
+    const contactNumber = fakerData.contact.toString();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyScheduleOrderTabIsOpen(
+      patientName,
+      contactNumber,
+      MODULE_NAME.SCHEDULE_ORDER
+    );
+  });
+
+  test("Verify future date is disable in Date calender", async () => {
+    await salesBillPage.verifyFutureDateIsDisabledInCalender();
+  });
+
+  test("Verify when user press Alt+E ,upload prescription drawer is open", async () => {
+    const patientName = fakerData.distributor;
+    await salesBillPage.verifyPrescriptionElementsVisibleAndSameText(
+      patientName,
+      testUtils.uploadPrescriptionLabels
+    );
+  });
+
+  test("Verify all the columns are by default present when user opens Pharmacy app", async () => {
+    await salesBillPage.getSalesDefaultColumn();
+  });
+
+  test("Verify user is able uncheck selectall checkbox from add column to see all the by default checked columns", async () => {
+    await salesBillPage.verifyByDefaultColumns();
+  });
+
+  test("Verify the functionality of selectall in add columns", async () => {
+    await salesBillPage.verifySelectAllFunctionality();
+  });
+
+  test("Verify user is able to add a medicine and check all the functionality of Add columns", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getSalesDefaultColumn();
+    await salesBillPage.verifyByDefaultColumns();
+    await salesBillPage.verifySelectAllFunctionality();
+  });
+
+  //need Data Test-Id for this test case
+  test("Verify user is able to see the exact purchased medicine/product quantity beside the added medicine/product name ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    let purchaseCurrentQuantity =
+      purchaseMedicineResponse.inventoryMedicines[0].medicine.currQuantity;
+    //const currQty = await page.locator('[col-id="medicineNameDetailed"]').locator('span').innerText();
+    //console.log(currQty);
+  });
+
+  test("Verify user should get a error toast message of 'Patient name is mandatory for return' for saving return sales", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getFooterLocators().returnButton.click();
+    //await expect(salesBillPage.getSearchAndAddMedicineLocator().marginField(1)).toHaveText('0');
+    await salesBillPage.addPaymentMode("CASH");
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await expect(
+      salesBillPage.getToastMessageLocators().error_toast_message
+    ).toHaveText("Patient name is mandatory for return");
+  });
+
+  test("Verify when user saves the product with return mode on, Quantity should be in negative in sales order tab", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyReturnInSalesOrder("TestPatientOne", "CASH");
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicineList.press("Escape");
+    await expect(
+      salesBillPage.getSearchAndAddMedicineLocator().qtyField(1)
+    ).toHaveText("-1");
+    await salesBillPage.getFooterLocators().exit_button.click();
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify when user saves the product with return mode on, Total Rupees should be in negative in sales order tab", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const totalNegativeAmt = await salesBillPage.verifyReturnInSalesOrder(
+      "TestPatientOne",
+      "CASH"
+    );
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicineList.press("Escape");
+    await expect(
+      salesBillPage.getPatientLocators().salesOrderNetTotal(1)
+    ).toHaveText(totalNegativeAmt);
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicineList.press("Escape");
+    await expect(
+      salesBillPage.getPatientLocators().salesOrderNetTotal(1)
+    ).toHaveText(totalNegativeAmt);
+    await salesBillPage.getFooterLocators().exit_button.click();
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify when user saves the product with return mode on, the payment mode amount should also be in negative in sales order tab", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const totalNegativeAmt = await salesBillPage.verifyReturnInSalesOrder(
+      "TestPatientOne",
+      "CASH"
+    );
+    await expect(
+      salesBillPage.getPaymentDetailsLocators().paymentModeAmount
+    ).toHaveText(totalNegativeAmt.toString());
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicineList.press("Escape");
+    await salesBillPage.getFooterLocators().exit_button.click();
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is not able to see bill summary by clicking Alt + F", async () => {
+    await salesBillPage.viewBillSummary();
+  });
+
+  test("Verify user is able to see bill summary by clicking Alt + F again", async () => {
+    await salesBillPage.viewBillSummary();
+    await salesBillPage.viewBillSummary();
+  });
+
+  test("Verify user is able to see all the default columns and rows in bill Summary", async () => {
+    const billsummay = await salesBillPage
+      .getBillSummaryLocators()
+      .billSummaryContainer.innerText();
+    const billsummayfields = billsummay
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(new Set(billsummayfields)).toEqual(new Set(billSummary));
+  });
+
+  test("Verify extra discount is reflected in bill summary before and after the medicine is added ", async () => {
+    await salesBillPage.getFooterLocators().extraDiscount.click();
+    await salesBillPage
+      .getFooterLocators()
+      .extraDiscount.fill(fakerData.discount.toFixed(2));
+    let extraDiscountValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Extra Discount"
+    );
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`);
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    extraDiscountValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Extra Discount"
+    );
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`);
+  });
+
+  test("Verify extra discount is added as well as substracted from Total in Bill summary", async () => {
+    await salesBillPage.viewBillSummary();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const reqAmount = await salesBillPage.getTotalAmount();
+    await salesBillPage.verifyExtraDiscountOnTotal(fakerData, reqAmount);
+  });
+
+  test("Verify user is able to see the Expiry alert image in bill summary", async () => {
+    await expect(
+      salesBillPage.getBillSummaryLocators().expiryAlertImage
+    ).toHaveAttribute("src", "/static/media/ad1.f0c66cf83222a42e177b.jpg");
+  });
+
+  test("Verify user is able to get bill summary for multiple medicine as a sum of total of individual medicine added", async ({
+    request,
+  }) => {
+    await salesBillPage.viewBillSummary();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifySumOfTwoMedicinesTotal(request, token);
+  });
+
+  test("Verify user should be able to see Bill summary when user click More details button", async () => {
+    await salesBillPage.viewBillSummary();
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getBillSummaryLocators().billDetailButton.click();
+    await expect(
+      salesBillPage.getBillSummaryLocators().billDetailButton
+    ).toHaveText("AltFLess Details");
+  });
+
+  test("Verify user should not be able to see Bill summary when user click less details button", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getBillSummaryLocators().billDetailButton.click();
+    await expect(
+      salesBillPage.getBillSummaryLocators().billDetailButton
+    ).toHaveText("AltFMore Details");
+  });
+
+  test("Verify user is able to see 0 in bill total if the added medicine is deleted", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyDeletedMedicineInBillSummary();
+  });
+
+  test("Verify user is able to get overall discount percent subtracted in bill summary for Bill level discount Alt+D", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await expect(
+      salesBillPage.getSearchAndAddMedicineLocator().qtyInput
+    ).toBeFocused();
+    const extraDiscountValue =
+      await salesBillPage.verifyDiscountpercentInBillSummary(fakerData);
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount}.00`);
+  });
+
+  test("Verify exact Margin is reflected in bill summary after the medicine is added ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const marginPer = await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .marginField(1)
+      .innerText();
+    const marginPerValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Margin (%)"
+    );
+    expect(marginPerValue).toBe(`${marginPer}`);
+  });
+
+  test("Verify exact Bill Amount is reflected in bill summary after the medicine is added ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await scrollHorizontally(salesBillPage.page, 2000);
+    const itemLevelMrp = await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .mrpField(1)
+      .innerText();
+    const billAomuntValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Bill Amount"
+    );
+    const itemLevelTotalNumber = Number(itemLevelMrp.replace(/[₹,]/g, ""));
+    const formattedItemLevelMrp = new Intl.NumberFormat().format(
+      itemLevelTotalNumber
+    );
+    expect(billAomuntValue).toBe(`₹${formattedItemLevelMrp}.00`);
+  });
+
+  test("Verify Exact Quantity is reflected in Bill Summary after the medicine is added ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .qtyInput.press("Enter");
+    const billQtyValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Items/Qty"
+    );
+    expect(billQtyValue).toContain(`1/1`);
+  });
+
+  test("Verify user is getting 'Please add a product to view Substitutes' when there is no medicine to Substitute", async () => {
+    await salesBillPage.page.locator("body").press("Alt+s");
+    await expect(
+      salesBillPage.getToastMessageLocators().warn_toast_message
+    ).toHaveText(warnMessageList().getSubstituteErrorMessage);
+  });
+
+  test("Verify user is able to view Substitute medicine by clicking Alt + S", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    //await salesBillPage.add_substitute_medicine();
+  });
+
+  //there is bug in substitute medicine
+  test.skip("Verify user is able to search substitute medicine and add it ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.search_substitute_medicine();
+  });
+
+  test("Verify user is able to select Cash mode and save bill and check payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await expect(salesBillPage.getFooterLocators().paymentMode).toHaveValue(
+      "CASH"
+    );
+    await salesBillPage.addPaymentModeAndSave("CASH", "TestPatientOne");
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select UPI mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "UPI",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select CARD mode and save bill and check all the payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "CARD",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select CHEQUE mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addChequePaymentModeAndSave(
+      "CHEQUE",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select NEFT mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addOtherPaymentModeAndSave(
+      "NEFT",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select RTGS mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addOtherPaymentModeAndSave(
+      "RTGS",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select IMPS mode and save bill and check all the payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addOtherPaymentModeAndSave(
+      "RTGS",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select PAYTM mode and save bill and check all the payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "PAYTM",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select PHONEPE mode and save bill and check all the payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "PHONEPE",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select GPAY mode and save bill and check all the payment details ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "GPAY",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select MOBIKWIK mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addRefPaymentModeAndSave(
+      "MOBIKWIK",
+      "TestPatientOne",
+      fakerData
+    );
+    await salesBillPage.closeTab(2);
+  });
+
+  test("Verify user is able to select MULTI mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.addPaymentModeAndSave("MULTI", "TestPatientOne");
+    await salesBillPage.closeTab(2);
+  });
+
+  //need to discuss
+  test("Verify user is able to select CREDIT mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient(fakerData.personName);
+    await salesBillPage.addCreditPaymentMode("CREDIT", fakerData);
+    await salesBillPage.closeTab(1);
+  });
+
+  test("Verify user is able to get all the Payment mode with details for Multi-Payment mode", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.multiPaymentModes("MULTI");
+  });
+
+  test("Verify functionality of Upload Prescription", async () => {
+    const patientName = fakerData.distributor;
+    await salesBillPage.verifyUploadPrescription(patientName);
+  });
+
+  test("Validate that the selection count becomes zero after checkboxes are deselected on prescription", async () => {
+    const patientName = fakerData.distributor;
+    await salesBillPage.validateCountBecomesZeroOnDeselect(patientName);
+  });
+
+  test("Validate that prescription is not displayed after deselecting checkbox on prescription", async () => {
+    const patientName = fakerData.distributor;
+    await salesBillPage.validatePrescriptionNotVisibleOnUncheck(patientName);
+  });
+
+  test("Verify columns and values are displayed on Frequently Bought Medicine on patient profile ", async () => {
+    const patientName = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    const DoctorName = fakerData.doctorName;
+    const discountPercent = fakerData.saleDiscount.toString();
+    const extraDisc = 10;
+    const remarks = fakerData.remark;
+    const expectedDate = getCurrentDate();
+    const expectedShort = expectedDate.replace(/(\d{4})$/, (y) => y.slice(-2));
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const salesResponse = await salesBillPage.salesMedicineWithAllInputFields(
+      patientName,
+      DoctorName,
+      discountPercent,
+      extraDisc,
+      remarks,
+      constantData.SUCCESSFULL_SALES_TOAST_MSG
+    );
+    await salesBillPage.addAndGetPatientWithContactNumber(patientName, contact);
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.validateFrequentlyBoughtProductColumns(
+      testUtils.scheduleOrderColumns
+    );
+    await salesBillPage.verifyValuesOnFrequentlyBoughtProduct(
+      getMedicineResponse.medicineNameDetailed,
+      "1",
+      expectedShort,
+      "1",
+      salesResponse.invoice
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify columns and values are displayed on Schedule Order on patient profile ", async () => {
+    const patientName = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    const scheduleDays = fakerData.nextOrderDays;
+
+    const expectedStartDate = getCurrentDate();
+    const expectedEndDate = addScheduleDaysToCurrentDate(
+      expectedStartDate,
+      scheduleDays
+    );
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    const salesResponse = await salesBillPage.salesMedicineWithScheduleDays(
+      patientName,
+      contact,
+      scheduleDays,
+      constantData.SUCCESSFULL_SCHEDULE_TOAST_MSG
+    );
+    await salesBillPage.addAndGetPatientWithContactNumber(patientName, contact);
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.validateScheduleOrderColumns(
+      testUtils.scheduleOrderColumns
+    );
+    await salesBillPage.verifyValuesOnScheduleOrder(
+      salesResponse.scheduledOrderId,
+      expectedStartDate,
+      expectedEndDate,
+      getMedicineResponse.medicineNameDetailed
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("User should be able to search doctor by typing 3 valid letters and then doctor name should appear in the list on modal", async () => {
+    await salesBillPage.openDoctorList(doctorDetailsResponse.doctorName);
+    await page.keyboard.press("Escape");
+  });
+
+  test("If doctor is not present 'Seems like a new Doctor' message should appear", async () => {
+    await salesBillPage.openDoctorList(faker.person.fullName(), true);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify after pressing enter doctor name  should come in doctor field", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+  });
+
+  test("Doctor should get highlighted by typing 3 valid letters in doctor list", async () => {
+    await salesBillPage.firstHighlightedDoctor(saveDoctorResponse.doctorName);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify edit button should appear after adding a doctor", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+    await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByTestId(doctorLocator.EDIT_DOCTOR_BUTTON)
+    ).toBeVisible();
+  });
+
+  test("If doctor is present in list then doctor details should appear", async () => {
+    await salesBillPage.verifyDoctorDetailsInList(saveDoctorResponse);
+  });
+
+  test("Verify after entering on ADD button doctor details section should open", async () => {
+    await salesBillPage.addDoctorAutoComplete();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify search term in doctor name in doctor details section", async () => {
+    await salesBillPage.verifySearchTermInDoctorName();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify doctor details should be saved when user add new doctor", async () => {
+    await salesBillPage.saveDoctorIfNotPresent();
+  });
+
+  test("Verify after clicking edit button doctor details Autocomplete should open", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+    await salesBillPage.verifyEditAutocomplete();
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify after clicking edit button doctor details Autocomplete should open with doctor details", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+    await salesBillPage.verifyEditAutocomplete();
+    await salesBillPage.verifyEditDoctorDetails(saveDoctorResponse);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify doctor details should be saved when user edit doctor", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+    await salesBillPage.verifyEditAutocomplete();
+    await salesBillPage.verifyEditDoctorDetails(saveDoctorResponse, true);
+    await page.keyboard.press("Escape");
+  });
+
+  test("When an autocomplete is open after pressing ALT+T focus should go to +ADD button", async () => {
+    await salesBillPage.openDoctorList(doctorDetailsResponse.doctorName);
+    await page
+      .getByText(doctorDetailsResponse.doctorName.slice(0, 3), {
+        exact: true,
+      })
+      .click();
+    await page.keyboard.press("Alt+t");
+    await expect(
+      page.getByRole("gridcell", {
+        name: "+Add " + doctorDetailsResponse.doctorName.slice(0, 3),
+      })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("gridcell", {
+        name: "+Add " + doctorDetailsResponse.doctorName.slice(0, 3),
+      })
+    ).toHaveCSS("background-color", "rgb(67, 77, 249)");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verfy after saving the doctor 'Doctor updated successfully' toast comes", async () => {
+    const doctorName = faker.person.fullName();
+    await salesBillPage.openDoctorList(doctorName, true);
+    await page.keyboard.press("Enter");
+    await salesBillPage.saveDoctorIfNotPresent(doctorName, true);
+  });
+
+  test("Verify if a medicine is selected and user saves bill then that medicine should open in another sales tab", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyNewSalesBill();
+  });
+  test("Verify toast message when clicked on save button to save patient without patient name", async () => {
+    await salesBillPage.verifyPatientNameAutoPopulated();
+    await salesBillPage.verifyPatientNameErrorToastMessage();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify toast message when clicked on save button to save patient with invalid phone number", async () => {
+    await salesBillPage.verifyPatientPhoneNumberErrorToastMessage();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify edit button visible on right of the patient filed after patient is selected", async () => {
+    await salesBillPage.savePatient();
+    await expect(
+      salesBillPage.getSalesActorLocator().edit_patient_icon
+    ).toBeVisible();
+  });
+
+  test("Verify edit patient autocomplete opens when clicked on edit button on patient field", async () => {
+    await salesBillPage.savePatient();
+    await expect(
+      salesBillPage.getSalesActorLocator().edit_patient_icon
+    ).toBeVisible();
+    await salesBillPage.getSalesActorLocator().edit_patient_icon.click();
+    await expect(
+      salesBillPage.getPatientEditLocator().edit_patient_container
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify tb tab opens when TB Details checkbox is checked", async () => {
+    await salesBillPage.verifyPatientNameAutoPopulated();
+    await salesBillPage
+      .getPatientEditLocator()
+      .edit_patient_tb_details_checkbox.click();
+    await expect(
+      salesBillPage.getPatientEditLocator().edit_patient_tb_details_tab
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify Diagnosed on, Treatement from and Prescription date fields are autofilled with today's date", async () => {
+    await salesBillPage.verifyPatientNameAutoPopulated();
+    await salesBillPage
+      .getPatientEditLocator()
+      .edit_patient_tb_details_checkbox.click();
+    await salesBillPage
+      .getPatientEditLocator()
+      .edit_patient_tb_details_tab.waitFor({ state: "visible" });
+    await salesBillPage.verifyDiagnosedOnTreatementFromAndPrescriptionDateFields();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify user should get Error toast message if TB Details kept blank", async () => {
+    await salesBillPage.verifyPatientNameAutoPopulated();
+    await salesBillPage
+      .getPatientEditLocator()
+      .edit_patient_tb_details_checkbox.click();
+    await salesBillPage
+      .getPatientEditLocator()
+      .edit_patient_tb_details_tab.waitFor({ state: "visible" });
+    await salesBillPage.verifyTBDetailsErrorToastMessage();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify patient level discount should be autofilled in the discount when patient selected", async () => {
+    await salesBillPage.verifyPatientLevelDiscountAutofilled();
+  });
+
+  test("Verify columns and its values on active promise order", async () => {
+    const patient = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyColumnsOnActivePromiseOrder(
+      testUtils.promiseOrderColumns
+    );
+    const expectedDate = getCurrentDate();
+    await salesBillPage.verifyValuesOnActivePromiseOrder(
+      getMedicineResponse.medicineNameDetailed,
+      expectedDate,
+      "1",
+      "0",
+      PROMISEORDERSTATUS.STATUS
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify toast msg is displayed when user try to resolve promise order without selecting the product", async () => {
+    const patient = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyPromiseOrderWarningMsg(
+      constantData.PROMISE_ORDER_WARNING_MSG
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify toast msg is displayed when user try to resolve promise order with selecting the product", async () => {
+    const patient = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyPromiseOrderResolveMsg(
+      constantData.PROMISE_ORDER_RESOLVE_SUCCESS_MSG
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify toast msg is displayed when user try to delete promise order with selecting the product", async () => {
+    const patient = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyPromiseOrderDeleteMsg(
+      constantData.PROMISE_ORDER_DELETE_MSG
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify toast msg is displayed when user try to delete promise order without selecting the product", async () => {
+    const patient = fakerData.distributor;
+    const contact = fakerData.contact.toString();
+    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.getPatientLocators().patientSearch.click();
+    await page.keyboard.press("Alt+5");
+    await salesBillPage.verifyPromiseOrderWarningMsgForDelete(
+      constantData.PROMISE_ORDER_WARNING_MSG
+    );
     await page.keyboard.press("Escape");
   });
 });

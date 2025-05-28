@@ -1,7 +1,12 @@
 import { faker } from "@faker-js/faker";
+import { fakerUtils } from "../utils/faker";
 
 const expiryDate = new Date();
 expiryDate.setDate(expiryDate.getDate() + 30);
+const fakerData = fakerUtils();
+
+const costPrice=parseInt(faker.string.numeric(2));
+const cdPer=parseInt(faker.string.numeric(2));
 
 export const purchaseMedicineRequestBody = (
   medicineId: string,
@@ -12,7 +17,7 @@ export const purchaseMedicineRequestBody = (
     invoice: faker.string.numeric(6),
     credit: 0,
     roff: 0,
-    remarks: "",
+    remarks: `This is the remarks for ${faker.person.firstName()}`,
     invoiceDate: new Date(),
     poNumber: null,
     extraDiscount: 0,
@@ -23,30 +28,32 @@ export const purchaseMedicineRequestBody = (
         allInclusive: true,
         barcode: faker.string.numeric(7),
         batchNumber: faker.string.alphanumeric(6),
+       // batch: faker.string.alphanumeric(8),
         batchExpiry: expiryDate,
         medicineId: medicineId,
-        costPrice: faker.string.numeric(2),
-        quantity: faker.string.numeric(1),
-        loose: 0,
-        free: 1,
-        mrp: faker.string.numeric(3),
+        costPrice:fakerData.rate.toString(), 
+        quantity: faker.number.int({ min: 5, max: 10 }),
+        free: faker.string.numeric(1),
+        mrp: fakerData.mrp.toString(),
         cgstPer: 6,
-        cgstValue: 20,
         sgstPer: 6,
-        sgstValue: 20,
+        loose: 0,
+        cgstValue: 9,
+        sgstValue: 9,
         gccessPer: 0,
         gccessValue: 0,
         igstPer: 0,
         igstValue: 0,
         tcsPer: 0,
         tcsAmount: 0,
-        schemePer: "0",
+        schemePer:faker.string.numeric(1),
+        schemeValue:faker.string.numeric(1),
+        cdPer:cdPer,
+        cashDiscountValue:costPrice*cdPer/100,
+        extraDiscount:faker.string.numeric(1),
         schemeValueInr: "10",
-        schemeValue: 10,
-        cashDiscountValue: 10,
-        cdPer: "0",
         hsnCode: "30049039",
-        totalTax: 50,
+        totalTax: 10,
       },
     ],
   };
