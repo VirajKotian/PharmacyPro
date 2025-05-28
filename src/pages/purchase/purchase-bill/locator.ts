@@ -36,6 +36,9 @@ export const searchAndAddMedicine = {
   PRODUCT_CHECKBOX: '//div[@col-id="checked"]//input[@type="checkbox"]',
   GROSS_TOTAL_CHECKBOX: 'Gross Total ₹',
   MARGIN_FIELD: '//div[@col-id="margin"]',
+  TAB_HEADER_NAME: '[title="PURCHASE"]',
+  TAB_HEADER_NAME_1: '[title="SALES"]',
+  MANUFACTURER_NAME: '[class*="PurchaseProductGrid_medicine-grid-infobar-inner-container__s5Yi5 PurchaseProductGrid_mfg"]',
   NEW_MEDICINE_SEARCH: '//input[@id="add_product_name"]',
   CURRENT_STOCK: '//input[@name="addProductCurrentStock"]'
 };
@@ -56,8 +59,8 @@ export const footerSelectors = {
   EXIT_BUTTON: '//img[@alt="exit"]',
   BILLDETAILS: '//div[@id="bill-outstanding-table"]',
   INVOICE_NO: "Enter Invoice No",
-  BILLING_MODE: "Select Bill Mode",
-  BILLING_MODE_OPTION: '//ul[@id="purchase_billingmode-listbox"]/li',
+  BILLING_MODE: "#payment-modes-select",
+  BILLING_MODE_OPTION: '#payment-modes-select-listbox li',
   UPLOAD_CSV: '//label[@id = "purchase_upload_csv" ]',
   FIRST_ROW: '//div[@row-id="1"]//input[1]',
   LAST_ROW: '//div[@row-id="52"]//input[1]',
@@ -82,8 +85,8 @@ export const footerSelectors = {
   ITEM_LEVEL_DISCOUNT: '//div[@col-id="discPer"]//input',
   SELLING_PRICE: '//div[@col-id="selling_price"]',
   FORCE_SP_CHECKBOX: '//div[@col-id="rateItemwise"]//input',
-  SET_DETAILS_BUTTON:'//button[@id="save_set_rack"]',
-  
+  SET_DETAILS_BUTTON: '//button[@id="save_set_rack"]',
+
 };
 
 export const salesTabSelectors = {
@@ -96,13 +99,13 @@ export const salesTabSelectors = {
 
 
 export const footerLabelSelectors = {
-  DISTRIBUTOR_LABEL : '//label[@id="purchase_distributor-label"]',
-  INVOICE_NO_LABEL :'//label[@id="purchase_invoiceno-label"]',
-  EXTRA_DISCOUNT_LABEL : '//label[@id="purchase_extradiscount-label"]',
-  CD_PERCENT_LABEL : '//label[@id="purchase_cdPercent-label"]',
-  REMARKS_LABEL : '//label[@id="purchase_remarks-label"]',
-  UPLOAD_CSV_LABEL : '//label[@id="purchase_upload_csv"]//div',
-  PO_ID_LABEL : '//label[@id="purchase_orderid-label"]',
+  DISTRIBUTOR_LABEL: '//label[@id="purchase_distributor-label"]',
+  INVOICE_NO_LABEL: '//label[@id="purchase_invoiceno-label"]',
+  EXTRA_DISCOUNT_LABEL: '//label[@id="purchase_extradiscount-label"]',
+  CD_PERCENT_LABEL: '//label[@id="purchase_cdPercent-label"]',
+  REMARKS_LABEL: '//label[@id="purchase_remarks-label"]',
+  UPLOAD_CSV_LABEL: '//label[@id="purchase_upload_csv"]//div',
+  PO_ID_LABEL: '//label[@id="purchase_orderid-label"]',
 }
 
 
@@ -145,4 +148,8 @@ export const distributorSelectors = {
   SELECTED_ROW: '//div[@aria-selected="true"]',
   DISTRIBUTOR_ID: '//div[@col-id="distributor_id"]',
   LISTBOX: '//ul[@role="listbox"]//li'
+};
+
+export const BillSummarySelector = {
+  BILL_SUMMARY_FIELDS_AND_VALUES: '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
 };

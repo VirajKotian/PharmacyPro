@@ -6,6 +6,7 @@ export const fakerUtils = () => {
     rate: faker.number.int({ min: 50, max: 200 }),
     mrp: faker.number.int({ min: 300, max: 900 }),
     quantity: faker.number.int({ min: 10, max: 200 }),
+    loose: faker.number.int({ min: 0, max: 5 }),
     gst: faker.helpers.arrayElement([0, 1.5, 2.5, 6, 9, 14]),
     discountPercent: faker.number.int({ min: 1, max: 50 }),
     discount: faker.number.int({ min: 1, max: 75 }),
@@ -14,13 +15,18 @@ export const fakerUtils = () => {
     schemeRs: faker.number.int({ min: 0, max: 30 }),
     schemePercent: faker.number.int({ min: 0, max: 50 }),
     invoiceNo: faker.string.alphanumeric(8).toUpperCase(),
-    billingMode: faker.helpers.arrayElement(["CASH", "CREDIT"]),
+    billingMode: faker.helpers.arrayElement(["CASH", "CREDIT", "CHEQUE"]),
     extraDiscount: faker.number.int({ min: 50, max: 100 }),
     distributor: faker.string.alphanumeric(10).toUpperCase(),
     remark: faker.string.alphanumeric(20).toUpperCase(),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),
     shortName: faker.company.name().slice(0, 10).toUpperCase(),
-    contact: faker.number.int({ min: 9000000000, max: 9999999999 }),
+    contact: `${faker.helpers.arrayElement([
+      "6",
+      "7",
+      "8",
+      "9",
+    ])}${faker.string.numeric(9)}`,
     address: faker.location.streetAddress(),
     buildingName: faker.location.buildingNumber(),
     locality: faker.location.street(),
@@ -50,11 +56,46 @@ export const fakerUtils = () => {
     lockPurchase: faker.datatype.boolean(), // Checkbox
     creditDays: faker.number.int({ min: 0, max: 90 }),
     newProduct: faker.string.alphanumeric(16).toUpperCase(),
+    paymentRefId: faker.string.alpha(10).toUpperCase(),
+    chequeNumber: faker.string.numeric(16),
+    payeeName: faker.string.alpha(8).toUpperCase(),
+    bankName: faker.string.alpha(8).toUpperCase(),
+    ifscCode: faker.string.alpha(11).toUpperCase(),
     threeLetterName: faker.person.fullName().slice(0, 3),
     patientName: faker.person.fullName(),
     patientContact: faker.number
       .int({ min: 9000000000, max: 9999999999 })
       .toString(),
     patientCity: faker.location.city(),
+    doctorName: `Dr. ${faker.person.firstName()}`,
+    nextOrderDays: faker.number.int({ min: 1, max: 25 }),
+    saleDiscount: faker.number.int({ min: 1, max: 10 }),
+    personName: faker.person.fullName(),
+    personContact:
+      faker.helpers.arrayElement(["7", "8", "9"]) +
+      faker.string.numeric(9).toString(),
+    speciality: faker.helpers.arrayElement([
+      "General",
+      "Cardiology",
+      "Neurology",
+      "Pediatrics",
+    ]),
+    companyName: faker.company.name(),
+    licenseNo: faker.string.alphanumeric(10),
+    doctorQualification: faker.helpers.arrayElement([
+      "MBBS",
+      "MD",
+      "MS",
+      "MDS",
+      "MCH",
+    ]),
+    invalidContact: faker.number.int({ min: 10000000, max: 99999999 }),
+    todayDate: new Date()
+      .toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+      .replace(/\//g, "/"),
   };
 };

@@ -8,6 +8,7 @@ import {
   toastMessageSelector,
   footerLabelSelectors,
   salesTabSelectors,
+  BillSummarySelector
 } from "./locator";
 import {
   getExpiryDate,
@@ -16,9 +17,10 @@ import {
   selectRandomOptionFromDropdown,
 } from "../../../utils/user-data";
 import { fakerUtils } from "../../../utils/faker";
-import { getRandomAvailableMedicine } from "../../../utils/medicine-api";
 import { columns } from "../../../constants/test-constant";
 import { PurchaseBillDistributorPage } from "./purchase-distributor-page";
+import { PaymentMode } from "../../../constants/test-data";
+import { getRandomAvailableMedicine } from "../../../utils/medicine-api";
 
 export class PurchaseBill {
   readonly page: Page;
@@ -134,15 +136,11 @@ export class PurchaseBill {
         name: searchAndAddMedicine.GROSS_TOTAL_CHECKBOX,
       }),
       margin: this.page.locator(searchAndAddMedicine.MARGIN_FIELD).nth(1),
-      add_new_product_logo: this.page.locator(
-        searchAndAddMedicine.NEW_PRODUCT_LOGO
-      ),
-      add_new_product_text: this.page
-        .locator(searchAndAddMedicine.NEW_PRODUCT_LOGO)
-        .locator("xpath=parent::div"),
-      new_medicine_search: this.page.locator(
-        searchAndAddMedicine.NEW_MEDICINE_SEARCH
-      ),
+      tabHeaderName: this.page.locator(searchAndAddMedicine.TAB_HEADER_NAME),
+      manufacturerName: this.page.locator(searchAndAddMedicine.MANUFACTURER_NAME),
+      add_new_product_logo: this.page.locator(searchAndAddMedicine.NEW_PRODUCT_LOGO),
+      add_new_product_text: this.page.locator(searchAndAddMedicine.NEW_PRODUCT_LOGO).locator('xpath=parent::div'),
+      new_medicine_search: this.page.locator(searchAndAddMedicine.NEW_MEDICINE_SEARCH),
       current_stock: this.page.locator(searchAndAddMedicine.CURRENT_STOCK),
     };
   };
@@ -193,10 +191,8 @@ export class PurchaseBill {
         footerSelectors.BILL_LEVEL_DISCOUNT
       ),
       invoice_no: this.page.getByPlaceholder(footerSelectors.INVOICE_NO),
-      billing_mode: this.page.getByPlaceholder(footerSelectors.BILLING_MODE),
-      billing_mode_options: this.page.locator(
-        footerSelectors.BILLING_MODE_OPTION
-      ),
+      billing_mode: this.page.locator(footerSelectors.BILLING_MODE),
+      billing_mode_options: this.page.locator(footerSelectors.BILLING_MODE_OPTION),
       no_button: this.page.locator(footerSelectors.NO_BUTTON),
       yes_button: this.page.locator(footerSelectors.YES_BUTTON),
       add_distributor_logo: this.page.locator(
@@ -278,6 +274,12 @@ export class PurchaseBill {
       sales_level_discount: this.page
         .locator(salesTabSelectors.SALES_LEVEL_DISCOUNT)
         .nth(1),
+    };
+  };
+
+  billSummaryLocators = () => {
+    return {
+      billSummaryFieldsAndValues: this.page.locator(BillSummarySelector.BILL_SUMMARY_FIELDS_AND_VALUES),
     };
   };
 
@@ -1946,5 +1948,60 @@ export class PurchaseBill {
       await this.getSearchAndAddMedicineLocator().current_stock.inputValue();
     await this.getFooterLocators().exit_button.click();
     return quantity;
+  }
+
+  async AddMedicineByAddingRemarkAndExtraDiscount(
+    distributorName: string,
+    invoiceNo: string,
+    extraDiscount: number,
+    billingFormat: PaymentMode,
+    remark: string,
+    success_toast_message: string,
+    filedownload_toast_message: string
+  ) {
+    const billingModeToIndex: Record<PaymentMode, number> = {
+      [PaymentMode.CASH]: 0,
+      [PaymentMode.CHEQUE]: 1,
+      [PaymentMode.CREDIT]: 2,
+    };
+
+    const optionIndex = billingModeToIndex[billingFormat];
+
+    await this.page.keyboard.press("Alt+D");
+    await this.getFooterLocators().distributor.fill(distributorName);
+    await this.getFooterLocators().bill_details.waitFor({ state: "attached" });
+    await this.getFooterLocators().distributor.click();
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().invoice_no.fill(invoiceNo);
+    await this.getFooterLocators().extra_discount.fill(extraDiscount.toString());
+    await this.getFooterLocators().billing_mode.click();
+    await this.getFooterLocators().billing_mode_options.filter({ hasText: PaymentMode.CREDIT }).click();
+    await this.getFooterLocators().remarks.fill(remark);
+    const roundOffText = await this.billSummaryLocators().billSummaryFieldsAndValues.nth(13).textContent();
+    const cleanedText = roundOffText?.replace(/[₹,]/g, '').trim();
+    const roundOff = parseFloat(cleanedText ?? '');
+
+    await this.page.keyboard.press("Control+s");
+    await expect(
+      this.getToastMessageLocators().success_toast_message
+    ).toHaveText(success_toast_message);
+    await this.getFooterLocators().no_button.click();
+    await this.getToastMessageLocators().warn_toast_message.waitFor();
+    await expect(this.getToastMessageLocators().warn_toast_message).toHaveText(
+      filedownload_toast_message
+    );
+    return roundOff;
+  }
+
+  async getRoundOffValueFromBillSummary() {
+    const text = await this.billSummaryLocators().billSummaryFieldsAndValues.nth(13).textContent();
+    return parseFloat(text?.trim() ?? '');
+  }
+
+
+  async getManufacturerName() {
+    const rawText = await this.getSearchAndAddMedicineLocator().manufacturerName.textContent();
+    const manufacturer = rawText!.split(":")[1]?.trim();
+    return manufacturer;
   }
 }
