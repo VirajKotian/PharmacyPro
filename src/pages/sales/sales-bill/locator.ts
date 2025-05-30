@@ -49,6 +49,7 @@ export const salesBatchSelect = {
   BATCH_SELECT_SEARCH_TABLE: "sales-batch-select-search-table",
 };
 export const salesGridLocator = {
+  SALES_MEDICINE_GRID: "sales-medicine-grid",
   SELECTED_ITEMS_CHECKBOX:
     '//*[@id="grid_sales_medicine"]/div/div/div[1]/div[2]/div[3]/div[2]/div/div/div[2]/div[2]/label/span[1]/input',
   SELECTED_ITEMS_QUANTITY:
@@ -63,6 +64,8 @@ export const salesGridLocator = {
   BATCH_EXPIRY: '[data-testid^="sales-medicine-grid-batch-expiry-"]',
   MEDICINE_STOCK: "/sales-medicineAutocomplete-medicine-stock-d+/",
   MEDICINE_QUANTITY: "/sales-medicine-grid-quantity-span-d+/",
+  MEDICINE_ROW: "sales-medicine-grid-row-3",
+  MEDICINE_SEARCH_INPUT: "sales-medicine-grid-search-input",
 };
 
 export const getMedicineStockSelector = (stockNumber: string): string =>
@@ -81,7 +84,35 @@ export const salesBillToastLocator = {
   PROMISE_ORDER_SAVE_SUCCESS: "sales-promise-order-save-success",
   PROMISE_ORDER_SAVE_SUCCESS_MESSAGE:
     "Promise Order Saved.It can viewed in Reports and Patient Profile",
+};
 
+export const salesPromiseOrderLocator = {
+  PROMISE_ORDER_WRAPPER: "sales-promise-order-wrapper",
+  PROMISE_ORDER_HEADER_CONTAINER: "sales-promise-order-header-container",
+  PROMISE_ORDER_HEADER: "sales-promise-order-header",
+  AUTOCOMPLETE_CLOSE_ICON: "autocomplete-close-icon",
+  PROMISE_ORDER_PRODUCT_INPUT: "sales-promise-order-product-input",
+  PROMISE_ORDER_PATIENT_NAME: "sales-promise-order-patient-input",
+  PROMISE_ORDER_DELETE_BUTTON: "sales-promise-order-delete-button",
+  PROMISE_ORDER_ADD_BUTTON: "sales-promise-order-add-button",
+  PROMISE_ORDER_REMARK: "sales-promise-order-remark-input",
+  PROMISE_ORDER_SAVE_BUTTON: "sales-promise-order-save-button",
+  PROMISE_ORDER_CONTAINER: "sales-promise-order-main-container",
+  PROMISE_ORDER_SAVE_PRODUCT_ERROR: "sales-promise-order-save-product-error",
+  PROMISE_ORDER_PRODUCT_GRID_FIRST_ROW:
+    "sales-promise-order-gridPopper-product-0",
+  PROMISE_ORDER_MEDICINE_GRID_FIRST_ROW: "sales-promise-order-medicine-0",
+  ADD_TO_SHORT_BOOK_SUCCESS: "sales-add-to-short-book-success-toast",
+  ADD_TO_SHORT_BOOK_MESSAGE: "Product added to short book",
+  PLEASE_ADD_PRODUCT_ERROR_TOAST: "sales-please-add-product-error-toast",
+  PLEASE_ADD_PRODUCT_ERROR_MESSAGE: "Please add product",
+  PRINT_AND_SAVE_BUTTON: "sales-print-and-save-button",
+  PROMISE_ORDER_DELETE_ERROR: "sales-promise-order-delete-error",
+  PROMISE_ORDER_DELETE_ERROR_MESSAGE: "Please select a product to delete",
+  PROMISE_ORDER_SAVE_PRODUCT_ERROR_MESSAGE: "Please enter the product",
+  PROMISE_ORDER_SAVE_SUCCESS: "sales-promise-order-save-success",
+  PROMISE_ORDER_SAVE_SUCCESS_MESSAGE:
+    "Promise Order Saved.It can viewed in Reports and Patient Profile",
 };
 
 export const salesActorLocator = {
@@ -185,8 +216,7 @@ export const patientselectors = {
   SALES_ORDER_PAYEE_NAME: '[col-id="payee_name"]',
   SALES_ORDER_BANK_NAME: '[col-id="payee_bank_name"]',
   SALES_ORDER_NET_TOTAL: '[col-id="net_amount"]',
-
-}
+};
 
 export const paymentDetails = {
   CHEQUE_NUMBER: "Cheque Number",
@@ -240,20 +270,24 @@ export const doctorSelectors = {
   DOCTOR_SPECIALITY: '//div[text()="Speciality"]',
   FIRST_ADDED_DOCTOR: '[aria-selected="true"] > [col-id="doctorName"]',
   ADD_DOCTOR_LOGO: 'img[alt="New Doctor"]',
-}
+};
 
 export const prescriptionSelectors = {
   STATIC_PRESCRIPTION: '[alt="noprescriptions"]',
-  NO_PRESCRIPTION_TITLE: '[class*="PrescriptionsAutocomplete_no-prescriptions-title"]',
-  NO_PRESCRIPTION_SUB_TITLE: '[class*="PrescriptionsAutocomplete_no-prescriptions-sub-title"]',
-  UPLOAD_PRESCRIPTION_BUTTON: '#upload_prescriptions',
+  NO_PRESCRIPTION_TITLE:
+    '[class*="PrescriptionsAutocomplete_no-prescriptions-title"]',
+  NO_PRESCRIPTION_SUB_TITLE:
+    '[class*="PrescriptionsAutocomplete_no-prescriptions-sub-title"]',
+  UPLOAD_PRESCRIPTION_BUTTON: "#upload_prescriptions",
   CAPTURE_SNAPSHOT_BUTTON: '//button[text()="Capture Snapshot"]',
   FILE_INPUT: 'input[type="file"]',
   ADD_SELECTED_BUTTON: '//button[text()="Add Selected"]',
-  PRESCRIPTION_COUNT: '[class*="MuiBadge-badge MuiBadge-standard MuiBadge-anchor"]',
-  PRESCRIPTION_PREVIEW: '[class*="PrescriptionsAutocomplete_prescriptions-preview"]',
-  SELECTED_CHECKBOX: 'CheckBoxIcon',
-}
+  PRESCRIPTION_COUNT:
+    '[class*="MuiBadge-badge MuiBadge-standard MuiBadge-anchor"]',
+  PRESCRIPTION_PREVIEW:
+    '[class*="PrescriptionsAutocomplete_prescriptions-preview"]',
+  SELECTED_CHECKBOX: "CheckBoxIcon",
+};
 
 export const footerSelectors = {
   EXTRA_DISCOUNT: "#sales_additional_discount",
@@ -300,21 +334,26 @@ export const doctorLocator = {
   DOCTOR_UPDATE_SUCCESS_TOAST: "edit-doctor-success-toast",
 };
 
-export const salesPromiseOrderLocator = {
-  PROMISE_ORDER_WRAPPER: "sales-promise-order-wrapper",
-  PROMISE_ORDER_HEADER_CONTAINER: "sales-promise-order-header-container",
-  PROMISE_ORDER_HEADER: "sales-promise-order-header",
-  AUTOCOMPLETE_CLOSE_ICON: "autocomplete-close-icon",
-  PROMISE_ORDER_PRODUCT_INPUT: "sales-promise-order-product-input",
-  PROMISE_ORDER_PATIENT_NAME: "sales-promise-order-patient-input",
-  PROMISE_ORDER_DELETE_BUTTON: "sales-promise-order-delete-button",
-  PROMISE_ORDER_ADD_BUTTON: "sales-promise-order-add-button",
-  PROMISE_ORDER_REMARK: "sales-promise-order-remark-input",
-  PROMISE_ORDER_SAVE_BUTTON: "sales-promise-order-save-button",
-  PROMISE_ORDER_CONTAINER: "sales-promise-order-main-container",
-  PROMISE_ORDER_SAVE_PRODUCT_ERROR: "sales-promise-order-save-product-error",
-  PROMISE_ORDER_PRODUCT_GRID_FIRST_ROW:
-    "sales-promise-order-gridPopper-product-0",
-  PROMISE_ORDER_MEDICINE_GRID_FIRST_ROW: "sales-promise-order-medicine-0",
-  PROMISE_ORDER_STOCK_GRID: '[class*="PromiseOrderAutocomplete_promise-order-main-container"] [col-id="currQuantity"]',
+export const configLocator = {
+  CONFIG_SALES_MAX_SALES_QUANTITY: "config_sales_max_sales_quantity",
+  CONFIG_SALES_ENABLE_MULTI_PAYMENT_CHECKBOX:
+    "config_sales_enable_multi_payment_checkbox",
+  CONFIG_SALES_ALLOW_RETURN_CHECKBOX: "config_sales_allow_return_checkbox",
+  CONFIG_SALES_ALLOW_PROMISE_ORDER_CHECKBOX:
+    "config_sales_allow_promise_order_checkbox",
+  PROMISE_ORDER_SHORTCUT: "sales-promise-order-shortcut",
+  SALES_BILL_PAYMENT_MODE: "sales-payment-modes-select",
+  CONFIG_SALES_DISCOUNT_SETTINGS: "config_sales_discount_settings",
+  CONFIG_SALES_EDIT_ADDITIONAL_DISCOUNT:
+    "config_sales_edit_additional_discount",
+  SALES_ADDITIONAL_DISCOUNT_INPUT: "sales-additional-discount-input",
+  SALES_BILL_ADDITIONAL_DISCOUNT: "sales-bill-additional-discount",
+  CONFIG_SALES_DISCOUNT_SETTINGS_MODAL: "config_sales_discount_settings_modal",
+  CONFIG_SALES_ENABLE_ONLINE_ORDERS_CHECKBOX:
+    "config_sales_enable_online_orders_checkbox",
+  CONFIG_SALES_ENABLE_HOME_DELIVERY_CHECKBOX:
+    "config_sales_enable_home_delivery_checkbox",
+  SALES_MEDICINE_GRID_BARCODE_AUTOCOMPLETE:
+    "sales-medicine-grid-barcode-autocomplete",
+  SALES_MEDICINE_GRID_ROW_3: "sales-medicine-grid-row-3",
 };

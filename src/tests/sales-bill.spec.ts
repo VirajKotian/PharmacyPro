@@ -13,8 +13,8 @@ import { searchConstants } from "../constants/test-constant";
 import { getUserData, setUserSessionData } from "../utils/user-data";
 import {
   doctorLocator,
-  salesPromiseOrderLocator,
   searchAndAddMedicine,
+  salesPromiseOrderLocator,
 } from "../pages/sales/sales-bill/locator";
 import { faker } from "@faker-js/faker";
 import {
@@ -255,30 +255,28 @@ test.describe("Verify Sales Bill data", () => {
       .getSearchAndAddMedicineLocator()
       .medicine_details.click();
     await page.keyboard.press("Enter");
-
-    // ----- Batch Number -----
-    const batchLocator = page.locator(salesGridLocator.BATCH_NUMBER);
-    await batchLocator.first().waitFor({ state: "attached" });
-    await expect(batchLocator).toHaveCount(1);
-    const batchValue = (await batchLocator.first().textContent())!.trim();
-    expect(batchValue).toMatch(/^[A-Z0-9]+$/);
-
-    // ----- Expiry Date -----
-    const expiryLocator = page.locator(salesGridLocator.BATCH_EXPIRY);
-    await expiryLocator.first().waitFor({ state: "attached" });
-
-    await expect(expiryLocator).toHaveCount(1);
-
-    const expiryValue = (await expiryLocator.first().textContent())!.trim();
-
-    expect(expiryValue).toMatch(/^(0[1-9]|1[0-2])\/\d{2}$/);
+    await salesBillPage.verifyBatchAndExpiryDetails();
   });
 
   test("Verify user is able to get 'Return mode is on' toast message the product by keyboard pressing Ctrl + R ", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox;
+    if (!(await checkbox.isChecked())) {
+      await checkbox.click({ force: true });
+    }
+    await salesBillPage.closeTab(2);
     await salesBillPage.verifyReturnModeOn();
   });
 
   test("Verify the search field and the added medicine should be highlighted blue when return mode is on with return arrow symbol", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox;
+    if (!(await checkbox.isChecked())) {
+      await checkbox.click({ force: true });
+    }
+    await salesBillPage.closeTab(2);
     await salesBillPage.verifyReturnModeOn();
     await commonFieldPage.searchMedicine(
       searchConstants().SALES_BILL_SEARCH_FIELD,
@@ -296,6 +294,13 @@ test.describe("Verify Sales Bill data", () => {
   });
 
   test("Verify user can only return medicine which is focus if separately added ", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox;
+    if (!(await checkbox.isChecked())) {
+      await checkbox.click({ force: true });
+    }
+    await salesBillPage.closeTab(2);
     await commonFieldPage.searchMedicine(
       searchConstants().SALES_BILL_SEARCH_FIELD,
       getMedicineResponse.medicineNameNospace,
@@ -687,9 +692,15 @@ test.describe("Verify Sales Bill data", () => {
     const personName = fakerUtils().personName;
     await salesBillPage.getSalesActorLocator().patient_input.click();
     await salesBillPage.getSalesActorLocator().patient_input.fill(personName);
-    await salesBillPage.getPatientAutocompleteLocator().no_patient_details_container.waitFor({ state: "visible" });
-    await expect(salesBillPage.getPatientAutocompleteLocator().new_patient_image).toBeVisible();
-    await expect(salesBillPage.getPatientAutocompleteLocator().new_patient_text).toContainText(salesBillPage.getPatientConstants().new_patient_text);
+    await salesBillPage
+      .getPatientAutocompleteLocator()
+      .no_patient_details_container.waitFor({ state: "visible" });
+    await expect(
+      salesBillPage.getPatientAutocompleteLocator().new_patient_image
+    ).toBeVisible();
+    await expect(
+      salesBillPage.getPatientAutocompleteLocator().new_patient_text
+    ).toContainText(salesBillPage.getPatientConstants().new_patient_text);
     await page.keyboard.press("Escape");
   });
 
@@ -1474,7 +1485,7 @@ test.describe("Verify Sales Bill data", () => {
   test("Verify columns and its values on active promise order", async () => {
     const patient = fakerData.distributor;
     const contact = fakerData.contact.toString();
-    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderModelOpen();
     await salesBillPage.verifyPromiseOrderMedicineSearch(
       getMedicineResponse.medicineNameNospace
     );
@@ -1497,7 +1508,7 @@ test.describe("Verify Sales Bill data", () => {
   test("Verify toast msg is displayed when user try to resolve promise order without selecting the product", async () => {
     const patient = fakerData.distributor;
     const contact = fakerData.contact.toString();
-    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderModelOpen();
     await salesBillPage.verifyPromiseOrderMedicineSearch(
       getMedicineResponse.medicineNameNospace
     );
@@ -1512,7 +1523,7 @@ test.describe("Verify Sales Bill data", () => {
   test("Verify toast msg is displayed when user try to resolve promise order with selecting the product", async () => {
     const patient = fakerData.distributor;
     const contact = fakerData.contact.toString();
-    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderModelOpen();
     await salesBillPage.verifyPromiseOrderMedicineSearch(
       getMedicineResponse.medicineNameNospace
     );
@@ -1527,7 +1538,7 @@ test.describe("Verify Sales Bill data", () => {
   test("Verify toast msg is displayed when user try to delete promise order with selecting the product", async () => {
     const patient = fakerData.distributor;
     const contact = fakerData.contact.toString();
-    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderModelOpen();
     await salesBillPage.verifyPromiseOrderMedicineSearch(
       getMedicineResponse.medicineNameNospace
     );
@@ -1542,7 +1553,7 @@ test.describe("Verify Sales Bill data", () => {
   test("Verify toast msg is displayed when user try to delete promise order without selecting the product", async () => {
     const patient = fakerData.distributor;
     const contact = fakerData.contact.toString();
-    await salesBillPage.verifyPromiseOrderModelOpen(patient, contact);
+    await salesBillPage.verifyPromiseOrderModelOpen();
     await salesBillPage.verifyPromiseOrderMedicineSearch(
       getMedicineResponse.medicineNameNospace
     );
@@ -1552,5 +1563,389 @@ test.describe("Verify Sales Bill data", () => {
       constantData.PROMISE_ORDER_WARNING_MSG
     );
     await page.keyboard.press("Escape");
+  });
+
+  test("varify the using of keyboard shortcut ctrl+O product added in short book", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameDetailed
+    );
+    await page.waitForLoadState("networkidle");
+    const autoComplete =
+      salesBillPage.getSearchAndAddMedicineLocator()
+        .sales_medicine_autocomplete;
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click();
+    await autoComplete.waitFor({ state: "visible" });
+    await page.keyboard.press("Enter");
+
+    await page.getByTestId(salesGridLocator.SALES_MEDICINE_GRID).click();
+    await page
+      .getByTestId(salesGridLocator.SALES_MEDICINE_GRID)
+      .press("Control+o");
+
+    const toast = page.getByTestId(
+      salesBillToastLocator.ADD_TO_SHORT_BOOK_SUCCESS
+    );
+    await toast.waitFor({ state: "visible" });
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText(
+      salesBillToastLocator.ADD_TO_SHORT_BOOK_MESSAGE
+    );
+  });
+
+  test("varify Please add product toast when user clicked Print and Save button.", async () => {
+    await page.getByTestId(salesBillToastLocator.PRINT_AND_SAVE_BUTTON).click();
+    const toast = page.getByTestId(
+      salesBillToastLocator.PLEASE_ADD_PRODUCT_ERROR_TOAST
+    );
+    await toast.waitFor({ state: "visible" });
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText(
+      salesBillToastLocator.PLEASE_ADD_PRODUCT_ERROR_MESSAGE
+    );
+  });
+
+  test("shows keyboard shortcuts modal and verifies its content when Ctrl+L is pressed", async () => {
+    await commonFieldPage.openGlobalKeyboardShortcuts();
+  });
+
+  test("Verify user should be able to change the medicine by clicking on product", async ({
+    request,
+  }) => {
+    await salesBillPage.verifyMedicineChange(
+      request,
+      token,
+      getMedicineResponse
+    );
+  });
+
+  test("Verify patient should be selected and alt + m promise order model should be visible", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await page
+      .getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON)
+      .click();
+  });
+
+  test("Verify promise order model open that time focus should be on product input field", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await expect(
+      page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PRODUCT_INPUT)
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify promise order model open that time if user press delete button but not any product is selected then it should show toast message", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_DELETE_BUTTON)
+      .click();
+    const deleteError = page.getByTestId(
+      salesBillToastLocator.PROMISE_ORDER_DELETE_ERROR
+    );
+    await deleteError.waitFor({ state: "visible" });
+    await expect(deleteError).toBeVisible();
+    await expect(deleteError).toContainText(
+      salesBillToastLocator.PROMISE_ORDER_DELETE_ERROR_MESSAGE
+    );
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify promise order model open that time patient name should be visible same as selected patient", async () => {
+    const patient = await salesBillPage.verifyPromiseOrderModelOpen();
+    await page.waitForLoadState("networkidle");
+    const patientNameElement = page.getByTestId(
+      salesPromiseOrderLocator.PROMISE_ORDER_PATIENT_NAME
+    );
+    const patientNameValue = await patientNameElement.inputValue();
+    await expect(patientNameElement).toHaveValue(patient?.patientName || "");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify promise order model opens with Alt+M and closes with close icon", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await page
+      .getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON)
+      .click();
+    await expect(
+      page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_WRAPPER)
+    ).not.toBeVisible();
+  });
+
+  test("if user save promise order without selecting any medicine then it should show toast message", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_SAVE_BUTTON)
+      .click();
+    await page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_SAVE_BUTTON)
+      .click();
+    await expect(
+      page.getByTestId(
+        salesPromiseOrderLocator.PROMISE_ORDER_SAVE_PRODUCT_ERROR
+      )
+    ).toHaveText(
+      salesBillToastLocator.PROMISE_ORDER_SAVE_PRODUCT_ERROR_MESSAGE
+    );
+    await page.keyboard.press("Escape");
+    await page
+      .getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON)
+      .click();
+  });
+
+  test("Verify promise order model opens and medicine input field should be search medicine", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await page
+      .getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON)
+      .click();
+  });
+
+  test("Verify Promise order will be saved and show success toast", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_SAVE_BUTTON)
+      .click();
+    await expect(
+      page.getByTestId(salesBillToastLocator.PROMISE_ORDER_SAVE_SUCCESS)
+    ).toBeVisible();
+    await expect(
+      page.getByTestId(salesBillToastLocator.PROMISE_ORDER_SAVE_SUCCESS)
+    ).toHaveText(salesBillToastLocator.PROMISE_ORDER_SAVE_SUCCESS_MESSAGE);
+  });
+
+  test("Verify promise order model opens and medicine search and product delete that time focus should be on medicine input field", async () => {
+    await salesBillPage.verifyPromiseOrderModelOpen();
+    await salesBillPage.verifyPromiseOrderMedicineSearch(
+      getMedicineResponse.medicineNameNospace
+    );
+    await page.keyboard.press("ArrowDown");
+    await page.waitForLoadState("networkidle");
+    await page
+      .getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_DELETE_BUTTON)
+      .click();
+    await expect(
+      page.getByTestId(salesPromiseOrderLocator.PROMISE_ORDER_PRODUCT_INPUT)
+    ).toBeFocused();
+    await page
+      .getByTestId(salesPromiseOrderLocator.AUTOCOMPLETE_CLOSE_ICON)
+      .click();
+  });
+
+  test("Verify after clicking on close icon the doctor autocomplete should get closed", async () => {
+    await salesBillPage.verifyDoctorNameInDoctorField(
+      saveDoctorResponse.doctorName
+    );
+    await salesBillPage.verifyEditAutocomplete(true);
+  });
+
+  test("Verify user is able enter upto max sales quantity as per configuration in quantity column on sales bill", async () => {
+    const maxSalesQuantity = 1;
+    await commonFieldPage.openConfigurationTab(2);
+    await salesBillPage
+      .getConfigLocator()
+      .configSalesMaxSalesQuantity.locator("input")
+      .fill(maxSalesQuantity.toString());
+    await salesBillPage
+      .getConfigLocator()
+      .configSalesMaxSalesQuantity.locator("input")
+      .press("Enter");
+    await salesBillPage.closeTab(2);
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifySalesQuantityInputConfig(maxSalesQuantity);
+  });
+
+  test('Verify user is able to see the warning message when "Product batch is expired or nearing expiry"', async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    );
+    const autoComplete =
+      salesBillPage.getSearchAndAddMedicineLocator()
+        .sales_medicine_autocomplete;
+    await autoComplete.waitFor({ state: "visible" });
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click();
+    await page.keyboard.press("Enter");
+    await page.waitForLoadState("networkidle");
+    await salesBillPage.verifyToastMessage(
+      "Product batch is expired or nearing expiry"
+    );
+  });
+
+  test("If Force Multi Payment option is check in configuration then payment mode option should not be visible", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesEnableMultiPaymentCheckbox;
+
+    if (!(await checkbox.isChecked())) {
+      await checkbox.click({ force: true });
+      await salesBillPage.closeTab(2);
+      await expect(
+        salesBillPage.getConfigLocator().salesBillPaymentMode
+      ).toBeHidden();
+    }
+    await commonFieldPage.openConfigurationTab(2);
+    if (await checkbox.isChecked()) {
+      await checkbox.click({ force: true });
+      await salesBillPage.closeTab(2);
+      await expect(
+        salesBillPage.getConfigLocator().salesBillPaymentMode
+      ).toBeVisible();
+    }
+  });
+
+  test("Verify if Allow Return key is enabled in configuration then only Return button should be visible on sales screen", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    );
+    const autoComplete =
+      salesBillPage.getSearchAndAddMedicineLocator()
+        .sales_medicine_autocomplete;
+    await autoComplete.waitFor({ state: "visible" });
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click();
+    await page.keyboard.press("Enter");
+    await page.waitForLoadState("networkidle");
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox;
+    if (await checkbox.isChecked()) {
+      await checkbox.click({ force: true });
+    }
+    await salesBillPage.closeTab(2);
+    await expect(salesBillPage.getFooterLocators().returnButton).toBeHidden();
+  });
+
+  test("Verify if Allow Promise Order key is enabled in configuration then only Return button should be visible on sales screen", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const checkbox =
+      salesBillPage.getConfigLocator().configSalesAllowPromiseOrderCheckbox;
+    if (await checkbox.isChecked()) {
+      await checkbox.click({ force: true });
+    }
+    await salesBillPage.closeTab(2);
+    await expect(
+      salesBillPage.getConfigLocator().configSalesAllowPromiseOrderCheckbox
+    ).toBeHidden();
+  });
+
+  test("Verify extra discount based on configuration", async () => {
+    let isExtraDiscountEnabled = false;
+    await commonFieldPage.openConfigurationTab(2);
+    isExtraDiscountEnabled = await salesBillPage.verifyExtraDiscountConfig();
+    await salesBillPage.closeTab(2);
+    if (isExtraDiscountEnabled) {
+      await salesBillPage.extraDiscountOnSalesBill(fakerData.discount);
+    } else {
+      await expect(
+        page.getByTestId("sales-additional-discount-input")
+      ).toBeHidden();
+    }
+  });
+
+  test("Verify extra discount after enabling extra discount on configuration", async () => {
+    let isExtraDiscountEnabled = false;
+    await commonFieldPage.openConfigurationTab(2);
+    isExtraDiscountEnabled = await salesBillPage.verifyExtraDiscountConfig();
+    await salesBillPage.enableExtraDiscountConfig(isExtraDiscountEnabled);
+    await salesBillPage.closeTab(2);
+    await salesBillPage.extraDiscountOnSalesBill(fakerData.discount);
+  });
+
+  test("Verify extra discount is deducted from total after disabling extra discount on configuration", async () => {
+    let isExtraDiscountEnabled = false;
+    const discount = fakerData.discount;
+    await commonFieldPage.openConfigurationTab(2);
+    isExtraDiscountEnabled = await salesBillPage.verifyExtraDiscountConfig();
+    await salesBillPage.enableExtraDiscountConfig(isExtraDiscountEnabled);
+    await salesBillPage.closeTab(2);
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.verifyExtraDiscountIsDeductedFromTotal(discount);
+  });
+
+  test("Verify fulfillment method visibility based on online order and home delivery options in configuration", async () => {
+    const onlineOrdersCheckbox =
+      salesBillPage.getConfigLocator().configSalesEnableOnlineOrdersCheckbox;
+    const homeDeliveryCheckbox =
+      salesBillPage.getConfigLocator().configSalesEnableHomeDeliveryCheckbox;
+    const fulfillmentInput =
+      salesBillPage.getSalesActorLocator().fulfillment_method_input;
+    const setCheckbox = async (checkbox, shouldCheck: boolean) => {
+      const isChecked = await checkbox.isChecked();
+      if (isChecked !== shouldCheck) {
+        await checkbox.click({ force: true });
+      }
+    };
+    // 1. Ensure either checkbox is checked => fulfillment input should be visible
+    await commonFieldPage.openConfigurationTab(2);
+    const onlineChecked = await onlineOrdersCheckbox.isChecked();
+    const deliveryChecked = await homeDeliveryCheckbox.isChecked();
+
+    if (!onlineChecked && !deliveryChecked) {
+      await setCheckbox(onlineOrdersCheckbox, true);
+    }
+    await salesBillPage.closeTab(2);
+    await expect(fulfillmentInput).toBeVisible();
+    // 2. Ensure both checkboxes are checked => fulfillment input should still be visible
+    await commonFieldPage.openConfigurationTab(2);
+    await setCheckbox(onlineOrdersCheckbox, true);
+    await setCheckbox(homeDeliveryCheckbox, true);
+    await salesBillPage.closeTab(2);
+    await expect(fulfillmentInput).toBeVisible();
+    // 3. Uncheck both => fulfillment input should be hidden
+    await commonFieldPage.openConfigurationTab(2);
+    await setCheckbox(onlineOrdersCheckbox, false);
+    await setCheckbox(homeDeliveryCheckbox, false);
+    await salesBillPage.closeTab(2);
+    await expect(fulfillmentInput).toBeHidden();
+  });
+
+  test("Verify product batches autocomplete is opened when product is searched based on the medicine barcode of the product", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineBarcode
+    );
+    await page.keyboard.press("Enter");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      salesBillPage.getConfigLocator()
+        .configSalesMedicineGridBarcodeAutocomplete
+    ).toBeVisible();
+    await page.keyboard.press("Enter");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      salesBillPage.getConfigLocator().configSalesMedicineGridRow3
+    ).toBeVisible();
+    await expect(
+      salesBillPage.getConfigLocator()
+        .configSalesMedicineGridBarcodeAutocomplete
+    ).toBeHidden();
+  });
+  test("Verify medicine should get search by barcode prsent at batch level and medicine should get visible after enter key is pressed", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      batchDetailsResponse.barcode
+    );
+    await page.keyboard.press("Enter");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      salesBillPage.getConfigLocator().configSalesMedicineGridRow3
+    ).toBeVisible();
   });
 });
