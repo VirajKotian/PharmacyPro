@@ -41,11 +41,13 @@ import {
   addServiceItemSelectors,
   patientselectors,
   prescriptionSelectors,
-  doctorLocator
+  doctorLocator, 
+  searchSubstitueAutoComplete
 } from './locator'
 import {
   searchMessage,
-  successMessageList
+  successMessageList, 
+  maximumDiscount
 } from '../../../constants/test-constant'
 import { fakerUtils } from '../../../utils/faker'
 import { MODULE_NAME } from '../../../constants/enums'
@@ -3338,5 +3340,97 @@ export class SalesBillPage {
       await this.getFooterLocators().roundedTotal.textContent()
     const reqAmount = totalAmountAfterDiscount!.replace(/[₹,]/g, '').trim()
     expect(Number(reqAmount)).toBe(Number(totalAmount) - discount)
+  }
+
+
+  async verifyMaximumDiscountToastVisible( maximumDiscount: number) {
+    await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).click();
+    await this.page
+      .getByTestId(salesActorLocator.DISCOUNT_INPUT)
+      .fill(`${maximumDiscount + 1}.00`);
+    await expect(
+      this.page
+        .locator("div")
+        .filter({ hasText: "Maximum discount cannot be" })
+        .nth(2)
+    ).toBeVisible();
+  }
+
+
+  async verifyInvoiceFieldtobeFocusedonAltIpress() {
+    await this.page.getByTestId(salesActorLocator.INVOICE_INPUT).focus();
+    await this.page.keyboard.down("Alt");
+    await this.page.keyboard.press("i");
+    await this.page.keyboard.up("Alt");
+    await expect(
+      this.page.getByTestId(salesActorLocator.INVOICE_INPUT)
+    ).toBeFocused();
+  }
+
+  async verifySearchSubstituesSlideOpen() {
+    await this.page.keyboard.down("Alt");
+    await this.page.keyboard.press("s");
+    await this.page.keyboard.up("Alt");
+    await expect(
+      this.page
+        .getByTestId(searchSubstitueAutoComplete.SEARCH_SUBSTITUTE_AUTOCOMPLETE)
+        .locator("div")
+        .filter({ hasText: "Change BatchEnterQuick" })
+        .first()
+    ).toBeVisible();
+  }
+
+  async verifyapplyDiscountThroughInputField() {
+    await this.page
+      .getByTestId(searchAndAddMedicine.FIRST_MEDICINE_DETAIL)
+      .click();
+    await this.page.keyboard.press("Enter");
+    const randomDiscount = Math.floor(Math.random() * 100);
+    await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).click();
+    await this.page
+      .getByTestId(salesActorLocator.DISCOUNT_INPUT)
+      .fill(randomDiscount.toString());
+    await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).press("Tab");
+    await expect(this.page.getByText(`${randomDiscount}.00`)).toBeVisible();
+  }
+
+  async verifySellingPriceCalculatedCorrectlyBasedOnDiscount() {
+    const priceValueRaw = await this.page
+      .getByTestId(salesGridLocator.SALES_MEDICINE_GRID_CELL)
+      .nth(2)
+      .textContent();
+    if (!priceValueRaw) {
+      throw new Error("Failed to read MRP from the grid.");
+    }
+    const priceValue = parseFloat(priceValueRaw.replace(/[^\d.]/g, ""));
+    if (isNaN(priceValue)) {
+      throw new Error("MRP is not a valid number.");
+    }
+    const randomDiscount = Math.floor(Math.random() * 100);
+    await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).click();
+    await this.page
+      .getByTestId(salesActorLocator.DISCOUNT_INPUT)
+      .fill(randomDiscount.toString());
+    await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).press("Tab");
+    const expectedSP = parseFloat(
+      (priceValue * (1 - randomDiscount / 100)).toFixed(2)
+    );
+    const sellingPrice = await this.page
+      .getByTestId(salesGridLocator.SELLING_PRICE)
+      .textContent();
+    expect(sellingPrice).toEqual(expectedSP.toFixed(2));
+  }
+
+  async verifyGridTotalMatchesBillSummary() {
+    const gridTotalText = await this.page
+      .getByTestId(salesGridLocator.SALES_MEDICINE_GRID_CELL)
+      .nth(5)
+      .textContent();
+    const gridTotal = gridTotalText?.replace(/[^\d.]/g, "");
+    const summaryTotalText = await this.page
+      .getByTestId(billSummarySelectors.TOTAL_BILL_AMOUNT)
+      .textContent();
+    const summaryTotal = summaryTotalText?.replace(/[^\d.]/g, "");
+    await expect(gridTotal).toEqual(summaryTotal);
   }
 }

@@ -164,3 +164,21 @@ export const getDoctorDetails = async (
     return responseJson.result.rows[0]
   }
 }
+
+export const searchInvoice = async (
+  request: APIRequestContext,
+  token: string,
+  invoiceNumber: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SEARCH_INVOICE(invoiceNumber)}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson;
+};

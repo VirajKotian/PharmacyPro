@@ -14,5 +14,7 @@ export const APiEndpoints = {
   BATCH_SEARCH: '/service/protected/v0/batch/view/id',
   CREATE_PATIENT: '/service/private/v0/patient/save',
   SAVE_DOCTOR: '/service/private/v0/doctor/save',
-  GET_DOCTOR: '/service/protected/v0/doctor/search'
+  GET_DOCTOR: '/service/protected/v0/doctor/search',
+  SEARCH_INVOICE: (invoice) =>
+    `/service/protected/v0/oms/check/invoice/in/fin/year?invoice=${invoice}`,
 }

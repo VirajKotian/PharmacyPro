@@ -6,7 +6,8 @@ import { MODULE_NAME } from '../constants/enums'
 import {
   billSummary,
   testUtils,
-  warnMessageList
+  warnMessageList,
+  maximumDiscount
 } from '../constants/test-constant'
 import { getCurrentDate, scrollHorizontally } from '../utils/user-data'
 import { searchConstants } from '../constants/test-constant'
@@ -14,7 +15,9 @@ import { getUserData, setUserSessionData } from '../utils/user-data'
 import {
   doctorLocator,
   searchAndAddMedicine,
-  salesPromiseOrderLocator
+  salesPromiseOrderLocator,
+  salesActorLocator,
+  salesBillFooterSelectors
 } from '../pages/sales/sales-bill/locator'
 import { faker } from '@faker-js/faker'
 import {
@@ -29,7 +32,8 @@ import {
   getDoctorDetails,
   getRandomAvailableMedicine,
   purchaseMedicine,
-  saveDoctor
+  saveDoctor,
+  searchInvoice
 } from '../utils/medicine-api'
 
 test.describe('Verify Sales Bill data', () => {
@@ -1930,4 +1934,99 @@ test.describe('Verify Sales Bill data', () => {
       salesBillPage.getConfigLocator().configSalesMedicineGridRow3
     ).toBeVisible()
   })
+  
+  test("verify sms balance is displayed in footer", async () => {
+    await expect(
+        page.getByTestId(salesBillFooterSelectors.SMS_BALANCE)
+        ).toBeVisible();
+  });
+
+  test("Verify invoice input field disable when new medicine is added", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId(salesActorLocator.INVOICE_INPUT)
+    ).toBeDisabled();
+  });
+
+  test("Verify Invoice No. field gets focus when Alt + I is pressed", async () => {
+    await salesBillPage.verifyInvoiceFieldtobeFocusedonAltIpress();
+  });
+
+  test("Maximum discount when exceed set discount toast verify", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await page.getByTestId(searchAndAddMedicine.FIRST_MEDICINE_DETAIL).click();
+    await page.keyboard.press("Enter");
+    await salesBillPage.verifyMaximumDiscountToastVisible(maximumDiscount);
+  });
+
+  test("Search Substitues Slide open when user click Alt + S key in Medicine Autocomplete", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await page.getByTestId(searchAndAddMedicine.FIRST_MEDICINE_DETAIL).click();
+    await salesBillPage.verifySearchSubstituesSlideOpen();
+  });
+
+  test("Verify Discount gets applied to medicine when we change disocunt throught discount input field", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await salesBillPage.verifyapplyDiscountThroughInputField();
+  });
+
+  test("Verify selling price is correctly calculated and displayed based on entered discount percentage on MRP", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await page.getByTestId(searchAndAddMedicine.FIRST_MEDICINE_DETAIL).click();
+    await page.keyboard.press("Enter");
+    await salesBillPage.verifySellingPriceCalculatedCorrectlyBasedOnDiscount();
+  });
+
+  test("Verify Total amount of medicine display in grid is same as total amount display in Bill Summary for One Medicine", async () => {
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace.slice(0, 3)
+    );
+    await page.getByTestId(searchAndAddMedicine.FIRST_MEDICINE_DETAIL).click();
+    await page.keyboard.press("Enter");
+    await salesBillPage.verifyGridTotalMatchesBillSummary();
+  });
+
+  test("verify No such invoice present in the current financial year toast appears when user enter invoice no that is not present api", async ({
+    request,
+  }) => {
+    await page.getByTestId(salesActorLocator.INVOICE_INPUT).click();
+    const invoiceNo = faker.string.alphanumeric(8);
+    await page.getByTestId(salesActorLocator.INVOICE_INPUT).fill(invoiceNo);
+    await page.getByTestId(salesActorLocator.INVOICE_INPUT).press("Tab");
+    const response = await searchInvoice(request, token, invoiceNo);
+    if (!response.result || !response.result.orderId) {
+      await expect(
+        page
+          .locator("div")
+          .filter({ hasText: "No such invoice present in" })
+          .nth(2)
+      ).toBeVisible();
+    } else {
+      await expect(
+        page
+          .locator("div")
+          .filter({ hasText: "No such invoice present in" })
+          .nth(2)
+      ).not.toBeVisible();
+    }
+  });
 })

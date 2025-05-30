@@ -65,7 +65,9 @@ export const salesGridLocator = {
   MEDICINE_STOCK: '/sales-medicineAutocomplete-medicine-stock-d+/',
   MEDICINE_QUANTITY: '/sales-medicine-grid-quantity-span-d+/',
   MEDICINE_ROW: 'sales-medicine-grid-row-3',
-  MEDICINE_SEARCH_INPUT: 'sales-medicine-grid-search-input'
+  MEDICINE_SEARCH_INPUT: 'sales-medicine-grid-search-input',
+  SELLING_PRICE: "sales-medicine-grid-sp-input",
+  SALES_MEDICINE_GRID_CELL: "sales-medicine-grid-cell-1"
 }
 
 export const getMedicineStockSelector = (stockNumber: string): string =>
@@ -121,7 +123,8 @@ export const salesActorLocator = {
   DISCOUNT_INPUT: 'sales-discount-input',
   FULFILLMENT_METHOD_INPUT: 'sales-fulfillment-input',
   DELIVERY_AGENT_INPUT: 'sales-delivery-agent-input',
-  SAVE_BILL_BUTTON: 'sales-save-bill-button'
+  SAVE_BILL_BUTTON: 'sales-save-bill-button',
+  INVOICE_INPUT: "sales-invoice-input",
 }
 
 export const editPatientLocator = {
@@ -185,7 +188,8 @@ export const salesBillFooterSelectors = {
   PATIENT_PROFILE: '//button[text()="Patient Profile"]',
   LAST_SAVED_BILL: '//div[text()="Last Saved Bill:"]//span',
   DATE_PICKER: 'CalendarIcon',
-  DISABLED_DATE: '//button[@aria-current="date"]/following-sibling::button'
+  DISABLED_DATE: '//button[@aria-current="date"]/following-sibling::button',
+  SMS_BALANCE: "sales-footer-sms-balance"
 }
 
 export const patientSelectors = {
@@ -203,7 +207,8 @@ export const billSummarySelectors = {
   EXPIRY_ALERT_IMAGE: 'img[alt = ad1]',
   BILL_DETAIL_BUTTON: 'sales-medicine-grid-show-details-button',
   BILL_SUMMARY_FIELDS_AND_VALUES:
-    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]'
+    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
+  TOTAL_BILL_AMOUNT: "sales-medicine-grid-total",
 }
 
 export const patientselectors = {
@@ -357,3 +362,7 @@ export const configLocator = {
     'sales-medicine-grid-barcode-autocomplete',
   SALES_MEDICINE_GRID_ROW_3: 'sales-medicine-grid-row-3'
 }
+
+export const searchSubstitueAutoComplete = {
+  SEARCH_SUBSTITUTE_AUTOCOMPLETE: "sales-substitute-search-table",
+};
