@@ -1,14 +1,14 @@
-import { APIRequestContext } from "playwright";
-import { APiEndpoints } from "../constants/api-endpoints";
-import { faker } from "@faker-js/faker";
-import { purchaseMedicineRequestBody } from "../request-body/purchase-medicine";
-import { salesDoctorRequestBody } from "../request-body/sales-doctor";
-import { doctorDetails } from "./user-data";
+import { APIRequestContext } from 'playwright'
+import { APiEndpoints } from '../constants/api-endpoints'
+import { faker } from '@faker-js/faker'
+import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
+import { salesDoctorRequestBody } from '../request-body/sales-doctor'
+import { doctorDetails } from './user-data'
 
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
-  Origin: process.env.PORTAL_URL!,
-};
+  Origin: process.env.PORTAL_URL!
+}
 
 export const getRandomAvailableMedicine = async (
   request: APIRequestContext,
@@ -19,27 +19,27 @@ export const getRandomAvailableMedicine = async (
     {
       params: {
         searchByGeneric: true,
-        limit: 80,
+        limit: 80
       },
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const responseJson = await getResponse.json();
-  if (responseJson.status === "success" && responseJson.result.length > 0) {
+  )
+  const responseJson = await getResponse.json()
+  if (responseJson.status === 'success' && responseJson.result.length > 0) {
     const validMedicines = responseJson.result.filter(
       (medicine: any) =>
         medicine.medicineNameDetailed &&
-        !medicine.medicineNameDetailed.includes("%") &&
+        !medicine.medicineNameDetailed.includes('%') &&
         medicine.medicineBarcode
-    );
-    const randomIndex = Math.floor(Math.random() * validMedicines.length);
-    const randomMedicine = validMedicines[randomIndex];
-    return randomMedicine;
+    )
+    const randomIndex = Math.floor(Math.random() * validMedicines.length)
+    const randomMedicine = validMedicines[randomIndex]
+    return randomMedicine
   }
-};
+}
 
 export const getDistributorDetails = async (
   request: APIRequestContext,
@@ -50,11 +50,11 @@ export const getDistributorDetails = async (
     {
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const responseJson = await getResponse.json();
+  )
+  const responseJson = await getResponse.json()
 
   if (
     responseJson.result.count === 0 ||
@@ -66,16 +66,16 @@ export const getDistributorDetails = async (
         data: { distributorName: faker.person.firstName() },
         headers: {
           ...headers,
-          token: `${token}`,
-        },
+          token: `${token}`
+        }
       }
-    );
-    const responseJson = await getResponse.json();
-    return responseJson.result;
+    )
+    const responseJson = await getResponse.json()
+    return responseJson.result
   } else {
-    return responseJson.result.rows[0];
+    return responseJson.result.rows[0]
   }
-};
+}
 
 export const purchaseMedicine = async (
   request: APIRequestContext,
@@ -89,13 +89,13 @@ export const purchaseMedicine = async (
       data: purchaseMedicineRequestBody(medicineId, distributorId),
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const purchaseMedicineResponse = await getResponse.json();
-  return purchaseMedicineResponse.result;
-};
+  )
+  const purchaseMedicineResponse = await getResponse.json()
+  return purchaseMedicineResponse.result
+}
 
 export const getBatchDetails = async (
   request: APIRequestContext,
@@ -107,13 +107,13 @@ export const getBatchDetails = async (
     {
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const batchDetailsResponse = await getResponse.json();
-  return batchDetailsResponse.result;
-};
+  )
+  const batchDetailsResponse = await getResponse.json()
+  return batchDetailsResponse.result
+}
 
 export const saveDoctor = async (request: APIRequestContext, token: string) => {
   const getResponse = await request.post(
@@ -122,13 +122,13 @@ export const saveDoctor = async (request: APIRequestContext, token: string) => {
       data: doctorDetails,
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const responseJson = await getResponse.json();
-  return responseJson.result;
-};
+  )
+  const responseJson = await getResponse.json()
+  return responseJson.result
+}
 export const getDoctorDetails = async (
   request: APIRequestContext,
   token: string
@@ -138,11 +138,11 @@ export const getDoctorDetails = async (
     {
       headers: {
         ...headers,
-        token: `${token}`,
-      },
+        token: `${token}`
+      }
     }
-  );
-  const responseJson = await getResponse.json();
+  )
+  const responseJson = await getResponse.json()
 
   if (
     responseJson.result.count === 0 ||
@@ -154,13 +154,13 @@ export const getDoctorDetails = async (
         data: salesDoctorRequestBody(),
         headers: {
           ...headers,
-          token: `${token}`,
-        },
+          token: `${token}`
+        }
       }
-    );
-    const responseJson = await getResponse.json();
-    return responseJson.result;
+    )
+    const responseJson = await getResponse.json()
+    return responseJson.result
   } else {
-    return responseJson.result.rows[0];
+    return responseJson.result.rows[0]
   }
-};
+}

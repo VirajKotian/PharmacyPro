@@ -38,10 +38,11 @@ export const searchAndAddMedicine = {
   MARGIN_FIELD: '//div[@col-id="margin"]',
   TAB_HEADER_NAME: '[title="PURCHASE"]',
   TAB_HEADER_NAME_1: '[title="SALES"]',
-  MANUFACTURER_NAME: '[class*="PurchaseProductGrid_medicine-grid-infobar-inner-container__s5Yi5 PurchaseProductGrid_mfg"]',
+  MANUFACTURER_NAME:
+    '[class*="PurchaseProductGrid_medicine-grid-infobar-inner-container__s5Yi5 PurchaseProductGrid_mfg"]',
   NEW_MEDICINE_SEARCH: '//input[@id="add_product_name"]',
   CURRENT_STOCK: '//input[@name="addProductCurrentStock"]'
-};
+}
 
 export const batchSelectors = {
   BATCHES_IN_CONTEXT: '//div[@role="presentation"]//div[@col-id="batchNumber"]',
@@ -52,20 +53,20 @@ export const batchSelectors = {
   MRP_IN_CONTEXT: '//div[@role="presentation"]//div[@col-id="mrp"]',
   AGING_IN_CONTEXT: '//div[@role="presentation"]//div[@col-id="1"]',
   LANDING_IN_CONTEXT:
-    '//div[@role="presentation"]//div[@col-id="effectiveCostPrice"]',
-};
+    '//div[@role="presentation"]//div[@col-id="effectiveCostPrice"]'
+}
 
 export const footerSelectors = {
   EXIT_BUTTON: '//img[@alt="exit"]',
   BILLDETAILS: '//div[@id="bill-outstanding-table"]',
-  INVOICE_NO: "Enter Invoice No",
-  BILLING_MODE: "#payment-modes-select",
+  INVOICE_NO: 'Enter Invoice No',
+  BILLING_MODE: '#payment-modes-select',
   BILLING_MODE_OPTION: '#payment-modes-select-listbox li',
   UPLOAD_CSV: '//label[@id = "purchase_upload_csv" ]',
   FIRST_ROW: '//div[@row-id="1"]//input[1]',
   LAST_ROW: '//div[@row-id="52"]//input[1]',
-  DATE: "DD/MM/YYYY",
-  DATE_PICKER: "CalendarIcon",
+  DATE: 'DD/MM/YYYY',
+  DATE_PICKER: 'CalendarIcon',
   DISABLED_DATE: '//button[@aria-current="date"]/following-sibling::button',
   ROUNDED_TOTAL: "//div[text() = 'Total']/following-sibling::div",
   DELETE_BUTTON: "//button[text()='Delete']",
@@ -74,7 +75,7 @@ export const footerSelectors = {
   BILL_LEVEL_DISCOUNT: '//input[@id="purchase_cdPercent"]',
   NO_BUTTON: '//button[text()="No"]',
   YES_BUTTON: '//button[text()="Yes"]',
-  ADD_BUTTON: "+ ADD",
+  ADD_BUTTON: '+ ADD',
   TCS_FIELD: '//div[@col-id="tcs"]',
   TCS_TOGGLE: '//input[@id="purchase_tcs"]',
   REMARKS: 'Enter Remarks',
@@ -85,18 +86,17 @@ export const footerSelectors = {
   ITEM_LEVEL_DISCOUNT: '//div[@col-id="discPer"]//input',
   SELLING_PRICE: '//div[@col-id="selling_price"]',
   FORCE_SP_CHECKBOX: '//div[@col-id="rateItemwise"]//input',
-  SET_DETAILS_BUTTON: '//button[@id="save_set_rack"]',
-
-};
+  SET_DETAILS_BUTTON: '//button[@id="save_set_rack"]'
+}
 
 export const salesTabSelectors = {
   SALES_TAB: '//div[@title="SALES"]',
   SEARCH_SALE_MEDICINE: '//div[@col-id="medicineNameDetailed"]//input',
-  FIRST_HIGHLIGHTED_SALE_MEDICINE: '//div[@aria-selected="true"]/div[@col-id="medicineNameDetailed"]',
+  FIRST_HIGHLIGHTED_SALE_MEDICINE:
+    '//div[@aria-selected="true"]/div[@col-id="medicineNameDetailed"]',
   SALES_SP: '//div[@col-id="perSKU"]',
   SALES_LEVEL_DISCOUNT: '//div[@col-id="discPer"]'
-};
-
+}
 
 export const footerLabelSelectors = {
   DISTRIBUTOR_LABEL: '//label[@id="purchase_distributor-label"]',
@@ -105,23 +105,24 @@ export const footerLabelSelectors = {
   CD_PERCENT_LABEL: '//label[@id="purchase_cdPercent-label"]',
   REMARKS_LABEL: '//label[@id="purchase_remarks-label"]',
   UPLOAD_CSV_LABEL: '//label[@id="purchase_upload_csv"]//div',
-  PO_ID_LABEL: '//label[@id="purchase_orderid-label"]',
+  PO_ID_LABEL: '//label[@id="purchase_orderid-label"]'
 }
-
 
 export const toastMessageSelector = {
   TOAST_ERROR_MESSAGE: '//img[@alt="error"]//parent::div',
   TOAST_WARN_MESSAGE: "//img[@alt='warning']//parent::div",
-  TOAST_SUCCESS_MESSAGE: "//img[@alt='success']//parent::div",
-};
+  TOAST_SUCCESS_MESSAGE: "//img[@alt='success']//parent::div"
+}
 
 export const distributorSelectors = {
-  SEARCH_HERE: "Search here...",
-  DISTRIBUTOR: "Enter Distributor",
+  SEARCH_HERE: 'Search here...',
+  DISTRIBUTOR: 'Enter Distributor',
   DISTRIBUTOR_NAME: '//div[@col-id="distributorName"]',
   ADD_DUSTRIBUTOR_LOGO: '//img[@alt="newDistributor"]',
-  DISTRIBUTOR_SAVE_BUTTON: '//button[@id="purchase_edit_distributor_save_button"]',
-  FIRST_ADDED_DISTRIBUTOR: '//div[@aria-selected="true"]//div[@col-id="distributorName"]',
+  DISTRIBUTOR_SAVE_BUTTON:
+    '//button[@id="purchase_edit_distributor_save_button"]',
+  FIRST_ADDED_DISTRIBUTOR:
+    '//div[@aria-selected="true"]//div[@col-id="distributorName"]',
   DISTRIBUTOR_CONTEXT_MENU: '//div[@id="autocomplete-overlay"]//div[1]',
   GENERAL_DISTRIBUTOR_NAME: '//input[@name="distributorName"]',
   GENERAL_SHORT_NAME: '//input[@name="srtCode"]',
@@ -148,8 +149,9 @@ export const distributorSelectors = {
   SELECTED_ROW: '//div[@aria-selected="true"]',
   DISTRIBUTOR_ID: '//div[@col-id="distributor_id"]',
   LISTBOX: '//ul[@role="listbox"]//li'
-};
+}
 
 export const BillSummarySelector = {
-  BILL_SUMMARY_FIELDS_AND_VALUES: '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
-};
+  BILL_SUMMARY_FIELDS_AND_VALUES:
+    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]'
+}

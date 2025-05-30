@@ -1,24 +1,24 @@
-import { expect, Locator, Page } from "@playwright/test";
-import { commonLocator, globalShortcutsModalLocator } from "./locator";
-import { MODULE_NAME } from "../../constants/enums";
+import { expect, Locator, Page } from '@playwright/test'
+import { commonLocator, globalShortcutsModalLocator } from './locator'
+import { MODULE_NAME } from '../../constants/enums'
 
 export class CommonFieldPage {
-  readonly page: Page;
+  readonly page: Page
 
   constructor(page: Page) {
-    this.page = page;
+    this.page = page
   }
 
   getCommonLocators = () => {
     return {
       searchInputLocator: (textBoxName: string) =>
-        this.page.getByRole("textbox", { name: `${textBoxName}` }), // we need data-testid for this
+        this.page.getByRole('textbox', { name: `${textBoxName}` }), // we need data-testid for this
       crossIconLocator: (moduleName: MODULE_NAME) =>
-        this.page.getByTitle(moduleName).getByRole("img"), // we need data-testid for this
+        this.page.getByTitle(moduleName).getByRole('img'), // we need data-testid for this
       medicineNameInModal: (medicineName: string) =>
-        this.page.getByRole("gridcell", { name: `${medicineName}` }),
-      noMedicineFound: this.page.getByRole("img", {
-        name: commonLocator.NO_MEDICINE_FOUND_ICON,
+        this.page.getByRole('gridcell', { name: `${medicineName}` }),
+      noMedicineFound: this.page.getByRole('img', {
+        name: commonLocator.NO_MEDICINE_FOUND_ICON
       }),
       discardButton: this.page.getByText(commonLocator.DISCARD_BUTTON),
       toastMsg: this.page.locator(commonLocator.TOAST_MESSAGE),
@@ -27,68 +27,65 @@ export class CommonFieldPage {
       modal_header: this.page.locator(commonLocator.MODAL_HEADER),
       modalOKButton: this.page.locator(commonLocator.MODAL_OK_BUTTON),
       settingsIcon: this.page.getByTestId(commonLocator.SETTINGS_ICON),
-      modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD),
-    };
-  };
+      modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD)
+    }
+  }
 
   async searchMedicine(
     textBoxName: string,
     medicineName: string,
     optionalParams?: {
-      lessThan3Char?: boolean;
-      invalidMedicineName?: string;
+      lessThan3Char?: boolean
+      invalidMedicineName?: string
     }
   ) {
-    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click();
+    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click()
     const searchInputLocator =
-      this.getCommonLocators().searchInputLocator(textBoxName);
-    await expect(searchInputLocator).toBeVisible();
-    await expect(searchInputLocator).toHaveAttribute(
-      "placeholder",
-      textBoxName
-    );
-    await searchInputLocator.fill(medicineName);
+      this.getCommonLocators().searchInputLocator(textBoxName)
+    await expect(searchInputLocator).toBeVisible()
+    await expect(searchInputLocator).toHaveAttribute('placeholder', textBoxName)
+    await searchInputLocator.fill(medicineName)
     await expect(
       this.getCommonLocators().medicineNameInModal(medicineName)
-    ).toBeVisible();
+    ).toBeVisible()
     if (optionalParams?.lessThan3Char) {
       await expect(
         this.getCommonLocators().medicineNameInModal(medicineName)
-      ).not.toBeVisible();
+      ).not.toBeVisible()
     }
     if (optionalParams?.invalidMedicineName) {
-      await expect(this.getCommonLocators().noMedicineFound).toBeVisible();
+      await expect(this.getCommonLocators().noMedicineFound).toBeVisible()
     }
   }
 
   async closePurchaseTab(moduleName: MODULE_NAME) {
-    await this.getCommonLocators().crossIconLocator(moduleName).click();
-    await this.page.getByText("Discard", { exact: true }).click();
-    await this.page.keyboard.press("Escape");
+    await this.getCommonLocators().crossIconLocator(moduleName).click()
+    await this.page.getByText('Discard', { exact: true }).click()
+    await this.page.keyboard.press('Escape')
   }
 
   async searchPatient(personName: string) {
-    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click();
+    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click()
     await this.page
-      .getByRole("textbox", { name: "Search Patient" })
-      .fill(personName);
-    await this.page.getByRole("gridcell", { name: personName }).click();
+      .getByRole('textbox', { name: 'Search Patient' })
+      .fill(personName)
+    await this.page.getByRole('gridcell', { name: personName }).click()
   }
 
   async openGlobalKeyboardShortcuts() {
-    await this.page.keyboard.press("Control+l");
+    await this.page.keyboard.press('Control+l')
     const shortcutModal = this.page.getByTestId(
       globalShortcutsModalLocator.MODAL
-    );
-    await expect(shortcutModal).toBeVisible();
-    const header = this.page.getByTestId(globalShortcutsModalLocator.HEADER);
-    await expect(header).toContainText("Keyboard Shortcuts");
-    await this.page.keyboard.press("Escape");
+    )
+    await expect(shortcutModal).toBeVisible()
+    const header = this.page.getByTestId(globalShortcutsModalLocator.HEADER)
+    await expect(header).toContainText('Keyboard Shortcuts')
+    await this.page.keyboard.press('Escape')
   }
   async openConfigurationTab(tabNumber: number) {
-    await this.getCommonLocators().settingsIcon.click();
-    await this.getCommonLocators().modalPassword.fill("PharmacyPr0@1");
-    await this.page.keyboard.press("Enter");
-    await this.page.keyboard.press(`Alt+${tabNumber}`);
+    await this.getCommonLocators().settingsIcon.click()
+    await this.getCommonLocators().modalPassword.fill('PharmacyPr0@1')
+    await this.page.keyboard.press('Enter')
+    await this.page.keyboard.press(`Alt+${tabNumber}`)
   }
 }
