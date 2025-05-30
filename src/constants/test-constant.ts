@@ -430,3 +430,5 @@ export const testUtils = {
 export const patientConstants = {
   NEW_PATIENT_TEXT: 'Seems like a new patient'
 }
+
+export const maximumDiscount = 99;
