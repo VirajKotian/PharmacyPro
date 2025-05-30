@@ -1,4 +1,4 @@
-import { Faker, faker } from "@faker-js/faker";
+import { Faker, faker } from '@faker-js/faker'
 
 export const fakerUtils = () => {
   return {
@@ -15,17 +15,17 @@ export const fakerUtils = () => {
     schemeRs: faker.number.int({ min: 0, max: 30 }),
     schemePercent: faker.number.int({ min: 0, max: 50 }),
     invoiceNo: faker.string.alphanumeric(8).toUpperCase(),
-    billingMode: faker.helpers.arrayElement(["CASH", "CREDIT", "CHEQUE"]),
+    billingMode: faker.helpers.arrayElement(['CASH', 'CREDIT', 'CHEQUE']),
     extraDiscount: faker.number.int({ min: 50, max: 100 }),
     distributor: faker.string.alphanumeric(10).toUpperCase(),
     remark: faker.string.alphanumeric(20).toUpperCase(),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),
     shortName: faker.company.name().slice(0, 10).toUpperCase(),
     contact: `${faker.helpers.arrayElement([
-      "6",
-      "7",
-      "8",
-      "9",
+      '6',
+      '7',
+      '8',
+      '9'
     ])}${faker.string.numeric(9)}`,
     address: faker.location.streetAddress(),
     buildingName: faker.location.buildingNumber(),
@@ -34,8 +34,8 @@ export const fakerUtils = () => {
     pincode: faker.number.int({ min: 100000, max: 999999 }).toString(),
     city: faker.location.city(),
     area: faker.location.street(),
-    region: faker.helpers.arrayElement(["West", "South", "East", "North"]),
-    zone: faker.helpers.arrayElement(["Zone 1", "Zone 2", "Zone 3"]),
+    region: faker.helpers.arrayElement(['West', 'South', 'East', 'North']),
+    zone: faker.helpers.arrayElement(['Zone 1', 'Zone 2', 'Zone 3']),
     country: faker.location.country(),
     latitude: faker.location.latitude(),
     longitude: faker.location.longitude(),
@@ -43,16 +43,16 @@ export const fakerUtils = () => {
     emailInvalid: `${faker.word.words(1)}@invalid`, // Simple invalid format
     purchaseEmail: faker.internet.email(),
     calculationType: faker.helpers.arrayElement([
-      "Landing Price is inclusive of discount",
-      "Landing Price is before discount",
+      'Landing Price is inclusive of discount',
+      'Landing Price is before discount'
     ]), // Dropdown 2 options
     dueDateType: faker.helpers.arrayElement([
-      "Bill Date",
-      "Entry Date",
-      "Received Date",
+      'Bill Date',
+      'Entry Date',
+      'Received Date'
     ]), // Dropdown 3 options
-    distributorType: faker.helpers.arrayElement(["Trading", "Non Trading"]), // Dropdown 2 options
-    manufacturer: faker.helpers.arrayElement(["ABC", "XYZ", "MNO"]), // Dropdown 3-letter
+    distributorType: faker.helpers.arrayElement(['Trading', 'Non Trading']), // Dropdown 2 options
+    manufacturer: faker.helpers.arrayElement(['ABC', 'XYZ', 'MNO']), // Dropdown 3-letter
     lockPurchase: faker.datatype.boolean(), // Checkbox
     creditDays: faker.number.int({ min: 0, max: 90 }),
     newProduct: faker.string.alphanumeric(16).toUpperCase(),
@@ -72,30 +72,30 @@ export const fakerUtils = () => {
     saleDiscount: faker.number.int({ min: 1, max: 10 }),
     personName: faker.person.fullName(),
     personContact:
-      faker.helpers.arrayElement(["7", "8", "9"]) +
+      faker.helpers.arrayElement(['7', '8', '9']) +
       faker.string.numeric(9).toString(),
     speciality: faker.helpers.arrayElement([
-      "General",
-      "Cardiology",
-      "Neurology",
-      "Pediatrics",
+      'General',
+      'Cardiology',
+      'Neurology',
+      'Pediatrics'
     ]),
     companyName: faker.company.name(),
     licenseNo: faker.string.alphanumeric(10),
     doctorQualification: faker.helpers.arrayElement([
-      "MBBS",
-      "MD",
-      "MS",
-      "MDS",
-      "MCH",
+      'MBBS',
+      'MD',
+      'MS',
+      'MDS',
+      'MCH'
     ]),
     invalidContact: faker.number.int({ min: 10000000, max: 99999999 }),
     todayDate: new Date()
-      .toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
+      .toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
       })
-      .replace(/\//g, "/"),
-  };
-};
+      .replace(/\//g, '/')
+  }
+}

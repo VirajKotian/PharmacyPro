@@ -1,138 +1,138 @@
-import { faker } from "@faker-js/faker";
-import { expect } from "@playwright/test";
-import { Locator, Page } from "playwright";
-import fs from "fs";
-import { fakerUtils } from "./faker";
+import { faker } from '@faker-js/faker'
+import { expect } from '@playwright/test'
+import { Locator, Page } from 'playwright'
+import fs from 'fs'
+import { fakerUtils } from './faker'
 
 export const getExpiryDate = (monthsAhead: number): string => {
-  const futureDate = new Date();
-  futureDate.setMonth(futureDate.getMonth() + monthsAhead);
+  const futureDate = new Date()
+  futureDate.setMonth(futureDate.getMonth() + monthsAhead)
 
-  const month = String(futureDate.getMonth() + 1).padStart(2, "0"); // MM format
-  const year = String(futureDate.getFullYear()).slice(-2); // YY format
+  const month = String(futureDate.getMonth() + 1).padStart(2, '0') // MM format
+  const year = String(futureDate.getFullYear()).slice(-2) // YY format
 
-  return `${month}/${year}`;
-};
+  return `${month}/${year}`
+}
 
 export const scrollHorizontally = async (page: Page, scroll: number) => {
-  await page.locator("body").hover();
+  await page.locator('body').hover()
   for (let i = 0; i < 5; i++) {
     // Adjust the number of iterations depending on the content width
-    await page.mouse.wheel(scroll, 0); // Scroll horizontally by 2000 pixels
-    await page.waitForTimeout(100);
+    await page.mouse.wheel(scroll, 0) // Scroll horizontally by 2000 pixels
+    await page.waitForTimeout(100)
   } // Small delay between scroll actions (if needed)
-};
+}
 
 export const scrollcolumnsVeritcally = async (page: Page, scroll: number) => {
-  await page.locator("body").hover();
+  await page.locator('body').hover()
   for (let i = 0; i < 5; i++) {
     // Adjust the number of iterations depending on the content width
-    await page.mouse.wheel(0, scroll); // Scroll horizontally by 2000 pixels
-    await page.waitForTimeout(100);
+    await page.mouse.wheel(0, scroll) // Scroll horizontally by 2000 pixels
+    await page.waitForTimeout(100)
   } // Small delay between scroll actions (if needed)
-};
+}
 
 export const NetCostPrice = (
   fakerData: any
 ): {
-  formattedTotal_1: string;
-  total_1: string;
-  formattedTotal_2: string;
-  total_2: string;
-  formattedTotal_3: string;
-  total_3: string;
+  formattedTotal_1: string
+  total_1: string
+  formattedTotal_2: string
+  total_2: string
+  formattedTotal_3: string
+  total_3: string
 } => {
-  const roundToTwo = (num: number): number => Number(num.toFixed(2));
-  const grossTotal = Number((fakerData.rate * fakerData.quantity).toFixed(2));
-  let amountAfterScheme = Number((grossTotal - fakerData.schemeRs).toFixed(2));
+  const roundToTwo = (num: number): number => Number(num.toFixed(2))
+  const grossTotal = Number((fakerData.rate * fakerData.quantity).toFixed(2))
+  let amountAfterScheme = Number((grossTotal - fakerData.schemeRs).toFixed(2))
   const discount = Number(
     ((fakerData.discountPercent / 100) * amountAfterScheme).toFixed(2)
-  );
+  )
 
-  let amountAfterDiscount = Number((amountAfterScheme - discount).toFixed(2));
+  let amountAfterDiscount = Number((amountAfterScheme - discount).toFixed(2))
 
-  const taxRate = Number(((fakerData.gst * 2) / 100).toFixed(2));
-  let taxValue = amountAfterDiscount * taxRate;
+  const taxRate = Number(((fakerData.gst * 2) / 100).toFixed(2))
+  let taxValue = amountAfterDiscount * taxRate
 
-  let taxTotal_1 = Math.floor(taxValue * 100) / 100;
-  let taxTotal_2 = Math.round(roundToTwo(taxValue) * 100) / 100;
-  let taxTotal_3 = taxTotal_2 + 0.01;
+  let taxTotal_1 = Math.floor(taxValue * 100) / 100
+  let taxTotal_2 = Math.round(roundToTwo(taxValue) * 100) / 100
+  let taxTotal_3 = taxTotal_2 + 0.01
 
-  let netTotal_1 = amountAfterDiscount + taxTotal_1;
-  let netTotal_2 = amountAfterDiscount + taxTotal_2;
-  let netTotal_3 = amountAfterDiscount + taxTotal_3;
+  let netTotal_1 = amountAfterDiscount + taxTotal_1
+  let netTotal_2 = amountAfterDiscount + taxTotal_2
+  let netTotal_3 = amountAfterDiscount + taxTotal_3
 
-  const roundOff_1 = Math.round(netTotal_1) - netTotal_1;
-  const roundOff_2 = Math.round(netTotal_2) - netTotal_2;
-  const roundOff_3 = Math.round(netTotal_3) - netTotal_3;
+  const roundOff_1 = Math.round(netTotal_1) - netTotal_1
+  const roundOff_2 = Math.round(netTotal_2) - netTotal_2
+  const roundOff_3 = Math.round(netTotal_3) - netTotal_3
 
-  const total_1 = netTotal_1 + roundOff_1;
-  const total_2 = netTotal_2 + roundOff_2;
-  const total_3 = netTotal_3 + roundOff_3;
+  const total_1 = netTotal_1 + roundOff_1
+  const total_2 = netTotal_2 + roundOff_2
+  const total_3 = netTotal_3 + roundOff_3
 
-  const finalResult_1 = netTotal_1.toFixed(2);
-  const finalResult_2 = netTotal_2.toFixed(2);
-  const finalResult_3 = netTotal_3.toFixed(2);
-  const formattedTotal_1 = finalResult_1.endsWith("0")
+  const finalResult_1 = netTotal_1.toFixed(2)
+  const finalResult_2 = netTotal_2.toFixed(2)
+  const finalResult_3 = netTotal_3.toFixed(2)
+  const formattedTotal_1 = finalResult_1.endsWith('0')
     ? finalResult_1.slice(0, -1)
-    : finalResult_1;
-  const formattedTotal_2 = finalResult_2.endsWith("0")
+    : finalResult_1
+  const formattedTotal_2 = finalResult_2.endsWith('0')
     ? finalResult_2.slice(0, -1)
-    : finalResult_2;
-  const formattedTotal_3 = finalResult_3.endsWith("0")
+    : finalResult_2
+  const formattedTotal_3 = finalResult_3.endsWith('0')
     ? finalResult_3.slice(0, -1)
-    : finalResult_3;
+    : finalResult_3
   return {
     formattedTotal_1,
     formattedTotal_2,
     formattedTotal_3,
-    total_1: `₹${total_1.toLocaleString("en-IN", {
+    total_1: `₹${total_1.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     })}`,
-    total_2: `₹${total_2.toLocaleString("en-IN", {
+    total_2: `₹${total_2.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     })}`,
-    total_3: `₹${total_3.toLocaleString("en-IN", {
+    total_3: `₹${total_3.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`,
-  };
-};
+      maximumFractionDigits: 2
+    })}`
+  }
+}
 
 export async function selectRandomOptionFromDropdown(
   page: Page,
   locator: Locator
 ) {
-  await locator.first().waitFor();
-  const options = await locator.all();
-  await options[faker.number.int({ min: 0, max: options.length - 1 })].click();
+  await locator.first().waitFor()
+  const options = await locator.all()
+  await options[faker.number.int({ min: 0, max: options.length - 1 })].click()
 }
 
 export function getFormattedDate() {
-  const today = new Date();
-  const yesterday = new Date(today);
-  const tomorrow = new Date(today);
+  const today = new Date()
+  const yesterday = new Date(today)
+  const tomorrow = new Date(today)
 
-  yesterday.setDate(today.getDate() - 1);
-  tomorrow.setDate(today.getDate() + 1);
+  yesterday.setDate(today.getDate() - 1)
+  tomorrow.setDate(today.getDate() + 1)
 
-  const formatDate = (date) => {
-    const dd = String(date.getDate()).padStart(2, "0");
-    const mm = String(date.getMonth() + 1).padStart(2, "0");
-    const yyyy = date.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  };
+  const formatDate = date => {
+    const dd = String(date.getDate()).padStart(2, '0')
+    const mm = String(date.getMonth() + 1).padStart(2, '0')
+    const yyyy = date.getFullYear()
+    return `${dd}/${mm}/${yyyy}`
+  }
 
   return {
     yesterday: formatDate(yesterday),
     today: formatDate(today),
-    tomorrow: formatDate(tomorrow),
-  };
+    tomorrow: formatDate(tomorrow)
+  }
 }
 
-const fakerData = fakerUtils();
+const fakerData = fakerUtils()
 export const distributorDetails = {
   distributor: fakerData.distributor,
   shortName: fakerData.shortName,
@@ -154,94 +154,97 @@ export const distributorDetails = {
   dueDateType: fakerData.dueDateType,
   distributorType: fakerData.distributorType,
   creditDays: fakerData.creditDays,
-  manufacturer: fakerData.manufacturer,
-};
+  manufacturer: fakerData.manufacturer
+}
 
 export function expectRoundedTextMatch(
   actualValue: number | string | null | undefined,
   expected: string | number,
   options?: {
-    removeTrailingZeros?: boolean;
-    roundTo?: number;
+    removeTrailingZeros?: boolean
+    roundTo?: number
   }
 ) {
-  if (!actualValue) throw new Error("Actual value is null or undefined");
-  const roundTo = options?.roundTo ?? 2;
+  if (!actualValue) throw new Error('Actual value is null or undefined')
+  const roundTo = options?.roundTo ?? 2
   // Convert to float and round
-  const parsedValue = parseFloat(actualValue.toString());
-  let rounded = parsedValue.toFixed(roundTo); // e.g., "41.80"
+  const parsedValue = parseFloat(actualValue.toString())
+  let rounded = parsedValue.toFixed(roundTo) // e.g., "41.80"
   // Remove trailing zeros (e.g., "41.80" -> "41.8", "42.00" -> "42")
   if (options?.removeTrailingZeros) {
-    rounded = parseFloat(rounded).toString();
+    rounded = parseFloat(rounded).toString()
   }
-  expect(rounded).toBe(expected.toString());
+  expect(rounded).toBe(expected.toString())
 }
 
 export const getUserData = (keyName: string[]) => {
-  const filePath = "./src/session/token.json";
+  const filePath = './src/session/token.json'
   if (!fs.existsSync(filePath)) {
-    throw new Error(`token.json file not found at ${filePath}`);
+    throw new Error(`token.json file not found at ${filePath}`)
   }
-  const fileContent = fs.readFileSync(filePath, "utf8");
-  let fileData: any;
+  const fileContent = fs.readFileSync(filePath, 'utf8')
+  let fileData: any
   try {
-    fileData = JSON.parse(fileContent);
+    fileData = JSON.parse(fileContent)
   } catch (e) {
-    throw new Error("token.json file contains invalid JSON");
+    throw new Error('token.json file contains invalid JSON')
   }
-  const result: Record<string, any> = {};
+  const result: Record<string, any> = {}
   for (const key of keyName) {
-    result[key] = fileData[key];
+    result[key] = fileData[key]
   }
-  return fileData;
-};
+  return fileData
+}
 
 export const setUserSessionData = async (page: Page, { token, _u, _z }) => {
   await page.evaluate(
     ({ token, _u, _z }) => {
-      window.sessionStorage.setItem("token", token);
-      window.sessionStorage.setItem("_u", _u);
-      window.sessionStorage.setItem("_z", _z);
+      window.sessionStorage.setItem('token', token)
+      window.sessionStorage.setItem('_u', _u)
+      window.sessionStorage.setItem('_z', _z)
     },
     { token, _u, _z }
-  );
-  await page.reload();
-};
-
-export function getCurrentDate() {
-  const today = new Date();
-  const date = String(today.getDate()).padStart(2, "0");
-  const month = String(today.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-  const year = today.getFullYear();
-  return `${date}/${month}/${year}`;
+  )
+  await page.reload()
 }
 
-export function addScheduleDaysToCurrentDate(dateStr: string, daysToAdd: number): string {
-  const [day, month, year] = dateStr.split('/').map(Number);
-  const date = new Date(year, month - 1, day);
-  date.setDate(date.getDate() + daysToAdd);
+export function getCurrentDate() {
+  const today = new Date()
+  const date = String(today.getDate()).padStart(2, '0')
+  const month = String(today.getMonth() + 1).padStart(2, '0') // Months are 0-based
+  const year = today.getFullYear()
+  return `${date}/${month}/${year}`
+}
 
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
+export function addScheduleDaysToCurrentDate(
+  dateStr: string,
+  daysToAdd: number
+): string {
+  const [day, month, year] = dateStr.split('/').map(Number)
+  const date = new Date(year, month - 1, day)
+  date.setDate(date.getDate() + daysToAdd)
 
-  return `${dd}/${mm}/${yyyy}`;
+  const dd = String(date.getDate()).padStart(2, '0')
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const yyyy = date.getFullYear()
+
+  return `${dd}/${mm}/${yyyy}`
 }
 
 export const doctorDetails = {
   name: faker.person.fullName(),
   speciality: faker.helpers.arrayElement([
-    "General",
-    "Cardiology",
-    "Neurology",
-    "Pediatrics",
+    'General',
+    'Cardiology',
+    'Neurology',
+    'Pediatrics'
   ]),
   address: faker.location.streetAddress(),
   doctorHospital: faker.company.name(),
   licenceNumber: faker.string.alphanumeric(
     faker.number.int({ min: 6, max: 8 })
   ),
-  pincode: faker.location.zipCode("######"),
-  qualification: faker.helpers.arrayElement(["MBBS", "MD", "MS", "MDS", "MCH"]),
-  phone: faker.helpers.arrayElement(["7", "8", "9"]) + faker.string.numeric(9),
-};
+  pincode: faker.location.zipCode('######'),
+  qualification: faker.helpers.arrayElement(['MBBS', 'MD', 'MS', 'MDS', 'MCH']),
+  phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9)
+}
