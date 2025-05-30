@@ -5,7 +5,7 @@ import { purchaseMedicineRequestBody } from "../request-body/purchase-medicine";
 import { salesDoctorRequestBody } from "../request-body/sales-doctor";
 import { doctorDetails } from "./user-data";
 
-const headers = {
+export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
   Origin: process.env.PORTAL_URL!,
 };
@@ -32,7 +32,8 @@ export const getRandomAvailableMedicine = async (
     const validMedicines = responseJson.result.filter(
       (medicine: any) =>
         medicine.medicineNameDetailed &&
-        !medicine.medicineNameDetailed.includes("%")
+        !medicine.medicineNameDetailed.includes("%") &&
+        medicine.medicineBarcode
     );
     const randomIndex = Math.floor(Math.random() * validMedicines.length);
     const randomMedicine = validMedicines[randomIndex];

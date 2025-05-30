@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from "@playwright/test";
+import { commonLocator, globalShortcutsModalLocator } from "./locator";
 import { MODULE_NAME } from "../../constants/enums";
-import { commonLocator } from "./locator";
 
 export class CommonFieldPage {
   readonly page: Page;
@@ -26,6 +26,8 @@ export class CommonFieldPage {
       tabName: this.page.locator(commonLocator.TAB_NAME),
       modal_header: this.page.locator(commonLocator.MODAL_HEADER),
       modalOKButton: this.page.locator(commonLocator.MODAL_OK_BUTTON),
+      settingsIcon: this.page.getByTestId(commonLocator.SETTINGS_ICON),
+      modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD),
     };
   };
 
@@ -71,5 +73,22 @@ export class CommonFieldPage {
       .getByRole("textbox", { name: "Search Patient" })
       .fill(personName);
     await this.page.getByRole("gridcell", { name: personName }).click();
+  }
+
+  async openGlobalKeyboardShortcuts() {
+    await this.page.keyboard.press("Control+l");
+    const shortcutModal = this.page.getByTestId(
+      globalShortcutsModalLocator.MODAL
+    );
+    await expect(shortcutModal).toBeVisible();
+    const header = this.page.getByTestId(globalShortcutsModalLocator.HEADER);
+    await expect(header).toContainText("Keyboard Shortcuts");
+    await this.page.keyboard.press("Escape");
+  }
+  async openConfigurationTab(tabNumber: number) {
+    await this.getCommonLocators().settingsIcon.click();
+    await this.getCommonLocators().modalPassword.fill("PharmacyPr0@1");
+    await this.page.keyboard.press("Enter");
+    await this.page.keyboard.press(`Alt+${tabNumber}`);
   }
 }

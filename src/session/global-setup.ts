@@ -15,7 +15,8 @@ const globalSetup = async () => {
   await page.locator('[title="Open"]').click();
   await page
     .locator("#login_username-listbox li")
-    .filter({ hasText: "admin" })
+    .filter({ hasText: "admin"})
+    .first()
     .click();
 
   // Fill in the rest of the fields
