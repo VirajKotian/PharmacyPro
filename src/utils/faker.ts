@@ -96,6 +96,23 @@ export const fakerUtils = () => {
         month: '2-digit',
         year: 'numeric'
       })
-      .replace(/\//g, '/')
+      .replace(/\//g, '/'),
+    patientIdentifier: faker.string.alphanumeric(5).toUpperCase(),
+    invalidGstin: faker.helpers.arrayElement([
+        // Too short
+        faker.string.alphanumeric(10).toUpperCase(),
+        // Too long
+        faker.string.alphanumeric(20).toUpperCase(),
+        // Missing Z
+        `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}`,
+        // Wrong format (all numbers)
+        faker.string.numeric(15),
+        // Wrong format (all letters)
+        faker.string.alpha(15).toUpperCase(),
+        // Wrong state code (not 2 digits)
+        `${faker.string.alpha(2).toUpperCase()}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`,
+        // Missing check digit
+        `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`
+      ]),  
   }
 }

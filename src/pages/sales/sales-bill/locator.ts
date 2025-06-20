@@ -133,8 +133,15 @@ export const editPatientLocator = {
   EDIT_PATIENT_NAME_INPUT: 'sales-edit-patient-name-input',
   EDIT_PATIENT_NUMBER_INPUT: 'sales-edit-patient-number-input',
   EDIT_PATIENT_ADDRESS_INPUT: 'sales-edit-patient-address-input',
-  EDIT_PATIENT_SAVE_BUTTON: 'sales-edit-patient-save-button',
-  EDIT_PATIENT_DISCOUNT_INPUT: 'sales-edit-patient-discount-input',
+  EDIT_PATIENT_IDENTIFIER_INPUT: "sales-edit-patient-identifier-input",
+  EDIT_PATIENT_DISCOUNT_INPUT: "sales-edit-patient-discount-input",
+  EDIT_PATIENT_GENDER_INPUT: "sales-edit-patient-gender-input",
+  EDIT_PATIENT_DOB_INPUT: "sales-edit-patient-dob-input",
+  EDIT_PATIENT_AGE_INPUT: "sales-edit-patient-age-input",
+  EDIT_PATIENT_EMAIL_INPUT: "sales-edit-patient-email-input",
+  EDIT_PATIENT_GSTIN_INPUT: "sales-edit-patient-gstin-input",
+  EDIT_PATIENT_CREDIT_LIMIT_INPUT: "sales-edit-patient-credit-limit-input",
+  EDIT_PATIENT_SAVE_BUTTON: "sales-edit-patient-save-button",
   EDIT_PATIENT_TB_DETAILS_CHECKBOX: 'sales-edit-patient-tb-details-checkbox',
   EDIT_PATIENT_TB_DETAILS_TAB: 'sales-edit-patient-tb-details-tab',
   EDIT_PATIENT_FATHER_HUSBAND_INPUT: 'sales-edit-patient-father-husband-input',
@@ -157,7 +164,13 @@ export const patientAutocompleteLocator = {
   PATIENT_AUTOCOMPLETE_OPTION: 'sales-patient-autocomplete-option',
   NO_PATIENT_DETAILS_CONTAINER: 'no-patient-details-container',
   NEW_PATIENT_IMAGE: 'new-patient-image',
-  NEW_PATIENT_TEXT: 'new-patient-text'
+  NEW_PATIENT_TEXT: 'new-patient-text',
+  HIGHLIGHTED_PATIENT: '[row-id="1"]',
+  PATIENT_PARTIAL_DETAILS_VALUE_ADDRESS: 'patient-partial-details-value-patientAddress',
+  PATIENT_PARTIAL_DETAILS_VALUE_EMAIL: 'patient-partial-details-value-patientEmail',
+  PATIENT_PARTIAL_DETAILS_VALUE_GENDER: 'patient-partial-details-value-gender',
+  PATIENT_PARTIAL_DETAILS_VALUE_DOB: 'patient-partial-details-value-dob',
+
 }
 
 export const addServiceItemSelectors = {

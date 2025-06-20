@@ -3,7 +3,7 @@ import { APiEndpoints } from '../constants/api-endpoints'
 import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
-import { doctorDetails } from './user-data'
+import { doctorDetails, patientDetails } from './user-data'
 
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
@@ -181,4 +181,19 @@ export const searchInvoice = async (
   );
   const responseJson = await getResponse.json();
   return responseJson;
+};
+
+export const savePatient = async (request: APIRequestContext, token: string) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_PATIENT}`,
+    {
+      data: patientDetails,
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson.result;
 };

@@ -248,3 +248,26 @@ export const doctorDetails = {
   qualification: faker.helpers.arrayElement(['MBBS', 'MD', 'MS', 'MDS', 'MCH']),
   phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9)
 }
+
+export const patientDetails = {
+  patientName: faker.person.fullName(),
+  patientPhone: faker.helpers.arrayElement(['6', '7', '8', '9']) + faker.string.numeric(9),
+  patientIdentifier: faker.string.alphanumeric(
+    faker.number.int({ min: 6, max: 8 })
+  ),
+  patientEmail: faker.internet.email(),
+  patientAddress: faker.location.streetAddress(),  
+  gender: faker.helpers.arrayElement(["1", "2", "3"]),
+  dob: faker.date.birthdate({ min: 18, max: 60, mode: "age" }).toISOString(),
+  age: faker.number.int({ min: 18, max: 60 }),
+  gstin: faker.helpers.arrayElement(['27', '29', '33', '36']) + // State codes
+         faker.string.alpha(5).toUpperCase() + // 5 uppercase letters
+         faker.string.numeric(4) + // 4 digits
+         faker.string.alpha(1).toUpperCase() + // 1 uppercase letter
+         faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) + // 1 alphanumeric
+         'Z' + // 1 'Z' character
+         faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']), // 1 alphanumeric
+  discPer: faker.number.int({ min: 0, max: 99 }),
+  creditLimit: faker.number.int({ min: 0, max: 9999 }),
+  patientType: "Walkin",
+};
