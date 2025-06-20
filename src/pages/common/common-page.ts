@@ -88,4 +88,9 @@ export class CommonFieldPage {
     await this.page.keyboard.press('Enter')
     await this.page.keyboard.press(`Alt+${tabNumber}`)
   }
+
+  async closeTab(tab: number) {
+    await this.page.locator('//img[@alt="close"]').nth(tab).click()
+    await this.page.getByText('Discard', { exact: true }).click()
+  }
 }

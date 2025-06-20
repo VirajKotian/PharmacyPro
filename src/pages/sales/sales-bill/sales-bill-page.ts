@@ -167,7 +167,14 @@ export class SalesBillPage {
       sales_medicine_autocomplete: this.page.getByTestId(
         searchAndAddMedicine.SALES_MEDICINE_AUTOCOMPLETE
       ),
-      orderList: this.page.locator(searchAndAddMedicine.ORDER_LIST)
+      orderList: this.page.locator(searchAndAddMedicine.ORDER_LIST),
+      looseInput: this.page.locator(
+        searchAndAddMedicine.LOOSE_INPUT
+      ),
+      quantityInput: this.page.locator(
+        searchAndAddMedicine.QUANTITY_INPUT
+      ),
+      listbox: this.page.locator(searchAndAddMedicine.LISTBOX)
     }
   }
 
@@ -476,8 +483,15 @@ export class SalesBillPage {
       add_doctor_button: this.page.getByTestId(doctorLocator.ADD_DOCTOR_BUTTON),
       doctor_update_success_toast: this.page.getByTestId(
         doctorLocator.DOCTOR_UPDATE_SUCCESS_TOAST
+      ),
+      edit_doctor_save_button: this.page.getByTestId(
+        doctorLocator.EDIT_DOCTOR_SAVE_BUTTON
+      ),
+      edit_doctor_mobile_input: this.page.getByTestId(
+        doctorLocator.EDIT_DOCTOR_MOBILE_INPUT
       )
     }
+
   }
   getSalesBillFooterLocators = () => {
     return {
@@ -512,7 +526,10 @@ export class SalesBillPage {
         salesBillFooterSelectors.LAST_SAVED_BILL
       ),
       datePicker: this.page.getByTestId(salesBillFooterSelectors.DATE_PICKER),
-      disabledDate: this.page.locator(salesBillFooterSelectors.DISABLED_DATE)
+      disabledDate: this.page.locator(salesBillFooterSelectors.DISABLED_DATE),
+      serviceItemAddButton: this.page.getByTestId(
+        salesBillFooterSelectors.SERVICE_ITEM_ADD_BUTTON
+      )
     }
   }
 
@@ -592,6 +609,9 @@ export class SalesBillPage {
       ),
       promiseOrderCheckbox: this.page.locator(
         patientProfileSelector.PROMISE_ORDER_CHECKBOX
+      ),
+      salesPatientAddButton: this.page.getByTestId(
+        patientProfileSelector.SALES_PATIENT_ADD_BUTTON
       )
     }
   }
@@ -776,7 +796,31 @@ export class SalesBillPage {
       ),
       configSalesMedicineGridRow3: this.page.getByTestId(
         configLocator.SALES_MEDICINE_GRID_ROW_3
-      )
+      ),
+      configSalesPasswordOnSalesBill: this.page.getByTestId(
+        configLocator.PASSWORD_ON_SALES_BILL
+      ),
+      forcePatientName: this.page.getByTestId(
+        configLocator.FORCE_PATIENT_NAME
+      ),
+      configSalesEnableServiceItems: this.page.getByTestId(
+        configLocator.CONFIG_SALES_ENABLE_SERVICE_ITEMS
+      ),
+      strictValidationPhoneNumber: this.page.getByTestId(
+        configLocator.STRICT_VALIDATION_PHONE_NUMBER
+      ),
+      salesInLooseQuantity: this.page.getByTestId(
+        configLocator.SALES_IN_LOOSE_QUANTITY
+      ),
+      forcePatientNameOnReturn: this.page.getByTestId(
+        configLocator.SALES_FORCE_PATIENT_ON_RETURN
+      ),
+      salesForcePrintBill: this.page.getByTestId(
+        configLocator.SALES_FORCE_PRINT_BILL
+      ),
+      salesAllowCreditSales: this.page.getByTestId(
+        configLocator.SALES_CREDIT_ALLOW_CHECKBOX
+      ),     
     }
   }
 
@@ -3526,4 +3570,20 @@ export class SalesBillPage {
     await this.verifyToastMessage(this.getErrorList().invalidGstinErrorMessage);
   }
 
+
+  async validateDoctorPhoneNumber(patientName: string) {
+    await this.openDoctorList(
+      patientName,
+      true
+    )
+    await this.getDoctorLocator().add_doctor_button.click()
+    await this.page.keyboard.press('Enter')
+    await this.page.waitForLoadState('networkidle')
+   await this.getDoctorLocator().edit_doctor_mobile_input.locator('input').click();
+   await this.getDoctorLocator().edit_doctor_mobile_input.locator('input').fill('1000')
+    await this.getDoctorLocator().edit_doctor_save_button.click();
+   await expect(this.page.getByText(errorMessageList().getDoctorMobileErrorMessage)).toBeVisible();
+   await this.page.keyboard.press('Escape')
+   await this.page.keyboard.press('Escape')
+  }
 }

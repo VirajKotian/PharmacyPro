@@ -3,7 +3,7 @@ import { APiEndpoints } from '../constants/api-endpoints'
 import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
-import { doctorDetails, patientDetails } from './user-data'
+import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
 
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
@@ -12,14 +12,16 @@ export const headers = {
 
 export const getRandomAvailableMedicine = async (
   request: APIRequestContext,
-  token: string
+  token: string,
+  barcodeSearch?: boolean,
+  medicineId?: string
 ) => {
   const getResponse = await request.get(
     `${APiEndpoints.BASE_URL}${APiEndpoints.MEDICINE_SEARCH}`,
     {
       params: {
         searchByGeneric: true,
-        limit: 80
+        limit: 80,
       },
       headers: {
         ...headers,
@@ -33,7 +35,7 @@ export const getRandomAvailableMedicine = async (
       (medicine: any) =>
         medicine.medicineNameDetailed &&
         !medicine.medicineNameDetailed.includes('%') &&
-        medicine.medicineBarcode
+        (barcodeSearch ? medicine.medicineBarcode : true) && (medicineId ? medicine.medicineId !== medicineId : true)
     )
     const randomIndex = Math.floor(Math.random() * validMedicines.length)
     const randomMedicine = validMedicines[randomIndex]
@@ -181,6 +183,35 @@ export const searchInvoice = async (
   );
   const responseJson = await getResponse.json();
   return responseJson;
+};
+export const stageOrder = async (request: APIRequestContext, token: string, medicineResponse: any, patientId: string) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.STAGE_ORDER}`,
+    {
+      data: createStageOrder(medicineResponse, patientId),
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson.result;
+};
+
+export const saveSalesBill = async (request: APIRequestContext, token: string, stageOrderResponse: any, patientResponse: any, doctorResponse: any) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_SALES_BILL}`,
+    {
+      data: salesBillRequestBody(stageOrderResponse, patientResponse, doctorResponse),
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson.result;
 };
 
 export const savePatient = async (request: APIRequestContext, token: string) => {

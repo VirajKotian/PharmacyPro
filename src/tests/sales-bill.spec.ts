@@ -7,7 +7,8 @@ import {
   billSummary,
   testUtils,
   warnMessageList,
-  maximumDiscount
+  maximumDiscount,
+  errorMessageList
 } from '../constants/test-constant'
 import { getCurrentDate, scrollHorizontally } from '../utils/user-data'
 import { searchConstants } from '../constants/test-constant'
@@ -36,6 +37,7 @@ import {
   searchInvoice,
   savePatient,
 } from '../utils/medicine-api'
+import { commonLocator } from '../pages/common/locator'
 
 test.describe('Verify Sales Bill data', () => {
   let page: Page
@@ -66,7 +68,7 @@ test.describe('Verify Sales Bill data', () => {
   })
 
   test.beforeEach(async ({ request }) => {
-    getMedicineResponse = await getRandomAvailableMedicine(request, token)
+    getMedicineResponse = await getRandomAvailableMedicine(request, token,true)
     distributorDetailsResponse = await getDistributorDetails(request, token)
     purchaseMedicineResponse = await purchaseMedicine(
       request,
@@ -2083,4 +2085,205 @@ test.describe('Verify Sales Bill data', () => {
     await page.keyboard.press("Escape");
   });
 
+
+  test("Verify if Saving sales bill in required password is enabled then user is able to get the password model before saving the sales bill", async () => {
+    await commonFieldPage.openConfigurationTab(8)
+    const passwordOnSavingSalesBillCheckbox = await salesBillPage.getConfigLocator().configSalesPasswordOnSalesBill
+    const forcePatientNameCheckbox = await salesBillPage.getConfigLocator().forcePatientName
+    if(!await passwordOnSavingSalesBillCheckbox.isChecked()){
+      await passwordOnSavingSalesBillCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await commonFieldPage.openConfigurationTab(2)
+    if( await forcePatientNameCheckbox.isChecked()){
+      await forcePatientNameCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    )
+    await page.waitForLoadState('load')
+    await salesBillPage.getSalesActorLocator().save_bill_button.click()
+    await page.waitForLoadState('networkidle')
+    await page.getByTestId(commonLocator.MODAL_PASSWORD).click();
+    await page.keyboard.press('Escape')
+    await commonFieldPage.openConfigurationTab(8)
+    await passwordOnSavingSalesBillCheckbox.click({force: true})
+    await salesBillPage.closeTab(2)
+  })
+
+  test("Verify if Enable Service Items is enabled then user is able to add service items in the sales bill", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    const enableServiceItemsCheckbox = await salesBillPage.getConfigLocator().configSalesEnableServiceItems
+    if(!await enableServiceItemsCheckbox.isChecked()){
+      await enableServiceItemsCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await expect(salesBillPage.getSalesBillFooterLocators().serviceItemAddButton).toBeVisible()
+    await commonFieldPage.openConfigurationTab(2)
+    if(await enableServiceItemsCheckbox.isChecked()){
+      await enableServiceItemsCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await expect(salesBillPage.getSalesBillFooterLocators().serviceItemAddButton).toBeHidden()
+  })
+
+  test("Verify if Strict Validation for phone number is disabled then user is able to save doctor with invalid phone number", async () => {
+    await commonFieldPage.openConfigurationTab(8)
+    const strictValidationForPhoneNumberCheckbox = await salesBillPage.getConfigLocator().strictValidationPhoneNumber
+    if(await strictValidationForPhoneNumberCheckbox.isChecked()){
+      await strictValidationForPhoneNumberCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await salesBillPage.saveDoctorIfNotPresent()
+  })
+
+  test("Verify if Strict Validation for phone number is enabled then user is not able to save doctor with invalid phone number", async () => {
+    await commonFieldPage.openConfigurationTab(8)
+    const enableServiceItemsCheckbox = await salesBillPage.getConfigLocator().strictValidationPhoneNumber
+    if(!await enableServiceItemsCheckbox.isChecked()){ 
+      await enableServiceItemsCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await salesBillPage.validateDoctorPhoneNumber(fakerData.personName)
+  })
+
+  test("Verify if 'Do you sell an item in loose quantity?' is havinng type Never then user is not able to add medicine in loose", async () => {
+   await commonFieldPage.openConfigurationTab(2)
+    await salesBillPage.getConfigLocator().salesInLooseQuantity.click();
+    const options = salesBillPage.getSearchAndAddMedicineLocator().listbox;
+    await expect(options).toHaveCount(3);
+    await options.nth(1).click();
+    await salesBillPage.closeTab(2)
+    await salesBillPage.searchAndGetmedicine(
+    getMedicineResponse.medicineNameNospace
+    )
+    await page.waitForLoadState('load')
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().quantityInput).toBeVisible();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().looseInput).toBeHidden();
+  })
+
+  test("Verify if 'Do you sell an item in loose quantity?' is havinng type Always then user is  able to add medicine in loose only ", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    await salesBillPage.getConfigLocator().salesInLooseQuantity.click();
+    const options = salesBillPage.getSearchAndAddMedicineLocator().listbox;
+    await expect(options).toHaveCount(3);
+    await options.nth(2).click();
+    await salesBillPage.closeTab(2)
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    )
+    await page.waitForLoadState('load')
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().quantityInput).toBeHidden();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().looseInput).toBeVisible();
+  })
+
+  test("Verify if 'Do you sell an item in loose quantity?' is havinng type Sometimes then user is able to add medicine in loose and also in quantity", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    await salesBillPage.getConfigLocator().salesInLooseQuantity.click();
+    const options = salesBillPage.getSearchAndAddMedicineLocator().listbox;
+    await expect(options).toHaveCount(3);
+    await options.nth(0).click();
+    await salesBillPage.closeTab(2)
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    )
+    await page.waitForLoadState('load')
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().quantityInput).toBeVisible();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().looseInput).toBeVisible();
+  })
+
+  test("Verify if on return if 'Force Patient Name on Returns' is enable and patient field is empty then 'Patient name is mandatory for return'  toast should come", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    const allowReturnCheckbox = await salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox
+    if(!await allowReturnCheckbox.isChecked()){
+      await allowReturnCheckbox.click({force: true})
+    }
+    const forcePatientNameOnReturnsCheckbox = await salesBillPage.getConfigLocator().forcePatientNameOnReturn
+    if(!await forcePatientNameOnReturnsCheckbox.isChecked()){
+      await forcePatientNameOnReturnsCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+      await salesBillPage.verifyReturnModeOn()
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    )
+    const autoComplete =
+      salesBillPage.getSearchAndAddMedicineLocator().sales_medicine_autocomplete
+    await autoComplete.waitFor({ state: 'visible' })
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click()
+    await page.keyboard.press('Enter')
+    await salesBillPage.verifyColurAndReturnArrowSymbol()
+    await salesBillPage.getSalesActorLocator().save_bill_button.click()
+    await expect(page.getByText(errorMessageList().getPatientNameOnReturnErrorMessage)).toBeVisible();
+  })
+
+  test("Verify if on return if 'Force Patient Name on Returns' is enable then patient name is mandatory during saving sales bill", async () => {
+    await commonFieldPage.openConfigurationTab(2);
+    const allowReturnCheckbox = await salesBillPage.getConfigLocator().configSalesAllowReturnCheckbox
+    if(!await allowReturnCheckbox.isChecked()){
+      await allowReturnCheckbox.click({force: true})
+    }
+    const forcePatientNameOnReturnsCheckbox = await salesBillPage.getConfigLocator().forcePatientNameOnReturn
+    if(!await forcePatientNameOnReturnsCheckbox.isChecked()){
+      await forcePatientNameOnReturnsCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await salesBillPage.verifyReturnModeOn()
+    await commonFieldPage.searchMedicine(
+      searchConstants().SALES_BILL_SEARCH_FIELD,
+      getMedicineResponse.medicineNameNospace
+    )
+    const autoComplete =
+      salesBillPage.getSearchAndAddMedicineLocator().sales_medicine_autocomplete
+    await autoComplete.waitFor({ state: 'visible' })
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .medicine_details.click()
+    await page.keyboard.press('Enter')
+    await salesBillPage.verifyColurAndReturnArrowSymbol()
+    await salesBillPage.getSalesActorLocator().patient_input.fill(fakerUtils().personName)
+    await salesBillPage.getPatientProfileLocators().salesPatientAddButton.click()
+    await page.keyboard.press('Enter')
+    await page.waitForLoadState('networkidle')
+    await page.keyboard.press('ControlOrMeta+s')
+    await page.waitForLoadState('networkidle')
+    await salesBillPage.getSalesActorLocator().save_bill_button.click()
+  })
+
+  test("Verify if 'Force Bill Print' is enabled the only 'Print & Save' button is visible", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    const saveSalesBillCheckbox = await salesBillPage.getConfigLocator().salesForcePrintBill
+    if(!await saveSalesBillCheckbox.isChecked()){
+      await saveSalesBillCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await expect(salesBillPage.getSalesActorLocator().save_bill_button).toBeHidden();
+    await expect(page.getByTestId(salesBillToastLocator.PRINT_AND_SAVE_BUTTON)).toBeVisible();
+    await commonFieldPage.openConfigurationTab(2)
+    await saveSalesBillCheckbox.click({force: true})
+    await salesBillPage.closeTab(2)
+    await expect(page.getByTestId(salesBillToastLocator.PRINT_AND_SAVE_BUTTON)).toBeVisible();
+    await expect(salesBillPage.getSalesActorLocator().save_bill_button).toBeVisible();
+  })
+
+  test("Verify if 'Allow Credit' is enabled then only credit option should be visible in payment modes otherwise it should not be present in list", async () => {
+    await commonFieldPage.openConfigurationTab(2)
+    const allowCreditCheckbox = await salesBillPage.getConfigLocator().salesAllowCreditSales
+    if(!await allowCreditCheckbox.isChecked()){
+      await allowCreditCheckbox.click({force: true})
+    }
+    await salesBillPage.closeTab(2)
+    await salesBillPage.getConfigLocator().salesBillPaymentMode.click();
+    const options = salesBillPage.getSearchAndAddMedicineLocator().listbox;
+    await expect(options.nth(4)).toBeVisible();
+    await commonFieldPage.openConfigurationTab(2)
+    await allowCreditCheckbox.click({force: true})
+    await salesBillPage.closeTab(2)
+    await salesBillPage.getConfigLocator().salesBillPaymentMode.click();
+    await expect(options).toBeHidden();
+  })  
 })
