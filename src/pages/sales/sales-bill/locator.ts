@@ -35,7 +35,11 @@ export const searchAndAddMedicine = {
   SELECTED_MEDICINE_FIRST_ROW: 'sales-medicine-grid-row-2',
   SALES_MEDICINE_AUTOCOMPLETE: 'sales-medicine-autocomplete',
   ORDER_LIST: '[class="ag-center-cols-container"] [role="row"]',
-  ORDER_LIST_COLUMN: (columnName: string) => `[col-id=${columnName}]`
+  ORDER_LIST_COLUMN: (columnName: string) => `[col-id=${columnName}]`,
+  QUANTITY_INPUT: "[col-id='quantity']",
+  LOOSE_INPUT: "[col-id='loose']",
+  LISTBOX: 'ul[role="listbox"] li[role="option"]',
+
 }
 
 export const addBatchAutoComplete = {
@@ -202,7 +206,8 @@ export const salesBillFooterSelectors = {
   LAST_SAVED_BILL: '//div[text()="Last Saved Bill:"]//span',
   DATE_PICKER: 'CalendarIcon',
   DISABLED_DATE: '//button[@aria-current="date"]/following-sibling::button',
-  SMS_BALANCE: "sales-footer-sms-balance"
+  SMS_BALANCE: "sales-footer-sms-balance",
+  SERVICE_ITEM_ADD_BUTTON: 'sales-add-service-items-button'
 }
 
 export const patientSelectors = {
@@ -281,7 +286,8 @@ export const patientProfileSelector = {
   LOOSE: '[role="gridcell"][col-id="loose"]',
   STATUS: '[role="gridcell"][col-id="status"]',
   PROMISE_ORDER_DATE: '[role="gridcell"][col-id="business_date"]',
-  PROMISE_ORDER_CHECKBOX: '[class*="PrivateSwitchBase-input"]'
+  PROMISE_ORDER_CHECKBOX: '[class*="PrivateSwitchBase-input"]',
+  SALES_PATIENT_ADD_BUTTON: 'sales-patient-search-table-name-add-row'
 }
 
 export const doctorSelectors = {
@@ -349,7 +355,9 @@ export const doctorLocator = {
   DOCTOR_PINCODE_INPUT: 'edit-doctor-pincode',
   DOCTOR_MOBILE_INPUT: 'edit-doctor-mobile',
   SAVE_DOCTOR_BUTTON: 'edit-doctor-save-button',
-  DOCTOR_UPDATE_SUCCESS_TOAST: 'edit-doctor-success-toast'
+  DOCTOR_UPDATE_SUCCESS_TOAST: 'edit-doctor-success-toast',
+  EDIT_DOCTOR_SAVE_BUTTON: 'edit-doctor-save-button',
+  EDIT_DOCTOR_MOBILE_INPUT: 'edit-doctor-mobile',
 }
 
 export const configLocator = {
@@ -373,7 +381,15 @@ export const configLocator = {
     'config_sales_enable_home_delivery_checkbox',
   SALES_MEDICINE_GRID_BARCODE_AUTOCOMPLETE:
     'sales-medicine-grid-barcode-autocomplete',
-  SALES_MEDICINE_GRID_ROW_3: 'sales-medicine-grid-row-3'
+  SALES_MEDICINE_GRID_ROW_3: 'sales-medicine-grid-row-3',
+  PASSWORD_ON_SALES_BILL: 'other-config-password-on-saving-sales-bill',
+  FORCE_PATIENT_NAME : 'config_sales_force_patient_name',
+  CONFIG_SALES_ENABLE_SERVICE_ITEMS: 'config_sales_enable_service_items',
+  STRICT_VALIDATION_PHONE_NUMBER: 'other-config-strict-validation-phone-number',
+  SALES_IN_LOOSE_QUANTITY: 'config_sales_sell_in_loose',
+  SALES_FORCE_PATIENT_ON_RETURN: 'config_sales_force_patient_name_on_returns',
+  SALES_FORCE_PRINT_BILL: 'config_sales_force_bill_print',
+  SALES_CREDIT_ALLOW_CHECKBOX: 'config_sales_allow_credit_sales_checkbox',
 }
 
 export const searchSubstitueAutoComplete = {

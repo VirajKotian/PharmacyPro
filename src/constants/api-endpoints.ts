@@ -17,5 +17,8 @@ export const APiEndpoints = {
   GET_DOCTOR: '/service/protected/v0/doctor/search',
   SEARCH_INVOICE: (invoice) =>
     `/service/protected/v0/oms/check/invoice/in/fin/year?invoice=${invoice}`,
+  STAGE_ORDER: '/service/private/v0/oms/stage',
+  SAVE_SALES_BILL: '/service/private/v0/oms/save/v1',
   SAVE_PATIENT: "/service/private/v0/patient/save",
+  SAVE_SALES_RETURN: '/service/private/v0/oms/return/save'
 }

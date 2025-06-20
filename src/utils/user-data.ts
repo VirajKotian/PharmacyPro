@@ -249,6 +249,75 @@ export const doctorDetails = {
   phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9)
 }
 
+const extraDiscount = faker.number.int({ min: 0, max: 100});
+
+export function createStageOrderItems(medicineResponse: any) {
+  const multiplier = 1
+  const discPer = faker.number.int({ min: 0, max: 99});
+  const orderItems =[{
+    timestamp: faker.date.recent().toISOString(),
+    orderItemId: medicineResponse?.orderItemId || undefined,
+    medicineId: medicineResponse.medicineId,
+    isScan:false,
+    batchId: medicineResponse.bestBatch,
+    isReturn: medicineResponse?.isReturn || false,
+    quantity: 1, 
+    loose: 0, 
+    isDiscPer: true, 
+    discPer: discPer, 
+    perSKU: (medicineResponse?.mrp)-(medicineResponse?.mrp*discPer/100), 
+    discPrice:medicineResponse?.mrp*(discPer/100), 
+    totalPrice:((medicineResponse?.mrp)-(medicineResponse?.mrp*discPer/100)-extraDiscount)*1, 
+    igstValue: 0,
+    cgstValue: ((+medicineResponse?.netGstValue * multiplier) / 2).toFixed(2) || 0,
+    sgstValue: ((+medicineResponse?.netGstValue * multiplier) / 2).toFixed(2) || 0,
+    gccessValue: +medicineResponse?.gccessValue * multiplier, 
+    netGstValue: medicineResponse?.netGstValue * multiplier || 0,
+  }]
+  return orderItems;
+}
+
+export const createStageOrder = (medicineResponse: any,patientId:string) => {
+  const orderItems = createStageOrderItems(medicineResponse);
+  return {
+    orderItems: orderItems,
+    orderStatus: "STAGE",
+    patientId:patientId
+  }
+}
+
+export const salesBillRequestBody = (stageOrderResponse: any,patientResponse:any,doctorResponse:any) => {
+    return {
+      remarks: faker.lorem.sentence(),
+      orderId: stageOrderResponse.orderId,
+      patientId: patientResponse.patientId,
+      addPatName: patientResponse.patientName,
+      doctorId: doctorResponse.doctorId,
+      addDocName: doctorResponse.doctorName,
+      invoice: stageOrderResponse.invoiceNo || null,
+      amount: stageOrderResponse.orderItems[0].totalPrice,
+      discount: stageOrderResponse.orderItems[0].mrp*(stageOrderResponse.orderItems[0].discPer/100),
+      cgstValue: stageOrderResponse.orderItems[0].cgstValue,
+      sgstValue: stageOrderResponse.orderItems[0].sgstValue,
+      igstValue: stageOrderResponse.orderItems[0].igstValue,
+      netGstValue: stageOrderResponse.orderItems[0].netGstValue,
+      gccessValue: stageOrderResponse.orderItems[0].gccessValue,
+      extraDiscount: extraDiscount,
+      accountedFor: true, 
+      orderType: null,
+      paymentEntries:
+      [{
+        "paymentModeId": "1SF",
+        "amount": stageOrderResponse.orderItems[0].totalPrice
+      }],
+      businessDate: faker.date.recent().toISOString(),
+      orderStatus: "BILL",
+      prescriptions: [],
+      serviceItemTotal: 0,
+      serviceItems: [],
+  }
+}
+
 export const patientDetails = {
   patientName: faker.person.fullName(),
   patientPhone: faker.helpers.arrayElement(['6', '7', '8', '9']) + faker.string.numeric(9),

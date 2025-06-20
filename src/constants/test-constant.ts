@@ -216,6 +216,8 @@ export const errorMessageList = () => {
     getTreatingMedicalErrorMessage: 'Please enter a treating medical',
     medicineIDNotMatch: 'Both medicine IDs are the same, skipping assertion.',
     getInvalidGstinErrorMessage: "Please enter a valid GSTIN",
+    getDoctorMobileErrorMessage: 'Please enter a valid 10 digit mobile number.',
+    getPatientNameOnReturnErrorMessage: 'Patient name is mandatory for return',
   }
 }
 
@@ -225,7 +227,14 @@ export const warnMessageList = () => {
 
     getReturnModeErrorMessage: 'Return Mode is ON',
     getPatientRequiredErrorMessage: 'Please enter a Patient.',
-    getPatientAddressRequiredErrorMessage: 'Please enter patient address.'
+    getPatientAddressRequiredErrorMessage: 'Please enter patient address.',
+    getProductNotAvailableErrorMessage: 'Product is not available',
+    getDeleteProductErrorMessage: 'Please select a product to delete',
+    getBackDateNotAllowedErrorMessage: 'Future or Past dates are not allowed',
+    getRemarksRequiredErrorMessage: 'Please add remarks',
+    getReturnProductNotAvailableErrorMessage: 'Cannot return as the products highlighted are already returned or not sold to the patient.',
+    getExtraDiscountToastMessage: 'Extra discount given at the time of sales will not be applied for the below invoices:',
+    getReturnPatientRequiredErrorMessage: 'Please select a patient'
   }
 }
 
@@ -235,7 +244,8 @@ export const successMessageList = () => {
     getFileDownloadedMessage: `File will be downloaded shortly`,
     getdistributorUpdatedMessage: 'Distributor updated successfully',
     getDeleteSuccessMessage: 'Successfully deleted',
-    getDoctorUpdatedSuccessMessage: 'Doctor updated successfully'
+    getDoctorUpdatedSuccessMessage: 'Doctor updated successfully',
+    getSalesReturnSuccessMessage: 'Product(s) returned successfully'
   }
 }
 
@@ -248,7 +258,8 @@ export const searchMessage = () => {
 
 export const searchConstants = () => {
   return {
-    SALES_BILL_SEARCH_FIELD: 'Search products you want to sell'
+    SALES_BILL_SEARCH_FIELD: 'Search products you want to sell',
+    SALES_RETURN_SEARCH_FIELD: 'Search product the customer wants to return or type # to search invoice'
   }
 }
 
@@ -433,3 +444,40 @@ export const patientConstants = {
 }
 
 export const maximumDiscount = 99;
+
+export const salesReturnColumns = {
+  columnOptions: [
+    'Sr.',
+    'Product',
+    'Batch',
+    'Barcode',
+    'Invoice',
+    'Disc %',
+    'Quantity',
+    'Loose',
+    'MRP',
+    'SP',
+    'Net GST',
+    'CESS',
+    'Expiry',
+    'Total',
+  ],
+  lockedColumns: [  
+    'Sr.',
+    'Product',
+    'Batch',
+    'Invoice',
+    'Quantity',
+    'Total',
+  ],
+  unlockedColumns: [
+    'Barcode',
+    'Disc %',
+    'Loose',
+    'MRP',
+    'SP',
+    'Net GST',
+    'CESS',
+    'Expiry',
+  ]
+}

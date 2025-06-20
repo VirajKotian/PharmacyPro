@@ -1,5 +1,6 @@
 export enum MODULE_NAME {
   PURCHASE = 'PURCHASE',
   SALES = 'SALES',
-  SCHEDULE_ORDER = 'Schedule Order'
+  SCHEDULE_ORDER = 'Schedule Order',
+  SALES_RETURN = 'SALES RETURN'
 }
