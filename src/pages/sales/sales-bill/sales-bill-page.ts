@@ -236,13 +236,13 @@ export class SalesBillPage {
 
   getToastMessageLocators = () => {
     return {
-      error_toast_message: this.page
+      errorToastMessage: this.page
         .locator(toastMessageSelector.TOAST_ERROR_MESSAGE)
         .locator('..'),
-      warn_toast_message: this.page
+      warnToastMessage: this.page
         .locator(toastMessageSelector.TOAST_WARN_MESSAGE)
         .locator('..'),
-      success_toast_message: this.page
+      successToastMessage: this.page
         .locator(toastMessageSelector.TOAST_SUCCESS_MESSAGE)
         .locator('..')
     }
@@ -268,7 +268,7 @@ export class SalesBillPage {
 
   getSalesMedicineGridLocator = () => {
     return {
-      editable_medicine_name_field: this.page.getByPlaceholder(
+      editableMedicineNameField: this.page.getByPlaceholder(
         'Search products you want to'
       )
     }
@@ -276,13 +276,13 @@ export class SalesBillPage {
 
   getSalesBatchSelectLocator = () => {
     return {
-      batch_select_container: this.page.getByTestId(
+      batchSelectContainer: this.page.getByTestId(
         salesBatchSelect.BATCH_SELECT_CONTAINER
       ),
-      batch_select_search_table: this.page.getByTestId(
+      batchSelectSearchTable: this.page.getByTestId(
         salesBatchSelect.BATCH_SELECT_SEARCH_TABLE
       ),
-      batch_select_search_table_grid: this.page
+      batchSelectSearchTableGrid: this.page
         .getByTestId(salesBatchSelect.BATCH_SELECT_SEARCH_TABLE)
         .getByRole('grid')
     }
@@ -290,7 +290,7 @@ export class SalesBillPage {
 
   getAddBatchAutoCompleteLocator = () => {
     return {
-      add_batch_autocomplete: this.page.getByTestId(
+      addBatchAutocomplete: this.page.getByTestId(
         addBatchAutoComplete.ADD_BATCH_AUTOCOMPLETE
       )
     }
@@ -298,17 +298,17 @@ export class SalesBillPage {
 
   getSalesActorLocator = () => {
     return {
-      fulfillment_method_input: this.page.getByTestId(
+      fulfillmentMethodInput: this.page.getByTestId(
         salesActorLocator.FULFILLMENT_METHOD_INPUT
       ),
-      delivery_agent_input: this.page.getByTestId(
+      deliveryAgentInput: this.page.getByTestId(
         salesActorLocator.DELIVERY_AGENT_INPUT
       ),
-      patient_input: this.page.getByTestId(salesActorLocator.PATIENT_INPUT),
+      patientInput: this.page.getByTestId(salesActorLocator.PATIENT_INPUT),
       edit_patient_icon: this.page.getByTestId(
         salesActorLocator.EDIT_PATIENT_ICON
       ),
-      discount_input: this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT),
+      discountInput: this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT),
       save_bill_button: this.page.getByTestId(
         salesActorLocator.SAVE_BILL_BUTTON
       )
@@ -317,55 +317,76 @@ export class SalesBillPage {
 
   getPatientEditLocator = () => {
     return {
-      edit_patient_container: this.page.getByTestId(
+      editPatientContainer: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_CONTAINER
       ),
-      edit_patient_general_tab: this.page.getByTestId(
+      editPatientGeneralTab: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_GENERAL_TAB
       ),
-      edit_patient_name_input: this.page.getByTestId(
+      editPatientNameInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_NAME_INPUT
       ),
-      edit_patient_number_input: this.page.getByTestId(
+      editPatientNumberInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_NUMBER_INPUT
       ),
-      edit_patient_discount_input: this.page.getByTestId(
+      editPatientDiscountInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_DISCOUNT_INPUT
       ),
-      edit_patient_address_input: this.page.getByTestId(
+      editPatientAddressInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_ADDRESS_INPUT
       ),
-      edit_patient_save_button: this.page.getByTestId(
+      editPatientIdentifierInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_IDENTIFIER_INPUT
+      ),
+      editPatientEmailInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_EMAIL_INPUT
+      ),
+      editPatientGstinInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_GSTIN_INPUT
+      ),
+      editPatientGenderInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_GENDER_INPUT
+      ),
+      editPatientDobInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_DOB_INPUT
+      ),
+      editPatientAgeInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_AGE_INPUT
+      ),
+      editPatientCreditLimitInput: this.page.getByTestId(
+        editPatientLocator.EDIT_PATIENT_CREDIT_LIMIT_INPUT
+      ),
+      editPatientSaveButton: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_SAVE_BUTTON
       ),
-      edit_patient_tb_details_checkbox: this.page.getByTestId(
+      editPatientTbDetailsCheckbox: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_TB_DETAILS_CHECKBOX
       ),
-      edit_patient_tb_details_tab: this.page.getByTestId(
+      editPatientTbDetailsTab: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_TB_DETAILS_TAB
       ),
-      edit_patient_father_husband_input: this.page.getByTestId(
+      editPatientFatherHusbandInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_FATHER_HUSBAND_INPUT
       ),
-      edit_patient_registration_no_input: this.page.getByTestId(
+      editPatientRegistrationNoInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_REGISTRATION_NO_INPUT
       ),
-      edit_patient_diagnosed_on_input: this.page.getByTestId(
+      editPatientDiagnosedOnInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_DIAGNOSED_ON_INPUT
       ),
-      edit_patient_treatment_from_input: this.page.getByTestId(
+      editPatientTreatmentFromInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_TREATMENT_FROM_INPUT
       ),
-      edit_patient_prescription_date_input: this.page.getByTestId(
+      editPatientPrescriptionDateInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_PRESCRIPTION_DATE_INPUT
       ),
-      edit_patient_dispensing_medium_input: this.page.getByTestId(
+      editPatientDispensingMediumInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_DISPENSING_MEDIUM_INPUT
       ),
-      edit_patient_dispensing_days_input: this.page.getByTestId(
+      editPatientDispensingDaysInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_DISPENSING_DAYS_INPUT
       ),
-      edit_patient_treating_medical_input: this.page.getByTestId(
+      editPatientTreatingMedicalInput: this.page.getByTestId(
         editPatientLocator.EDIT_PATIENT_TREATING_MEDICAL_INPUT
       )
     }
@@ -387,7 +408,22 @@ export class SalesBillPage {
       ),
       new_patient_image: this.page.getByTestId(
         patientAutocompleteLocator.NEW_PATIENT_IMAGE
-      )
+      ),
+      highlighted_patient: this.page.getByTestId(
+        patientAutocompleteLocator.HIGHLIGHTED_PATIENT
+      ),
+      patient_partial_details_value_address: this.page.getByTestId(
+        patientAutocompleteLocator.PATIENT_PARTIAL_DETAILS_VALUE_ADDRESS
+      ),
+      patient_partial_details_value_email: this.page.getByTestId(
+        patientAutocompleteLocator.PATIENT_PARTIAL_DETAILS_VALUE_EMAIL
+      ),  
+      patient_partial_details_value_gender: this.page.getByTestId(
+        patientAutocompleteLocator.PATIENT_PARTIAL_DETAILS_VALUE_GENDER
+      ),
+      patient_partial_details_value_dob: this.page.getByTestId(
+        patientAutocompleteLocator.PATIENT_PARTIAL_DETAILS_VALUE_DOB
+      ),
     }
   }
 
@@ -682,7 +718,9 @@ export class SalesBillPage {
       dispensingDaysErrorMessage:
         errorMessageList().getDispensingDaysErrorMessage,
       treatingMedicalErrorMessage:
-        errorMessageList().getTreatingMedicalErrorMessage
+        errorMessageList().getTreatingMedicalErrorMessage,
+      invalidGstinErrorMessage:
+        errorMessageList().getInvalidGstinErrorMessage,
     }
   }
 
@@ -842,7 +880,7 @@ export class SalesBillPage {
 
   async getPurchasedBatchNo(batchNo: any) {
     await this.getSearchAndAddMedicineLocator().batchField(1).click()
-    await this.getSalesBatchSelectLocator().batch_select_container.waitFor({
+    await this.getSalesBatchSelectLocator().batchSelectContainer.waitFor({
       state: 'visible'
     })
     await this.page.waitForResponse(response => {
@@ -919,7 +957,7 @@ export class SalesBillPage {
     await this.page.waitForLoadState('networkidle')
     await this.page.keyboard.press('Control+b')
     await expect(
-      this.getAddBatchAutoCompleteLocator().add_batch_autocomplete
+      this.getAddBatchAutoCompleteLocator().addBatchAutocomplete
     ).toBeVisible()
     if (medicineName) {
       await expect(batchInput).toHaveValue(medicineName)
@@ -1004,12 +1042,12 @@ export class SalesBillPage {
 
   async verifyBatchSelectModalAppearsOnEnter(medicineName: string) {
     await this.page.getByText(medicineName).click()
-    await this.getSalesMedicineGridLocator().editable_medicine_name_field.press(
+    await this.getSalesMedicineGridLocator().editableMedicineNameField.press(
       'Enter'
     )
     await this.page.waitForLoadState('networkidle')
     await expect(
-      this.getSalesBatchSelectLocator().batch_select_container
+      this.getSalesBatchSelectLocator().batchSelectContainer
     ).toBeVisible()
   }
 
@@ -1017,7 +1055,7 @@ export class SalesBillPage {
     await this.verifyBatchSelectModalAppearsOnEnter(medicineName)
     await this.getCommonLocator().autocompleteCloseIcon.click()
     await expect(
-      this.getSalesBatchSelectLocator().batch_select_container
+      this.getSalesBatchSelectLocator().batchSelectContainer
     ).toBeHidden()
   }
 
@@ -1026,7 +1064,7 @@ export class SalesBillPage {
     await this.getCommonLocator().batchSearchField.click()
     await this.getCommonLocator().batchSearchField.fill(batchNumber)
     await expect(
-      this.getSalesBatchSelectLocator().batch_select_search_table_grid
+      this.getSalesBatchSelectLocator().batchSelectSearchTableGrid
     ).toContainText(batchNumber)
     await this.getCommonLocator().autocompleteCloseIcon.click()
   }
@@ -1140,26 +1178,26 @@ export class SalesBillPage {
   }
 
   async verifyDeliveryAgentField() {
-    await this.getSalesActorLocator().fulfillment_method_input.click()
+    await this.getSalesActorLocator().fulfillmentMethodInput.click()
     await this.getCommonLocator().homeDeliveryOption.click()
-    await expect(this.getSalesActorLocator().delivery_agent_input).toBeVisible()
+    await expect(this.getSalesActorLocator().deliveryAgentInput).toBeVisible()
   }
 
   async verifyPatientNameAutoPopulated() {
     const personName = fakerUtils().personName
-    await this.getSalesActorLocator().patient_input.click()
-    await this.getSalesActorLocator().patient_input.fill(personName)
+    await this.getSalesActorLocator().patientInput.click()
+    await this.getSalesActorLocator().patientInput.fill(personName)
     await this.getPatientAutocompleteLocator(
       personName
     ).patient_search_table_add_option.press('Enter')
-    await this.getPatientEditLocator().edit_patient_general_tab.waitFor({
+    await this.getPatientEditLocator().editPatientGeneralTab.waitFor({
       state: 'visible'
     })
     await expect(
-      this.getPatientEditLocator().edit_patient_name_input
+      this.getPatientEditLocator().editPatientNameInput
     ).toBeVisible()
     await expect(
-      this.getPatientEditLocator().edit_patient_name_input
+      this.getPatientEditLocator().editPatientNameInput
     ).toHaveValue(personName)
   }
 
@@ -1176,7 +1214,7 @@ export class SalesBillPage {
     await this.page.waitForLoadState('networkidle')
     await this.verifyDeliveryAgentField()
     await this.verifyPatientNameAutoPopulated()
-    await this.getPatientEditLocator().edit_patient_save_button.click()
+    await this.getPatientEditLocator().editPatientSaveButton.click()
     await this.page.waitForLoadState('networkidle')
     await this.getSalesActorLocator().save_bill_button.click()
     await expect(
@@ -1188,7 +1226,7 @@ export class SalesBillPage {
     const contact = fakerUtils().personContact
     await this.page.waitForLoadState('networkidle')
     await this.verifyDeliveryAgentField()
-    await this.savePatient(undefined, contact, undefined)
+    await this.savePatient({ contact })
     await this.page.waitForLoadState('networkidle')
     await this.getSalesActorLocator().save_bill_button.click()
     await this.verifyToastMessage(
@@ -1200,8 +1238,8 @@ export class SalesBillPage {
     if (!personName) {
       personName = fakerUtils().threeLetterName
     }
-    await this.getSalesActorLocator().patient_input.click()
-    await this.getSalesActorLocator().patient_input.fill(personName)
+    await this.getSalesActorLocator().patientInput.click()
+    await this.getSalesActorLocator().patientInput.fill(personName)
     await expect(
       this.getPatientAutocompleteLocator().patient_autocomplete
     ).toBeVisible()
@@ -2074,7 +2112,7 @@ export class SalesBillPage {
       })
       await this.page.keyboard.press('Enter')
       await this.page.keyboard.press('Control+S')
-      await this.getToastMessageLocators().success_toast_message.waitFor({
+      await this.getToastMessageLocators().successToastMessage.waitFor({
         state: 'hidden'
       })
     }
@@ -2720,9 +2758,9 @@ export class SalesBillPage {
       .fill(reqAmount)
     await this.page.locator('[id="sales_edit_patient_save_button"]').click()
     await expect(
-      this.getToastMessageLocators().success_toast_message
+      this.getToastMessageLocators().successToastMessage
     ).toHaveText('Patient updated successfully')
-    await this.getToastMessageLocators().success_toast_message.waitFor({
+    await this.getToastMessageLocators().successToastMessage.waitFor({
       state: 'detached'
     })
     await this.page.waitForLoadState('load')
@@ -2785,35 +2823,40 @@ export class SalesBillPage {
       totalAmt.toString()
     )
   }
-  async savePatient(discount?: string, contact?: string, address?: string) {
+  async savePatient(patientData?: any) {
     await this.verifyPatientNameAutoPopulated()
-    if (discount) {
-      await this.getPatientEditLocator().edit_patient_discount_input.fill(
-        discount
+    if (patientData.discount) {
+      await this.getPatientEditLocator().editPatientDiscountInput.fill(
+        patientData.discount
       )
     }
-    if (contact) {
-      await this.getPatientEditLocator().edit_patient_number_input.fill(contact)
+    if (patientData.contact) {
+      await this.getPatientEditLocator().editPatientNumberInput.fill(patientData.contact)
     }
-    if (address) {
-      await this.getPatientEditLocator().edit_patient_address_input.fill(
-        address
+    if (patientData.address) {
+      await this.getPatientEditLocator().editPatientAddressInput.fill(
+        patientData.address
       )
     }
-    await this.getPatientEditLocator().edit_patient_save_button.click()
+    if (patientData.identifier) {
+      await this.getPatientEditLocator().editPatientIdentifierInput.fill(
+        patientData.identifier
+      );
+    }
+    await this.getPatientEditLocator().editPatientSaveButton.click()
   }
 
   async verifyPatientNameErrorToastMessage() {
-    await this.getPatientEditLocator().edit_patient_name_input.click()
-    await this.getPatientEditLocator().edit_patient_name_input.fill('a')
+    await this.getPatientEditLocator().editPatientNameInput.click()
+    await this.getPatientEditLocator().editPatientNameInput.fill('a')
     await this.page.keyboard.press('Backspace')
-    await this.getPatientEditLocator().edit_patient_save_button.click()
+    await this.getPatientEditLocator().editPatientSaveButton.click()
     await this.verifyToastMessage(errorMessageList().getPatientNameErrorMessage)
   }
 
   async verifyPatientPhoneNumberErrorToastMessage() {
     const contact = fakerUtils().invalidContact.toString()
-    await this.savePatient(undefined, contact, undefined)
+    await this.savePatient({ contact })
     await this.verifyToastMessage(
       errorMessageList().getPatientPhoneNumberErrorMessage
     )
@@ -2821,19 +2864,19 @@ export class SalesBillPage {
 
   async verifyPatientLevelDiscountAutofilled() {
     const discount = fakerUtils().discount.toFixed(2)
-    await this.savePatient(discount)
-    await expect(this.getSalesActorLocator().discount_input).toHaveValue(
+    await this.savePatient({ discount })
+    await expect(this.getSalesActorLocator().discountInput).toHaveValue(
       discount
     )
   }
 
   async verifyTBDetailsErrorToastMessage() {
     const dateFields = [
-      this.getPatientEditLocator().edit_patient_father_husband_input,
-      this.getPatientEditLocator().edit_patient_registration_no_input,
-      this.getPatientEditLocator().edit_patient_dispensing_medium_input,
-      this.getPatientEditLocator().edit_patient_dispensing_days_input,
-      this.getPatientEditLocator().edit_patient_treating_medical_input
+      this.getPatientEditLocator().editPatientFatherHusbandInput,
+      this.getPatientEditLocator().editPatientRegistrationNoInput,
+      this.getPatientEditLocator().editPatientDispensingMediumInput,
+      this.getPatientEditLocator().editPatientDispensingDaysInput,
+      this.getPatientEditLocator().editPatientTreatingMedicalInput
     ]
     const errorMessages = [
       this.getErrorList().fatherHusbandNameErrorMessage,
@@ -2853,9 +2896,9 @@ export class SalesBillPage {
 
   async verifyDiagnosedOnTreatementFromAndPrescriptionDateFields() {
     const dateFields = [
-      this.getPatientEditLocator().edit_patient_diagnosed_on_input,
-      this.getPatientEditLocator().edit_patient_treatment_from_input,
-      this.getPatientEditLocator().edit_patient_prescription_date_input
+      this.getPatientEditLocator().editPatientDiagnosedOnInput,
+      this.getPatientEditLocator().editPatientTreatmentFromInput,
+      this.getPatientEditLocator().editPatientPrescriptionDateInput
     ]
     for (const field of dateFields) {
       await expect(field).toBeVisible()
@@ -3433,4 +3476,54 @@ export class SalesBillPage {
     const summaryTotal = summaryTotalText?.replace(/[^\d.]/g, "");
     await expect(gridTotal).toEqual(summaryTotal);
   }
+
+  async verifyPatientDetailsOnPatientAutocomplete(patient: any) {
+    const gender = patient.gender === '1' ? 'Male' : patient.gender === '2' ? 'Female' : 'Other';
+    const dob = new Date(patient.dob).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+    await this.getSalesActorLocator().patientInput.fill(patient.patientName);
+    await expect(this.getPatientAutocompleteLocator().patient_partial_details_value_address).toContainText(patient.patientAddress);
+    await expect(this.getPatientAutocompleteLocator().patient_partial_details_value_email).toContainText(patient.patientEmail);
+    await expect(this.getPatientAutocompleteLocator().patient_partial_details_value_gender).toContainText(gender);
+    await expect(this.getPatientAutocompleteLocator().patient_partial_details_value_dob).toContainText(dob);
+  }
+
+  async verifyPatientDetails(patient: any) {
+    const gender = patient.gender === '1' ? 'Male' : patient.gender === '2' ? 'Female' : 'Other';
+    const dob = new Date(patient.dob).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+    const fieldValidations = [
+      { locator: this.getPatientEditLocator().editPatientNameInput, value: patient.patientName },
+      { locator: this.getPatientEditLocator().editPatientNumberInput, value: patient.patientPhone },
+      { locator: this.getPatientEditLocator().editPatientIdentifierInput, value: patient.patientIdentifier },
+      { locator: this.getPatientEditLocator().editPatientEmailInput, value: patient.patientEmail },
+      { locator: this.getPatientEditLocator().editPatientAddressInput, value: patient.patientAddress },
+      { locator: this.getPatientEditLocator().editPatientGenderInput, value: gender },
+      { locator: this.getPatientEditLocator().editPatientDobInput, value: dob },
+      { locator: this.getPatientEditLocator().editPatientAgeInput, value: patient.age },
+      { locator: this.getPatientEditLocator().editPatientGstinInput, value: patient.gstin },
+      { locator: this.getPatientEditLocator().editPatientDiscountInput, value: patient.discPer.toFixed(2) },
+      { locator: this.getPatientEditLocator().editPatientCreditLimitInput, value: patient.creditLimit.toString() }
+    ];
+    await Promise.all(
+      fieldValidations.map(({ locator, value }) => 
+        expect(locator).toHaveValue(value)
+      )
+    );
+  }
+
+  async verifyGstinValidation(gstin: string) {
+    await this.verifyPatientNameAutoPopulated();
+    await this.getPatientEditLocator().editPatientGstinInput.fill(gstin);
+    await this.getPatientEditLocator().editPatientSaveButton.click();
+    await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+    await this.verifyToastMessage(this.getErrorList().invalidGstinErrorMessage);
+  }
+
 }

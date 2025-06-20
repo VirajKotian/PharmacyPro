@@ -214,7 +214,8 @@ export const errorMessageList = () => {
     getDispensingMediumErrorMessage: 'Please enter the dispensing medium',
     getDispensingDaysErrorMessage: 'Please enter the dispensing days',
     getTreatingMedicalErrorMessage: 'Please enter a treating medical',
-    medicineIDNotMatch: 'Both medicine IDs are the same, skipping assertion.'
+    medicineIDNotMatch: 'Both medicine IDs are the same, skipping assertion.',
+    getInvalidGstinErrorMessage: "Please enter a valid GSTIN",
   }
 }
 

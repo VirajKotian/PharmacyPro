@@ -33,7 +33,8 @@ import {
   getRandomAvailableMedicine,
   purchaseMedicine,
   saveDoctor,
-  searchInvoice
+  searchInvoice,
+  savePatient,
 } from '../utils/medicine-api'
 
 test.describe('Verify Sales Bill data', () => {
@@ -48,6 +49,7 @@ test.describe('Verify Sales Bill data', () => {
   const fakerData = fakerUtils()
   const nextYear = (new Date().getFullYear() + 1).toString().slice(-2)
   let saveDoctorResponse: any
+  let savePatientResponse: any
   const { token, _u, _z } = getUserData(['token', '_u', '_z'])
 
   test.beforeAll(async ({ browser }) => {
@@ -79,6 +81,7 @@ test.describe('Verify Sales Bill data', () => {
     )
     doctorDetailsResponse = await getDoctorDetails(request, token)
     saveDoctorResponse = await saveDoctor(request, token)
+    savePatientResponse = await savePatient(request, token)
     await page.keyboard.press('Escape')
     await page.keyboard.press('F1')
     await page.waitForLoadState('load')
@@ -674,8 +677,8 @@ test.describe('Verify Sales Bill data', () => {
 
   test('Verify patient autocomplete opens when typed 3 letters in patient field and +Add patient option available on first row of patient search table suffixed with searched name', async () => {
     const personName = fakerUtils().threeLetterName
-    await salesBillPage.getSalesActorLocator().patient_input.click()
-    await salesBillPage.getSalesActorLocator().patient_input.fill(personName)
+    await salesBillPage.getSalesActorLocator().patientInput.click()
+    await salesBillPage.getSalesActorLocator().patientInput.fill(personName)
     await expect(
       salesBillPage.getPatientAutocompleteLocator().patient_autocomplete
     ).toBeVisible()
@@ -688,8 +691,8 @@ test.describe('Verify Sales Bill data', () => {
 
   test('Verify screen when no patient found with typed search query', async () => {
     const personName = fakerUtils().personName
-    await salesBillPage.getSalesActorLocator().patient_input.click()
-    await salesBillPage.getSalesActorLocator().patient_input.fill(personName)
+    await salesBillPage.getSalesActorLocator().patientInput.click()
+    await salesBillPage.getSalesActorLocator().patientInput.fill(personName)
     await salesBillPage
       .getPatientAutocompleteLocator()
       .no_patient_details_container.waitFor({ state: 'visible' })
@@ -805,7 +808,7 @@ test.describe('Verify Sales Bill data', () => {
     await salesBillPage.addPaymentMode('CASH')
     await salesBillPage.getFooterLocators().saveBill.click({ force: true })
     await expect(
-      salesBillPage.getToastMessageLocators().error_toast_message
+      salesBillPage.getToastMessageLocators().errorToastMessage
     ).toHaveText('Patient name is mandatory for return')
   })
 
@@ -1014,7 +1017,7 @@ test.describe('Verify Sales Bill data', () => {
   test("Verify user is getting 'Please add a product to view Substitutes' when there is no medicine to Substitute", async () => {
     await salesBillPage.page.locator('body').press('Alt+s')
     await expect(
-      salesBillPage.getToastMessageLocators().warn_toast_message
+      salesBillPage.getToastMessageLocators().warnToastMessage
     ).toHaveText(warnMessageList().getSubstituteErrorMessage)
   })
 
@@ -1413,20 +1416,27 @@ test.describe('Verify Sales Bill data', () => {
   })
 
   test('Verify edit button visible on right of the patient filed after patient is selected', async () => {
-    await salesBillPage.savePatient()
+    await salesBillPage.getSalesActorLocator().patientInput.fill(savePatientResponse.patientName);
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Enter");
     await expect(
       salesBillPage.getSalesActorLocator().edit_patient_icon
     ).toBeVisible()
   })
 
-  test('Verify edit patient autocomplete opens when clicked on edit button on patient field', async () => {
-    await salesBillPage.savePatient()
+  test("Verify patient details autocomplete opens when clicked on edit button on patient field and using keyboard shortcut ctrl + I while focus on the patient field", async () => {
+    await salesBillPage.getSalesActorLocator().patientInput.fill(savePatientResponse.patientName);
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Enter");
+    await salesBillPage.getSalesActorLocator().edit_patient_icon.click();
     await expect(
-      salesBillPage.getSalesActorLocator().edit_patient_icon
+      salesBillPage.getPatientEditLocator().editPatientContainer
     ).toBeVisible()
-    await salesBillPage.getSalesActorLocator().edit_patient_icon.click()
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+I");
+    await page.waitForLoadState("networkidle");
     await expect(
-      salesBillPage.getPatientEditLocator().edit_patient_container
+      salesBillPage.getPatientEditLocator().editPatientContainer
     ).toBeVisible()
     await page.keyboard.press('Escape')
   })
@@ -1435,9 +1445,9 @@ test.describe('Verify Sales Bill data', () => {
     await salesBillPage.verifyPatientNameAutoPopulated()
     await salesBillPage
       .getPatientEditLocator()
-      .edit_patient_tb_details_checkbox.click()
+      .editPatientTbDetailsCheckbox.click()
     await expect(
-      salesBillPage.getPatientEditLocator().edit_patient_tb_details_tab
+      salesBillPage.getPatientEditLocator().editPatientTbDetailsTab
     ).toBeVisible()
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
@@ -1447,10 +1457,10 @@ test.describe('Verify Sales Bill data', () => {
     await salesBillPage.verifyPatientNameAutoPopulated()
     await salesBillPage
       .getPatientEditLocator()
-      .edit_patient_tb_details_checkbox.click()
+      .editPatientTbDetailsCheckbox.click()
     await salesBillPage
       .getPatientEditLocator()
-      .edit_patient_tb_details_tab.waitFor({ state: 'visible' })
+      .editPatientTbDetailsTab.waitFor({ state: 'visible' })
     await salesBillPage.verifyDiagnosedOnTreatementFromAndPrescriptionDateFields()
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
@@ -1460,10 +1470,10 @@ test.describe('Verify Sales Bill data', () => {
     await salesBillPage.verifyPatientNameAutoPopulated()
     await salesBillPage
       .getPatientEditLocator()
-      .edit_patient_tb_details_checkbox.click()
+      .editPatientTbDetailsCheckbox.click()
     await salesBillPage
       .getPatientEditLocator()
-      .edit_patient_tb_details_tab.waitFor({ state: 'visible' })
+      .editPatientTbDetailsTab.waitFor({ state: 'visible' })
     await salesBillPage.verifyTBDetailsErrorToastMessage()
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
@@ -1871,7 +1881,7 @@ test.describe('Verify Sales Bill data', () => {
     const homeDeliveryCheckbox =
       salesBillPage.getConfigLocator().configSalesEnableHomeDeliveryCheckbox
     const fulfillmentInput =
-      salesBillPage.getSalesActorLocator().fulfillment_method_input
+      salesBillPage.getSalesActorLocator().fulfillmentMethodInput
     const setCheckbox = async (checkbox, shouldCheck: boolean) => {
       const isChecked = await checkbox.isChecked()
       if (isChecked !== shouldCheck) {
@@ -2029,4 +2039,48 @@ test.describe('Verify Sales Bill data', () => {
       ).not.toBeVisible();
     }
   });
+
+  test("Verify when patient found after search it should be highlighted and patien name, mobile number and identify are correctly displayed", async () => {
+    await salesBillPage
+      .getSalesActorLocator()
+      .patientInput.fill(savePatientResponse.patientName);
+    await expect(
+      salesBillPage.getPatientAutocompleteLocator().highlighted_patient.first()
+    ).toHaveCSS("background-color", "rgb(253, 206, 87)");
+    await expect(page.getByRole('grid')).toContainText(savePatientResponse.patientName);
+    await expect(page.getByRole('grid')).toContainText(savePatientResponse.patientPhone);
+    await expect(page.getByRole('grid')).toContainText(savePatientResponse.patientIdentifier);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify patient details on patient autocomplete when search for existing patient", async () => {
+    await salesBillPage.verifyPatientDetailsOnPatientAutocomplete(savePatientResponse);
+  });
+
+  test("Verify on pressing CTRL + I on patient autocomplete patient details autocomplete opens", async () => {
+    await salesBillPage.getSalesActorLocator().patientInput.fill(savePatientResponse.patientName);
+    await page.keyboard.press("Control+I");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      salesBillPage.getPatientEditLocator().editPatientContainer
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify patient details autofilled when patient details autocomplete opens", async () => {
+    await salesBillPage.getSalesActorLocator().patientInput.fill(savePatientResponse.patientName);
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Enter");
+    await salesBillPage.getSalesActorLocator().edit_patient_icon.click();
+    await salesBillPage.verifyPatientDetails(savePatientResponse);
+    await page.keyboard.press("Escape");
+  });
+
+  test("Verify error message when try to save patient with invalid gstin", async () => {
+    await salesBillPage.verifyGstinValidation(fakerData.invalidGstin);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  });
+
 })
