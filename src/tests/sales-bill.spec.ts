@@ -8,6 +8,8 @@ import {
   testUtils,
   warnMessageList,
   maximumDiscount,
+  successMessageList,
+  salesErrorToastMsgList,
   errorMessageList
 } from '../constants/test-constant'
 import { getCurrentDate, scrollHorizontally } from '../utils/user-data'
@@ -169,7 +171,7 @@ test.describe('Verify Sales Bill data', () => {
   })
 
   test('Verify error toast message appears when saving new batch with blank details', async () => {
-    await salesBillPage.verifyAddBatchAutoCompleteErrorToastMessage()
+    await salesBillPage.verifyAddBatchAutoCompleteErrorToastMessage();
   })
 
   test('Verify when user presses enter buttton while focus is on product item then modal should appear to select the batch', async () => {
@@ -769,443 +771,760 @@ test.describe('Verify Sales Bill data', () => {
     )
   })
 
-  test('Verify all the columns are by default present when user opens Pharmacy app', async () => {
-    await salesBillPage.getSalesDefaultColumn()
-  })
+  test("Verify all the columns are by default present when user opens Pharmacy app", async () => {
+    await salesBillPage.getSalesDefaultColumn();
+  });
 
-  test('Verify user is able uncheck selectall checkbox from add column to see all the by default checked columns', async () => {
-    await salesBillPage.verifyByDefaultColumns()
-  })
+  test("Verify user is able to uncheck selectall checkbox from add column to see all the by default checked columns", async () => {
+    await salesBillPage.verifyByDefaultColumns();
+  });
 
-  test('Verify the functionality of selectall in add columns', async () => {
-    await salesBillPage.verifySelectAllFunctionality()
-  })
+  test("Verify the functionality of selectall in add columns", async () => {
+    await salesBillPage.verifySelectAllFunctionality();
+  });
 
-  test('Verify user is able to add a medicine and check all the functionality of Add columns', async () => {
+  test("Verify user is able to add a medicine and check all the functionality of Add columns", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.getSalesDefaultColumn()
-    await salesBillPage.verifyByDefaultColumns()
-    await salesBillPage.verifySelectAllFunctionality()
-  })
+    );
+    await salesBillPage.getSalesDefaultColumn();
+    await salesBillPage.verifyByDefaultColumns();
+    await salesBillPage.verifySelectAllFunctionality();
+  });
 
-  //need Data Test-Id for this test case
-  test('Verify user is able to see the exact purchased medicine/product quantity beside the added medicine/product name ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
-    let purchaseCurrentQuantity =
-      purchaseMedicineResponse.inventoryMedicines[0].medicine.currQuantity
-    //const currQty = await page.locator('[col-id="medicineNameDetailed"]').locator('span').innerText();
-    //console.log(currQty);
-  })
+
+  test("Verify user is getting the exact same Batch Number that is purchased earlier, in batch list of sales", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().batchField(1)).toHaveText(purchaseBatchNo);
+  });
+
+
+  test("Verify user is geting the same Mrp user set while purchasing the product", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseMrpValue = purchaseMedicineResponse.inventoryMedicines[0].mrp;
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await scrollHorizontally(page, 2000);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().mrpField(1)).toHaveText(purchaseMrpValue.toFixed(2));
+
+  });
+
+
+  test("Verify user is geting the same GST percent user set while purchasing the product", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseGstPer = purchaseMedicineResponse.inventoryMedicines[0].medicine.medicineGstPer;
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await salesBillPage.getGstColumn()
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().gstField(1)).toHaveText(purchaseGstPer.toFixed(2));
+  });
+
+
+  test("Verify user is getting the exact same Barcode that is set while purchasing the product", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBarcode = purchaseMedicineResponse.inventoryMedicines[0].batch.barcode;
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().barCodeField(1)).toHaveText(purchaseBarcode);
+  });
+
+
+  test("Verify user is getting automated Barcode when a new batch is added from sales.", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let salesGeneratedBarcode = batchDetailsResponse.barcode;
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().barCodeField(1)).toHaveText(salesGeneratedBarcode);
+  });
+
+  test("Verify user is getting the same Expiry date that is set while purchasing the product", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    const purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    const purchaseExpiryRaw = purchaseMedicineResponse.inventoryMedicines[0].batch.batchExpiry; //2025-06-21T08:11:21.599Z
+    const month = purchaseExpiryRaw.substring(5, 7);
+    const year = purchaseExpiryRaw.substring(2, 4);
+    const formattedExpiry = `${month}/${year}`;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().expiryDateField(1)).toHaveText(formattedExpiry.toString());
+  });
+
+  test("Verify user is geting the same Selling price user get while purchasing the product with specific batch", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseSellingPrice = batchDetailsResponse.sellingPrice;
+    await scrollHorizontally(page, 2000);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().sellingPriceField(1)).toHaveText(purchaseSellingPrice.toFixed(2));
+  });
+
+  test("Verify user is geting the same Loose Quantity user is setting while purchasing the product", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseLooseQty = purchaseMedicineResponse.inventoryMedicines[0].medicine.currLoose;
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await scrollHorizontally(page, 2000);
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().looseField(1)).toHaveText(purchaseLooseQty.toString());
+
+  });
+
+
+  test("Verfy user is getting 'Please enter quantity' if user is saving quantity with zero or no Value", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.fillRequiredQuantity('0');
+    await salesBillPage.getSearchAndAddMedicineLocator().salesMedicineContainer.click();
+    await salesBillPage.getFooterLocators().saveBill.click();
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getZeroQuantityErrorMessage(getMedicineResponse.medicineNameDetailed));
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+
+  });
+
+  test("Verify checks any medicine and press ctrl+s a new tab is open with that medicine separately", async ({ request }) => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    const { medicine: medicineOne } = await salesBillPage.purchaseMultipleMedicine(request, token);
+    await salesBillPage.searchAndGetmedicine(medicineOne.medicineNameNospace);
+    const { medicine: medicineTwo } = await salesBillPage.purchaseMultipleMedicine(request, token);
+    await salesBillPage.searchAndGetmedicine(medicineTwo.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().checkbox(1).check();
+    await page.locator('body').press('ControlOrMeta+s');
+    await expect(page.getByTitle('SALES').nth(1)).toBeVisible();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().srNo.last()).toHaveText('3'); //3 medicine in new tab
+
+  });
+
+  test("Verify user is getting 'delete selected' button for multiple medicine and can delete it if required.", async ({ request }) => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    const { medicine: medicineOne } = await salesBillPage.purchaseMultipleMedicine(request, token);
+    await salesBillPage.searchAndGetmedicine(medicineOne.medicineNameNospace);
+    const { medicine: medicineTwo } = await salesBillPage.purchaseMultipleMedicine(request, token);
+    await salesBillPage.searchAndGetmedicine(medicineTwo.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().checkbox(1).check();
+    await page.locator('body').press('Delete');
+    await salesBillPage.getSearchAndAddMedicineLocator().srNo.nth(2).waitFor({ state: 'hidden' });
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().srNo.nth(2)).not.toBeVisible();
+
+  });
+
+
+  test("Verify the quantity is subtracted everytime a medicine is Sale", async () => {
+    const initialQuantity = await salesBillPage.salesQuantity(getMedicineResponse.medicineNameDetailed);
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addAndGetPatient('TestPatient1');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await salesBillPage.getToastMessageLocators().successToastMessage.waitFor({ state: "hidden" });
+    const actualQuantity = await salesBillPage.salesQuantity(getMedicineResponse.medicineNameDetailed);
+    const expectedQuantity = Number(initialQuantity) - 1;
+    expect(actualQuantity).toBe(expectedQuantity.toString());
+  });
+
+  test("Verify user is getting the error toast of 'Quantity greater than total stock' when user enters quantity more than current stock", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseCurrentQuantity = purchaseMedicineResponse.inventoryMedicines[0].medicine.currQuantity;
+    await salesBillPage.fillRequiredQuantity(purchaseCurrentQuantity + 1);
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getQuantityGreaterThanStockErrorMessage(getMedicineResponse.medicineNameDetailed));
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+  });
+
+  test("Verify user is getting the error toast of 'Entered quantity for medicine cannot be more than total stock' when user tries to save quantity more than current stock", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseCurrentQuantity = purchaseMedicineResponse.inventoryMedicines[0].medicine.currQuantity;
+    await salesBillPage.fillRequiredQuantity(purchaseCurrentQuantity + 1);
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+    await salesBillPage.page.waitForLoadState("load");
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getQuantityMoreThanStockErrorMessage(getMedicineResponse.medicineNameDetailed));
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+  });
+
+  test("Verify user is able to see the exact purchased product quantity beside the added product name", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    const purchaseCurrentQuantity = purchaseMedicineResponse.inventoryMedicines[0].medicine.currQuantity;
+    await salesBillPage.getSearchAndAddMedicineLocator().added_product.click();
+    const currQtyTexts = await salesBillPage.getSearchAndAddMedicineLocator().added_product.allInnerTexts();
+    const extractedQtyStr = currQtyTexts[0].split("::")[0].trim(); //['75::0\n​'] Extract the number before "::" from the first string
+    const extractedQty = Number(extractedQtyStr);
+    expect(extractedQty).toBe(purchaseCurrentQuantity - 1);
+  });
+
+
+  test("Verify the Total Amount and Bill Amount in BillSummary becomes negative when return mode is on", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getFooterLocators().returnButton.click();
+    await expect(salesBillPage.getFooterLocators().roundedTotal).toContainText('-₹');
+    const itemLevelMrp = await salesBillPage.getSearchAndAddMedicineLocator().mrpField(1).innerText();
+    const billAomuntValue = await salesBillPage.verifyRowsOnBillSummary("Bill Amount");
+    expect(billAomuntValue).toContain(`-₹`);
+  });
+
+
+  test("Verify the margin (%) on Item Level becomes 0 when return mode is on", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getFooterLocators().returnButton.click();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().marginField(1)).toHaveText('0');
+    const marginPer = await salesBillPage.getSearchAndAddMedicineLocator().marginField(1).innerText();
+    const marginPerValue = await salesBillPage.verifyRowsOnBillSummary("Margin (%)");
+    expect(marginPerValue).toBe('0');
+  });
+
+  test("Verify user is getting 'Please add product' when user tries to save bill without adding medicine.", async () => {
+    await salesBillPage.getSearchAndAddMedicineLocator().salesMedicineContainer.click();
+    await salesBillPage.getFooterLocators().saveBill.click();
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).toHaveText(salesErrorToastMsgList().getNoMedicineSaveBillErrorMessage);
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+    await salesBillPage.getSearchAndAddMedicineLocator().salesMedicineContainer.press('Control+s');
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).toHaveText(salesErrorToastMsgList().getNoMedicineSaveBillErrorMessage);
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+  });
+
+
+
+  test("Verify user is getting error toast 'Discount cannot be greater than 99' if user fill more than 3 digit percentage", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentfield(1).click();
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentinput.fill('100');
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentinput.press('Enter');
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).toHaveText(salesErrorToastMsgList().getDiscountPercentErrorMessage);
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().discountPercentfield(1)).toHaveText('99.00');
+
+  });
+
+
+  test("Verify user is getting 'Sell Rate cannot be less than Landing Price' when user gives 99 percent dicount", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentfield(1).click();
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentinput.fill('99');
+    await salesBillPage.getSearchAndAddMedicineLocator().discountPercentinput.press('Enter');
+    await salesBillPage.getSearchAndAddMedicineLocator().salesMedicineContainer.click();
+    await salesBillPage.getFooterLocators().saveBill.click();
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getSalesRateErrorMessage(getMedicineResponse.medicineNameDetailed));
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: "hidden" });
+  });
+
 
   test("Verify user should get a error toast message of 'Patient name is mandatory for return' for saving return sales", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.getFooterLocators().returnButton.click()
-    //await expect(salesBillPage.getSearchAndAddMedicineLocator().marginField(1)).toHaveText('0');
+    );
+    await salesBillPage.getFooterLocators().returnButton.click();
     await salesBillPage.addPaymentMode('CASH')
-    await salesBillPage.getFooterLocators().saveBill.click({ force: true })
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
     await expect(
       salesBillPage.getToastMessageLocators().errorToastMessage
     ).toHaveText('Patient name is mandatory for return')
   })
 
-  test('Verify when user saves the product with return mode on, Quantity should be in negative in sales order tab', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.verifyReturnInSalesOrder('TestPatientOne', 'CASH')
-    await salesBillPage
-      .getSearchAndAddMedicineLocator()
-      .medicineList.press('Escape')
-    await expect(
-      salesBillPage.getSearchAndAddMedicineLocator().qtyField(1)
-    ).toHaveText('-1')
-    await salesBillPage.getFooterLocators().exit_button.click()
-    await salesBillPage.closeTab(2)
-  })
+  test("Verify when user saves the product with return mode on, Quantity should be in negative in sales order tab", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.verifyReturnInSalesOrder('TestPatientOne', 'CASH');
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+    await salesBillPage.getSearchAndAddMedicineLocator().medicineList.press('Escape');
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().qtyField(1)).toHaveText('-1');
+    await salesBillPage.getFooterLocators().exit_button.click();
 
-  test('Verify when user saves the product with return mode on, Total Rupees should be in negative in sales order tab', async () => {
+  });
+
+  test("Verify when user saves the product with return mode on, Total Rupees should be in negative in sales order tab", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
+    );
     const totalNegativeAmt = await salesBillPage.verifyReturnInSalesOrder(
-      'TestPatientOne',
-      'CASH'
-    )
+      "TestPatientOne",
+      "CASH"
+    );
     await salesBillPage
       .getSearchAndAddMedicineLocator()
-      .medicineList.press('Escape')
+      .medicineList.press("Escape");
     await expect(
       salesBillPage.getPatientLocators().salesOrderNetTotal(1)
-    ).toHaveText(totalNegativeAmt)
+    ).toHaveText(totalNegativeAmt);
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
+    );
     await salesBillPage
       .getSearchAndAddMedicineLocator()
-      .medicineList.press('Escape')
+      .medicineList.press("Escape");
     await expect(
       salesBillPage.getPatientLocators().salesOrderNetTotal(1)
-    ).toHaveText(totalNegativeAmt)
-    await salesBillPage.getFooterLocators().exit_button.click()
-    await salesBillPage.closeTab(2)
-  })
+    ).toHaveText(totalNegativeAmt);
+    await salesBillPage.getFooterLocators().exit_button.click();
+    await salesBillPage.closeTab(2);
 
-  test('Verify when user saves the product with return mode on, the payment mode amount should also be in negative in sales order tab', async () => {
+  });
+
+  test("Verify when user saves the product with return mode on, the payment mode amount should also be in negative in sales order tab", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
+    );
     const totalNegativeAmt = await salesBillPage.verifyReturnInSalesOrder(
-      'TestPatientOne',
-      'CASH'
-    )
+      "TestPatientOne",
+      "CASH"
+    );
     await expect(
       salesBillPage.getPaymentDetailsLocators().paymentModeAmount
-    ).toHaveText(totalNegativeAmt.toString())
+    ).toHaveText(totalNegativeAmt.toString());
     await salesBillPage
       .getSearchAndAddMedicineLocator()
-      .medicineList.press('Escape')
-    await salesBillPage.getFooterLocators().exit_button.click()
-    await salesBillPage.closeTab(2)
-  })
+      .medicineList.press("Escape");
+    await salesBillPage.getFooterLocators().exit_button.click();
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is not able to see bill summary by clicking Alt + F', async () => {
-    await salesBillPage.viewBillSummary()
-  })
+  test("Verify user is not able to see bill summary by clicking Alt + F", async () => {
+    await salesBillPage.viewBillSummary();
+    await expect(salesBillPage.getBillSummaryLocators().billDetailButton).toHaveText("AltFMore Details");
+  });
 
-  test('Verify user is able to see bill summary by clicking Alt + F again', async () => {
-    await salesBillPage.viewBillSummary()
-    await salesBillPage.viewBillSummary()
-  })
+  test("Verify user is able to see bill summary by clicking Alt + F again", async () => {
+    await salesBillPage.viewBillSummary();
+    await salesBillPage.viewBillSummary();
+    await expect(salesBillPage.getBillSummaryLocators().billDetailButton).toHaveText("AltFLess Details");
+  });
 
-  test('Verify user is able to see all the default columns and rows in bill Summary', async () => {
+  test("Verify user is able to see all the default columns and rows in bill Summary", async () => {
     const billsummay = await salesBillPage
       .getBillSummaryLocators()
-      .billSummaryContainer.innerText()
+      .billSummaryContainer.innerText();
     const billsummayfields = billsummay
-      .split('\n')
-      .map(line => line.trim())
-      .filter(Boolean)
-    expect(new Set(billsummayfields)).toEqual(new Set(billSummary))
-  })
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(new Set(billsummayfields)).toEqual(new Set(billSummary));
+  });
 
-  test('Verify extra discount is reflected in bill summary before and after the medicine is added ', async () => {
-    await salesBillPage.getFooterLocators().extraDiscount.click()
+  test("Verify extra discount is reflected in bill summary before and after the medicine is added ", async () => {
+    await salesBillPage.getFooterLocators().extraDiscount.click();
     await salesBillPage
       .getFooterLocators()
-      .extraDiscount.fill(fakerData.discount.toFixed(2))
-    let extraDiscountValue =
-      await salesBillPage.verifyRowsOnBillSummary('Extra Discount')
-    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`)
+      .extraDiscount.fill(fakerData.discount.toFixed(2));
+    let extraDiscountValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Extra Discount"
+    );
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`);
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    extraDiscountValue =
-      await salesBillPage.verifyRowsOnBillSummary('Extra Discount')
-    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`)
-  })
+    );
+    extraDiscountValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Extra Discount"
+    );
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount.toFixed(2)}`);
+  });
 
-  test('Verify extra discount is added as well as substracted from Total in Bill summary', async () => {
-    await salesBillPage.viewBillSummary()
+  test("Verify extra discount is added as well as substracted from Total in Bill summary", async () => {
+    await salesBillPage.viewBillSummary();
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    const reqAmount = await salesBillPage.getTotalAmount()
-    await salesBillPage.verifyExtraDiscountOnTotal(fakerData, reqAmount)
-  })
+    );
+    const reqAmount = await salesBillPage.getTotalAmount();
+    await salesBillPage.verifyExtraDiscountOnTotal(fakerData, reqAmount);
+  });
 
-  test('Verify user is able to see the Expiry alert image in bill summary', async () => {
+  test("Verify user is able to see the Expiry alert image in bill summary", async () => {
     await expect(
       salesBillPage.getBillSummaryLocators().expiryAlertImage
-    ).toHaveAttribute('src', '/static/media/ad1.f0c66cf83222a42e177b.jpg')
-  })
+    ).toHaveAttribute("src", "/static/media/ad1.f0c66cf83222a42e177b.jpg");
+  });
 
-  test('Verify user is able to get bill summary for multiple medicine as a sum of total of individual medicine added', async ({
-    request
+  test("Verify user is able to get bill summary for multiple medicine as a sum of total of individual medicine added", async ({
+    request,
   }) => {
-    await salesBillPage.viewBillSummary()
+    await salesBillPage.viewBillSummary();
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.verifySumOfTwoMedicinesTotal(request, token)
-  })
+    );
+    await salesBillPage.verifySumOfTwoMedicinesTotal(request, token);
+  });
 
-  test('Verify user should be able to see Bill summary when user click More details button', async () => {
-    await salesBillPage.viewBillSummary()
+  test("Verify user should be able to see Bill summary when user click More details button", async () => {
+    await salesBillPage.viewBillSummary();
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.getBillSummaryLocators().billDetailButton.click()
+    );
+    await salesBillPage.getBillSummaryLocators().billDetailButton.click();
     await expect(
       salesBillPage.getBillSummaryLocators().billDetailButton
-    ).toHaveText('AltFLess Details')
-  })
+    ).toHaveText("AltFLess Details");
+  });
 
-  test('Verify user should not be able to see Bill summary when user click less details button', async () => {
+  test("Verify user should not be able to see Bill summary when user click less details button", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.getBillSummaryLocators().billDetailButton.click()
+    );
+    await salesBillPage.getBillSummaryLocators().billDetailButton.click();
     await expect(
       salesBillPage.getBillSummaryLocators().billDetailButton
-    ).toHaveText('AltFMore Details')
-  })
+    ).toHaveText("AltFMore Details");
+  });
 
-  test('Verify user is able to see 0 in bill total if the added medicine is deleted', async () => {
+  test("Verify user is able to see 0 in bill total if the added medicine is deleted", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.verifyDeletedMedicineInBillSummary()
-  })
+    );
+    await salesBillPage.verifyDeletedMedicineInBillSummary();
+  });
 
-  test('Verify user is able to get overall discount percent subtracted in bill summary for Bill level discount Alt+D', async () => {
+
+  test("Verify user is able to get overall discount percent subtracted in bill summary for Bill level discount Alt+D", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
+    );
     await expect(
       salesBillPage.getSearchAndAddMedicineLocator().qtyInput
-    ).toBeFocused()
+    ).toBeFocused();
     const extraDiscountValue =
-      await salesBillPage.verifyDiscountpercentInBillSummary(fakerData)
-    expect(extraDiscountValue).toBe(`₹${fakerData.discount}.00`)
-  })
+      await salesBillPage.verifyDiscountpercentInBillSummary(fakerData);
+    expect(extraDiscountValue).toBe(`₹${fakerData.discount}.00`);
+  });
 
-  test('Verify exact Margin is reflected in bill summary after the medicine is added ', async () => {
+  test("Verify exact Margin is reflected in bill summary after the medicine is added ", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
+    );
     const marginPer = await salesBillPage
       .getSearchAndAddMedicineLocator()
       .marginField(1)
-      .innerText()
-    const marginPerValue =
-      await salesBillPage.verifyRowsOnBillSummary('Margin (%)')
-    expect(marginPerValue).toBe(`${marginPer}`)
-  })
+      .innerText();
+    const marginPerValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Margin (%)"
+    );
+    expect(marginPerValue).toBe(`${marginPer}`);
+  });
 
-  test('Verify exact Bill Amount is reflected in bill summary after the medicine is added ', async () => {
+  test("Verify exact Bill Amount is reflected in bill summary after the medicine is added ", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await scrollHorizontally(salesBillPage.page, 2000)
+    );
+    await scrollHorizontally(salesBillPage.page, 2000);
     const itemLevelMrp = await salesBillPage
       .getSearchAndAddMedicineLocator()
       .mrpField(1)
-      .innerText()
-    const billAomuntValue =
-      await salesBillPage.verifyRowsOnBillSummary('Bill Amount')
-    const itemLevelTotalNumber = Number(itemLevelMrp.replace(/[₹,]/g, ''))
+      .innerText();
+    const billAomuntValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Bill Amount"
+    );
+    const itemLevelTotalNumber = Number(itemLevelMrp.replace(/[₹,]/g, ""));
     const formattedItemLevelMrp = new Intl.NumberFormat().format(
       itemLevelTotalNumber
-    )
-    expect(billAomuntValue).toBe(`₹${formattedItemLevelMrp}.00`)
-  })
+    );
+    expect(billAomuntValue).toBe(`₹${formattedItemLevelMrp}.00`);
+  });
 
-  test('Verify Exact Quantity is reflected in Bill Summary after the medicine is added ', async () => {
+  test("Verify Exact Quantity is reflected in Bill Summary after the medicine is added ", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.getSearchAndAddMedicineLocator().qtyInput.press('Enter')
-    const billQtyValue =
-      await salesBillPage.verifyRowsOnBillSummary('Items/Qty')
-    expect(billQtyValue).toContain(`1/1`)
-  })
+    );
+    await salesBillPage
+      .getSearchAndAddMedicineLocator()
+      .qtyInput.press("Enter");
+    const billQtyValue = await salesBillPage.verifyRowsOnBillSummary(
+      "Items/Qty"
+    );
+    expect(billQtyValue).toContain(`1/1`);
+  });
 
   test("Verify user is getting 'Please add a product to view Substitutes' when there is no medicine to Substitute", async () => {
-    await salesBillPage.page.locator('body').press('Alt+s')
+    await salesBillPage.page.locator("body").press("Alt+s");
     await expect(
       salesBillPage.getToastMessageLocators().warnToastMessage
     ).toHaveText(warnMessageList().getSubstituteErrorMessage)
   })
 
-  test('Verify user is able to view Substitute medicine by clicking Alt + S', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
-    //await salesBillPage.add_substitute_medicine();
-  })
+  test("Verify user is able to view Substitute medicine by clicking Alt + S", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    //await page.waitForLoadState("networkidle");
+    await salesBillPage.getFooterLocators().substituteButton.click();
+    await salesBillPage.getSearchAndAddMedicineLocator().medicineList.waitFor({ state: "visible" });
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().medicineList).toBeVisible();
+    await expect(salesBillPage.getSearchAndAddMedicineLocator().search_substitute_medicine).toBeFocused();
+    await salesBillPage.getFooterLocators().exit_button.click();
+  });
 
-  //there is bug in substitute medicine
-  test.skip('Verify user is able to search substitute medicine and add it ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.search_substitute_medicine()
-  })
 
-  test('Verify user is able to select Cash mode and save bill and check payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to search substitute medicine and add it ", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addSubstituteMedicine();
+
+  });
+
+  test("Verify user is able to change batch by clicking on left arrow to substitute", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addSubstituteByBatch();
+
+  });
+
+  test("Verify user is able to search the batch for the medicine to substitute", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addSubstituteByBatch(true);
+  });
+
+
+  test("Verify user can manually change the medicine by clicking on the added medicine and search for another medicine", async ({ request }) => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addSubstituteManually(request, token);
+
+  });
+
+  test("Verify user is able to see selected Item/Qty in footer info bar when medicine is checked", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().checkbox(1).check();
+    await expect(salesBillPage.getFooterLocators().infoBarSelectedItemsQty).toHaveText(`Selected Items/Qty : 1/1`);
+  });
+
+  test("Verify user is able to see Total amount of medicine in footer bar when medicine is checked", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().checkbox(1).check();
+    const totalAmount = await salesBillPage.getFooterLocators().roundedTotal.textContent();
+    await expect(salesBillPage.getFooterLocators().infoBarTotal).toHaveText(`Total :${totalAmount}`);
+  });
+
+  test("Verify user is able to see Exact margin percent in footer info bar when medicine is checked ", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.getSearchAndAddMedicineLocator().checkbox(1).check();
+    const margin = await salesBillPage.getSearchAndAddMedicineLocator().marginField(1).textContent();
+    await expect(salesBillPage.getFooterLocators().infoBarMargin).toHaveText(`Margin(%) :${margin}`);
+
+  });
+
+  test("Verify user is getting the P .id of the medicine added in footer info bar", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    let medicineId = purchaseMedicineResponse.inventoryMedicines[0].medicine.medicineId;
+    await expect(salesBillPage.getFooterLocators().productId).toHaveText(`P. Id :${medicineId}`);
+
+  });
+
+  test("Verify user is getting the HSN no of the medicine added in footer info bar", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    let hsnCode = purchaseMedicineResponse.inventoryMedicines[0].medicine.hsnCode;
+    await expect(salesBillPage.getFooterLocators().hsnCode).toHaveText(`HSN :${hsnCode}`);
+
+  });
+
+  test("Verify user is getting the Manufacturer of the medicine in footer info bar", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    let manufacturerName = purchaseMedicineResponse.inventoryMedicines[0].medicine.manufacturerName;
+    await expect(salesBillPage.getFooterLocators().manufactureName).toHaveText(`MFG :${manufacturerName}`);
+
+  });
+
+  test("Verify user is able to select Cash mode and save bill ", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addAndGetPatient('TestPatientOne');
+    await expect(salesBillPage.getFooterLocators().paymentMode).toHaveValue('CASH');
+    await salesBillPage.addPaymentModeAndSave('CASH');
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getBillSavedSuccessfully);
+
+  });
+
+  test("Verify user is able to select UPI mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await expect(salesBillPage.getFooterLocators().paymentMode).toHaveValue(
-      'CASH'
-    )
-    await salesBillPage.addPaymentModeAndSave('CASH', 'TestPatientOne')
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('UPI', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
 
-  test('Verify user is able to select UPI mode and save bill and check all the payment details', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  });
+
+  test("Verify user is able to select CARD mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'UPI',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('CARD', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
 
-  test('Verify user is able to select CARD mode and save bill and check all the payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  });
+
+  test("Verify user is able to select CHEQUE mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'CARD',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addChequePaymentModeAndSave('CHEQUE', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select CHEQUE mode and save bill and check all the payment details', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select NEFT mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addChequePaymentModeAndSave(
-      'CHEQUE',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addOtherPaymentModeAndSave('NEFT', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
 
-  test('Verify user is able to select NEFT mode and save bill and check all the payment details', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  });
+
+  test("Verify user is able to select RTGS mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addOtherPaymentModeAndSave(
-      'NEFT',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addOtherPaymentModeAndSave('RTGS', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select RTGS mode and save bill and check all the payment details', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select IMPS mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addOtherPaymentModeAndSave(
-      'RTGS',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addOtherPaymentModeAndSave('IMPS', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select IMPS mode and save bill and check all the payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select PAYTM mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addOtherPaymentModeAndSave(
-      'RTGS',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('PAYTM', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select PAYTM mode and save bill and check all the payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select PHONEPE mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'PAYTM',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('PHONEPE', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
 
-  test('Verify user is able to select PHONEPE mode and save bill and check all the payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  });
+
+  test("Verify user is able to select GPAY mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'PHONEPE',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('GPAY', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select GPAY mode and save bill and check all the payment details ', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select MOBIKWIK mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'GPAY',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addRefPaymentModeAndSave('MOBIKWIK', fakerData);
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
+  });
 
-  test('Verify user is able to select MOBIKWIK mode and save bill and check all the payment details', async () => {
-    await salesBillPage.searchAndGetmedicine(
-      getMedicineResponse.medicineNameNospace
-    )
+  test("Verify user is able to select MULTI mode and save bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
     await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addRefPaymentModeAndSave(
-      'MOBIKWIK',
-      'TestPatientOne',
-      fakerData
-    )
-    await salesBillPage.closeTab(2)
-  })
+    await salesBillPage.addPaymentModeAndSave('MULTI');
+    await expect(salesBillPage.getToastMessageLocators().successToastMessage).
+      toHaveText(successMessageList().getBillSavedSuccessfully);
 
-  test('Verify user is able to select MULTI mode and save bill and check all the payment details', async () => {
+  });
+
+
+  test("Verify user is able to get all the Payment mode for Multi-Payment mode", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.addPaymentModeAndSave('MULTI', 'TestPatientOne')
-    await salesBillPage.closeTab(2)
-  })
+    );
+    await salesBillPage.addAndGetPatient("TestPatientOne");
+    await salesBillPage.multiPaymentModes("MULTI");
 
-  //need to discuss
-  test('Verify user is able to select CREDIT mode and save bill and check all the payment details', async () => {
+  });
+
+  test("Verify user is able to add another payment row for multi payment.", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.addAndGetPatient(fakerData.personName)
-    await salesBillPage.addCreditPaymentMode('CREDIT', fakerData)
-    await salesBillPage.closeTab(1)
-  })
+    );
+    await salesBillPage.addAndGetPatient("MultiPaymentPatient");
+    await salesBillPage.addPaymentMode('MULTI');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await page.getByRole('button', { name: 'Add Payment Row +' }).click();
+    const contextMenu = salesBillPage.getSearchAndAddMedicineLocator().medicineList
+    await expect(contextMenu.getByLabel('Payment Mode')).toHaveCount(2);
+    await salesBillPage.getFooterLocators().exit_button.click();
 
-  test('Verify user is able to get all the Payment mode with details for Multi-Payment mode', async () => {
+  });
+
+
+  test("Verify user is able to delete the added another payment mode", async () => {
     await salesBillPage.searchAndGetmedicine(
       getMedicineResponse.medicineNameNospace
-    )
-    await salesBillPage.addAndGetPatient('TestPatientOne')
-    await salesBillPage.multiPaymentModes('MULTI')
-  })
+    );
+    await salesBillPage.addAndGetPatient("MultiPaymentPatient");
+    await salesBillPage.addPaymentMode('MULTI');
+
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await salesBillPage.getPaymentDetailsLocators().addPaymentRowButton.click();
+    const contextMenu = salesBillPage.getSearchAndAddMedicineLocator().medicineList
+    await expect(contextMenu.getByLabel('Payment Mode')).toHaveCount(2);
+    await salesBillPage.getPaymentDetailsLocators().multiPaymentDeleteButton(1).click();
+    await expect(contextMenu.getByLabel('Payment Mode')).toHaveCount(1);
+    await salesBillPage.getFooterLocators().exit_button.click();
+  });
+
+  test("Verify user should not be able to delete the pre-existing by default row. ", async () => {
+    await salesBillPage.searchAndGetmedicine(
+      getMedicineResponse.medicineNameNospace
+    );
+    await salesBillPage.addAndGetPatient("MultiPaymentPatient");
+    await salesBillPage.addPaymentMode('MULTI');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    const contextMenu = salesBillPage.getSearchAndAddMedicineLocator().medicineList
+    await salesBillPage.getPaymentDetailsLocators().multiPaymentDeleteButton(0).click();
+    await expect(contextMenu.getByLabel('Payment Mode')).toHaveCount(1);
+    await salesBillPage.getFooterLocators().exit_button.click();
+  });
+
+  test("Verify user is getting 'Insufficient amount entered.' when user tries to save bill less than total bill.", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addAndGetPatient("MultiPaymentPatient");
+    await salesBillPage.addPaymentMode('MULTI');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await salesBillPage.getPaymentDetailsLocators().multipaymentSaveButton.click();
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getMultiPaymentAmounttErrorMessage)
+    await salesBillPage.getFooterLocators().exit_button.click();
+  });
+
+  test("Verify user is getting 'Please enter a valid payment reference id.' if ref id is kept blank while saving the bill", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addAndGetPatient("MultiPaymentPatient");
+    const reqAmount = await salesBillPage.addPaymentMode('MULTI');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await salesBillPage.addMultiPaymentMode(reqAmount, 'CARD');
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).
+      toHaveText(salesErrorToastMsgList().getMultipaymentRefIdErrorMessage)
+    await salesBillPage.getFooterLocators().exit_button.click();
+  });
+
+
+  test("Verify user is getting 'Patient name is mandatory for CREDIT sales.' for credit mode payment", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addPaymentMode('CREDIT');
+    await salesBillPage.getFooterLocators().saveBill.click({ force: true });
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).toHaveText
+      (salesErrorToastMsgList().getPatientRequiredCreditErrorMessage);
+  });
+
+  test("Verify user is getting 'Please add credit limit first..' for credit mode payment when user tries to save it.", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    let purchaseBatchNo = purchaseMedicineResponse.inventoryMedicines[0].batch.batchNumber;
+    await salesBillPage.getPurchasedBatchNo(purchaseBatchNo);
+    await salesBillPage.addPaymentMode('CREDIT');
+    await salesBillPage.addAndGetPatient(fakerData.patient);
+    await salesBillPage.getToastMessageLocators().successToastMessage.waitFor({ state: "hidden" });
+    await salesBillPage.getFooterLocators().saveBill.hover();
+    await salesBillPage.getFooterLocators().saveBill.press('ControlOrMeta+s')
+    await expect(salesBillPage.getToastMessageLocators().errorToastMessage).toHaveText
+      (salesErrorToastMsgList().getCreditErrorMessage);
+    await salesBillPage.getToastMessageLocators().errorToastMessage.waitFor({ state: 'hidden' });
+    await salesBillPage.getFooterLocators().exit_button.click();
+
+  });
+
+  test("Verify user is able to select CREDIT mode and save bill and check all the payment details", async () => {
+    await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+    await salesBillPage.addAndGetPatient(fakerData.patient);
+    await salesBillPage.addCreditPaymentMode('CREDIT', successMessageList().getPatientUpdatedMessage);
+    await salesBillPage.closeTab(1);
+  });
+
 
   test('Verify functionality of Upload Prescription', async () => {
     const patientName = fakerData.distributor
@@ -1946,11 +2265,11 @@ test.describe('Verify Sales Bill data', () => {
       salesBillPage.getConfigLocator().configSalesMedicineGridRow3
     ).toBeVisible()
   })
-  
+
   test("verify sms balance is displayed in footer", async () => {
     await expect(
-        page.getByTestId(salesBillFooterSelectors.SMS_BALANCE)
-        ).toBeVisible();
+      page.getByTestId(salesBillFooterSelectors.SMS_BALANCE)
+    ).toBeVisible();
   });
 
   test("Verify invoice input field disable when new medicine is added", async () => {
@@ -2245,7 +2564,7 @@ test.describe('Verify Sales Bill data', () => {
       .medicine_details.click()
     await page.keyboard.press('Enter')
     await salesBillPage.verifyColurAndReturnArrowSymbol()
-    await salesBillPage.getSalesActorLocator().patient_input.fill(fakerUtils().personName)
+    await salesBillPage.getSalesActorLocator().patientInput.fill(fakerUtils().personName)
     await salesBillPage.getPatientProfileLocators().salesPatientAddButton.click()
     await page.keyboard.press('Enter')
     await page.waitForLoadState('networkidle')

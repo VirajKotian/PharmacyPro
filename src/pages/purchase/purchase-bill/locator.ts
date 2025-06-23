@@ -41,7 +41,10 @@ export const searchAndAddMedicine = {
   MANUFACTURER_NAME:
     '[class*="PurchaseProductGrid_medicine-grid-infobar-inner-container__s5Yi5 PurchaseProductGrid_mfg"]',
   NEW_MEDICINE_SEARCH: '//input[@id="add_product_name"]',
-  CURRENT_STOCK: '//input[@name="addProductCurrentStock"]'
+  CURRENT_STOCK: '//input[@name="addProductCurrentStock"]',
+  ROWLOCATOR: `//div[@class='ag-center-cols-container']`,
+  BARCODE: '[col-id="barcode"]',
+  SOURCE_PRODUCT_FIELD:'[col-id="medicineNameSrc"]'
 }
 
 export const batchSelectors = {
@@ -114,6 +117,15 @@ export const toastMessageSelector = {
   TOAST_SUCCESS_MESSAGE: "//img[@alt='success']//parent::div"
 }
 
+export const billSummarySelectors = {
+  BILL_SUMMARY_CONTAINER: '//div[text()="Bill Summary"]/parent::div',
+  EXPIRY_ALERT_IMAGE: 'img[alt = ad1]',
+  //BILL_DETAIL_BUTTON: 'sales-medicine-grid-show-details-button',
+  MORE_DETAILS_BUTTON: 'Alt F More Details',
+  LESS_DETAILS_BUTTON: 'Alt F Less Details'
+
+}
+
 export const distributorSelectors = {
   SEARCH_HERE: 'Search here...',
   DISTRIBUTOR: 'Enter Distributor',
@@ -154,4 +166,5 @@ export const distributorSelectors = {
 export const BillSummarySelector = {
   BILL_SUMMARY_FIELDS_AND_VALUES:
     '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]'
+
 }

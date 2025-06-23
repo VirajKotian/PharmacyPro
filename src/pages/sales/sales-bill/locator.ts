@@ -16,7 +16,10 @@ export const searchAndAddMedicine = {
   MRP: '[col-id="mrp"]',
   BARCODE: '[col-id="barcode"]',
   EXPIRY: '[col-id="batchExpiry"]',
+  DISCOUNT_PERCENT: '[col-id="discPer"]',
   GST: '[col-id="gstPer"]',
+  SELLING_PRICE: '[col-id="discountedSellingRate"]',
+  LOOSE: '[col-id="loose"]',
   COLUMN_HEADER: '.ag-header-cell-label',
   COLUMN_CHECKBOX: '[type="checkbox"]',
   COLUMN_BUTTON: 'Alt O Columns',
@@ -34,6 +37,8 @@ export const searchAndAddMedicine = {
   RETURN_ARROW_SYMBOL: 'sales-medicine-grid-return-icon-1',
   SELECTED_MEDICINE_FIRST_ROW: 'sales-medicine-grid-row-2',
   SALES_MEDICINE_AUTOCOMPLETE: 'sales-medicine-autocomplete',
+  CHECKBOX: '[col-id="checked"] input[type = "checkbox"]',
+  SR_NO: '[col-id="custom_sr_no"]',
   ORDER_LIST: '[class="ag-center-cols-container"] [role="row"]',
   ORDER_LIST_COLUMN: (columnName: string) => `[col-id=${columnName}]`,
   QUANTITY_INPUT: "[col-id='quantity']",
@@ -50,7 +55,8 @@ export const addBatchAutoComplete = {
 
 export const salesBatchSelect = {
   BATCH_SELECT_CONTAINER: 'sales-batch-select-container',
-  BATCH_SELECT_SEARCH_TABLE: 'sales-batch-select-search-table'
+  BATCH_SELECT_SEARCH_TABLE: 'sales-batch-select-search-table',
+  SUBSTITUTE_BATCH_SEARCH: 'Search Batch Here...'
 }
 export const salesGridLocator = {
   SALES_MEDICINE_GRID: 'sales-medicine-grid',
@@ -253,7 +259,13 @@ export const paymentDetails = {
   PAYMENT_MODE_AMOUNT: '[col-id="payment_mode_amount"]',
   SALES_ORDER_PAYMENT_MODE: '[col-id="payment_mode"]',
   SALES_ORDER_REFERENCE_PAYMENT_ID: '[col-id="payment_ref_id"]',
-  PATIENT_CONTACT_NUMBER: '#sales_edit_patient_number'
+  PATIENT_CONTACT_NUMBER: '#sales_edit_patient_number',
+  AMOUNT_RECIEVED: 'Amount',
+  CREDIT_LIMIT: 'Credit Lmt ₹',
+  PROCESS_PAYMENT_SAVE_BUTTON: "Process Payments Ctrl S",
+  MULTIPAYMENT_DELETE_BUTTON: (index) => `#row_item_delete_${index}`,
+  ADD_PAYMENT_ROW_BUTTON: 'Add Payment Row +'
+
 }
 
 export const patientProfileSelector = {
@@ -314,17 +326,27 @@ export const prescriptionSelectors = {
 }
 
 export const footerSelectors = {
-  EXTRA_DISCOUNT: '#sales_additional_discount',
-  DISCOUNT_PERCENT: '#sales_discount',
+
+  EXTRA_DISCOUNT: "#sales_additional_discount",
+  DISCOUNT_PERCENT: "#sales_discount",
   EXIT_BUTTON: '//img[@alt="exit"]',
+  BATCH_HASH_IMAGE: '[alt="hash-no-batch"]',
+  SUBSTITUTE_BUTTON: 'sales-medicine-grid-substitutes-button',
   RETURN_BUTTON: 'sales-medicine-grid-return-button',
   DELETE_BUTTON: "//button[text()='Delete']",
   CLOSE_TAB: '//img[@alt="close"]',
   PAYMENT_MODE: '[id="payment-modes-select"]',
-  SAVEBILL: '[id="sales_save_bill"]',
+  SAVEBILL: 'sales-save-bill-button',
   REFERENCE_PAYMENT_ID: '[id="payment-ref-id"]',
   LISTBOX: '[role="listbox"] [role = "option"]',
-  ROUNDED_TOTAL: "//div[text()='Total']/following-sibling::div"
+  ROUNDED_TOTAL: "//div[text()='Total']/following-sibling::div",
+  PRODUCT_ID: 'sales-medicine-grid-product-id',
+  HSN_CODE: 'sales-medicine-grid-hsn',
+  MFG_NAME: 'sales-medicine-grid-mfg',
+  INFOBAR_SELECTED_ITEM_QTY: 'sales-medicine-grid-infobar-checked-details-inner-container-for-selected-items-qty',
+  INFOBAR_MARGIN: 'sales-medicine-grid-checked-margin',
+  INFOBAR_TOTAL: 'sales-medicine-grid-infobar-checked-details-inner-container-for-checked-items-total',
+
 }
 
 export const doctorLocator = {

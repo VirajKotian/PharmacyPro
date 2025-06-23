@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker'
 import { fakerUtils } from '../utils/faker'
 
 const expiryDate = new Date()
-expiryDate.setDate(expiryDate.getDate() + 30)
+expiryDate.setDate(expiryDate.getDate() + 90)
 const fakerData = fakerUtils()
 
 const costPrice = parseInt(faker.string.numeric(2))

@@ -41,12 +41,12 @@ import {
   addServiceItemSelectors,
   patientselectors,
   prescriptionSelectors,
-  doctorLocator, 
+  doctorLocator,
   searchSubstitueAutoComplete
 } from './locator'
 import {
   searchMessage,
-  successMessageList, 
+  successMessageList,
   maximumDiscount
 } from '../../../constants/test-constant'
 import { fakerUtils } from '../../../utils/faker'
@@ -123,10 +123,14 @@ export class SalesBillPage {
         .nth(1),
       barCodeField: index =>
         this.page.locator(searchAndAddMedicine.BARCODE).nth(index),
+      discountPercentfield: (index) => this.page.locator(searchAndAddMedicine.DISCOUNT_PERCENT).nth(index),
+      discountPercentinput: this.page.locator(searchAndAddMedicine.DISCOUNT_PERCENT).locator("input").nth(1),
       expiryDateField: index =>
         this.page.locator(searchAndAddMedicine.EXPIRY).nth(index),
       mrpField: index => this.page.locator(searchAndAddMedicine.MRP).nth(index),
       gstField: index => this.page.locator(searchAndAddMedicine.GST).nth(index),
+      sellingPriceField: (index) => this.page.locator(searchAndAddMedicine.SELLING_PRICE).nth(index),
+      looseField: (index) => this.page.locator(searchAndAddMedicine.LOOSE).nth(index),
       column_checkbox: this.page.locator(searchAndAddMedicine.COLUMN_CHECKBOX),
       select_all: this.page
         .locator(searchAndAddMedicine.COLUMN_CHECKBOX)
@@ -167,6 +171,8 @@ export class SalesBillPage {
       sales_medicine_autocomplete: this.page.getByTestId(
         searchAndAddMedicine.SALES_MEDICINE_AUTOCOMPLETE
       ),
+      checkbox: (index) => this.page.locator(searchAndAddMedicine.CHECKBOX).nth(index),
+      srNo: this.page.locator(searchAndAddMedicine.SR_NO),
       orderList: this.page.locator(searchAndAddMedicine.ORDER_LIST),
       looseInput: this.page.locator(
         searchAndAddMedicine.LOOSE_INPUT
@@ -228,6 +234,9 @@ export class SalesBillPage {
         name: paymentDetails.IFSC_CODE
       }),
       multiPaymentMode: this.page.locator(paymentDetails.MULTI_PAYMENT_MODE),
+      amountRecieved: this.page.getByRole("textbox", { name: paymentDetails.AMOUNT_RECIEVED }),
+      multipaymentSaveButton: this.page.getByRole('button', { name: paymentDetails.PROCESS_PAYMENT_SAVE_BUTTON }),
+      creditlimit: this.page.getByRole('textbox', { name: paymentDetails.CREDIT_LIMIT }),
       viewPaymentModes: this.page.locator(paymentDetails.VIEW_PAYMENT_MODES),
       salesOrderPaymentMode: this.page.locator(
         paymentDetails.SALES_ORDER_PAYMENT_MODE
@@ -237,7 +246,9 @@ export class SalesBillPage {
       ),
       patientContactNumber: this.page.locator(
         paymentDetails.PATIENT_CONTACT_NUMBER
-      )
+      ),
+      multiPaymentDeleteButton: (index) => this.page.locator(paymentDetails.MULTIPAYMENT_DELETE_BUTTON(index)),
+      addPaymentRowButton: this.page.getByRole('button', { name: paymentDetails.ADD_PAYMENT_ROW_BUTTON })
     }
   }
 
@@ -262,14 +273,23 @@ export class SalesBillPage {
       exit_button: this.page.locator(footerSelectors.EXIT_BUTTON),
       close_tab: this.page.locator(footerSelectors.CLOSE_TAB),
       paymentMode: this.page.locator(footerSelectors.PAYMENT_MODE),
-      saveBill: this.page.locator(footerSelectors.SAVEBILL),
+      saveBill: this.page.getByTestId(footerSelectors.SAVEBILL),
       refPaymentId: this.page.locator(footerSelectors.REFERENCE_PAYMENT_ID),
       listbox: this.page.locator(footerSelectors.LISTBOX),
       extraDiscount: this.page.locator(footerSelectors.EXTRA_DISCOUNT),
-      billLevelDiscountPercent: this.page.locator(
-        footerSelectors.DISCOUNT_PERCENT
-      ),
-      roundedTotal: this.page.locator(footerSelectors.ROUNDED_TOTAL)
+      billLevelDiscountPercent: this.page.locator(footerSelectors.DISCOUNT_PERCENT),
+      roundedTotal: this.page.locator(footerSelectors.ROUNDED_TOTAL),
+      hashImage: this.page.locator(footerSelectors.BATCH_HASH_IMAGE),
+      substituteButton: this.page.getByTestId(footerSelectors.SUBSTITUTE_BUTTON),
+      productId: this.page.locator(footerSelectors.PRODUCT_ID),
+      hsnCode: this.page.locator(footerSelectors.HSN_CODE),
+      manufactureName: this.page.locator(footerSelectors.MFG_NAME),
+      infoBarSelectedItemsQty: this.page.getByTestId(footerSelectors.INFOBAR_SELECTED_ITEM_QTY),
+      infoBarMargin: this.page.getByTestId(footerSelectors.INFOBAR_MARGIN),
+      infoBarTotal: this.page.getByTestId(footerSelectors.INFOBAR_TOTAL),
+
+
+
     }
   }
 
@@ -291,7 +311,9 @@ export class SalesBillPage {
       ),
       batchSelectSearchTableGrid: this.page
         .getByTestId(salesBatchSelect.BATCH_SELECT_SEARCH_TABLE)
-        .getByRole('grid')
+        .getByRole('grid'),
+      substituteBatchSearch: this.page.getByPlaceholder(
+        salesBatchSelect.SUBSTITUTE_BATCH_SEARCH)
     }
   }
 
@@ -840,86 +862,86 @@ export class SalesBillPage {
   }
 
   async getSalesDefaultColumn() {
-    await this.getSearchAndAddMedicineLocator().searchField.click()
+    await this.getSearchAndAddMedicineLocator().searchField.click();
     const initialColumns =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts()
-    await scrollHorizontally(this.page, 2000)
-    await this.page.waitForLoadState('domcontentloaded')
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
     const columnsAfterScroll =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts()
-    const allColumns = [...initialColumns, ...columnsAfterScroll]
-    const clean = arr =>
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
       arr
         .filter(Boolean)
-        .map(col => col.trim())
-        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
     // console.log(new Set(clean(allColumns)));
     expect(new Set(clean(allColumns))).toEqual(
       new Set(clean(salesColumns.defaultColumns))
-    )
+    );
   }
 
   async verifySelectAllFunctionality() {
-    await this.getSearchAndAddMedicineLocator().column_button.click()
+    await this.getSearchAndAddMedicineLocator().column_button.click();
     await this.getSearchAndAddMedicineLocator().select_all.waitFor({
-      state: 'attached'
-    })
-    await this.getSearchAndAddMedicineLocator().select_all.check()
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
     for (let i = 0; i < salesColumns.columnOptions.length; i++) {
       const checkboxLocator =
-        this.getSearchAndAddMedicineLocator().column_checkbox.nth(i + 1)
+        this.getSearchAndAddMedicineLocator().column_checkbox.nth(i + 1);
       if (
         salesColumns.uncheckedColumns.includes(salesColumns.columnOptions[i])
       ) {
-        await expect(checkboxLocator).toBeChecked()
+        await expect(checkboxLocator).toBeChecked();
       }
     }
-    await this.page.keyboard.press('Escape')
-    await this.getSearchAndAddMedicineLocator().source_product_search.hover()
+    await this.page.keyboard.press("Escape");
+    await this.getSearchAndAddMedicineLocator().source_product_search.hover();
     const initialColumns =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts()
-    await scrollHorizontally(this.page, 2000)
-    await this.page.waitForLoadState('domcontentloaded')
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
     const columnsAfterScroll =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts() // Combine the initial and after-scroll columns (deduplicate if needed)
-    const allColumns = [...initialColumns, ...columnsAfterScroll]
-    const clean = arr =>
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts(); // Combine the initial and after-scroll columns (deduplicate if needed)
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
       arr
         .filter(Boolean)
-        .map(col => col.trim())
-        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
     expect(new Set(clean(allColumns))).toEqual(
       new Set(clean(salesColumns.columnOptions))
-    )
+    );
   }
 
   async verifyByDefaultColumns() {
-    await this.getSearchAndAddMedicineLocator().column_button.click()
+    await this.getSearchAndAddMedicineLocator().column_button.click();
     await this.getSearchAndAddMedicineLocator().select_all.waitFor({
-      state: 'attached'
-    })
-    await this.getSearchAndAddMedicineLocator().select_all.check()
-    await this.getSearchAndAddMedicineLocator().select_all.uncheck()
-    await this.page.keyboard.press('Escape')
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
+    await this.getSearchAndAddMedicineLocator().select_all.uncheck();
+    await this.page.keyboard.press("Escape");
     await this.getSearchAndAddMedicineLocator()
       .column_header.last()
-      .waitFor({ state: 'attached' })
+      .waitFor({ state: "attached" });
     const initialColumns =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts()
-    await scrollHorizontally(this.page, 2000)
-    await this.page.waitForLoadState('domcontentloaded')
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts();
+    await scrollHorizontally(this.page, 2000);
+    await this.page.waitForLoadState("domcontentloaded");
     const columnsAfterScroll =
-      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts() // Combine the initial and after-scroll columns (deduplicate if needed)
-    const allColumns = [...initialColumns, ...columnsAfterScroll]
-    const clean = arr =>
+      await this.getSearchAndAddMedicineLocator().column_header.allInnerTexts(); // Combine the initial and after-scroll columns (deduplicate if needed)
+    const allColumns = [...initialColumns, ...columnsAfterScroll];
+    const clean = (arr) =>
       arr
         .filter(Boolean)
-        .map(col => col.trim())
-        .filter(Boolean)
+        .map((col) => col.trim())
+        .filter(Boolean);
     // console.log(new Set(clean(allColumns)));
     expect(new Set(clean(allColumns))).toEqual(
       new Set(clean(salesColumns.byDefaultColumns))
-    )
+    );
   }
 
   async getPurchasedBatchNo(batchNo: any) {
@@ -931,15 +953,15 @@ export class SalesBillPage {
       return (
         response.url().includes(APiEndpoints.BATCH_ID_DETAILS) &&
         response.status() === 200
-      )
-    })
+      );
+    });
     await expect(
       this.getSearchAndAddMedicineLocator().batchField(1)
-    ).toBeVisible()
+    ).toBeVisible();
     await this.getSearchAndAddMedicineLocator()
-      .batchSearchField.getByRole('gridcell', { name: `${batchNo}` })
-      .click()
-    await this.getSearchAndAddMedicineLocator().batchSearchField.press('Enter')
+      .batchSearchField.getByRole("gridcell", { name: `${batchNo}` })
+      .click();
+    await this.getSearchAndAddMedicineLocator().batchSearchField.press("Enter");
   }
 
   async verifyAddButton() {
@@ -1923,242 +1945,296 @@ export class SalesBillPage {
   }
 
   async getGstColumn() {
-    await this.getSearchAndAddMedicineLocator().column_button.click()
+    await this.getSearchAndAddMedicineLocator().column_button.click();
     await this.getSearchAndAddMedicineLocator().select_all.waitFor({
-      state: 'attached'
-    })
-    await this.getSearchAndAddMedicineLocator().select_all.check()
-    await this.page.keyboard.press('Escape')
-    await scrollHorizontally(this.page, 2000)
+      state: "attached",
+    });
+    await this.getSearchAndAddMedicineLocator().select_all.check();
+    await this.page.keyboard.press("Escape");
+    await scrollHorizontally(this.page, 2000);
     await expect(
       this.getSearchAndAddMedicineLocator().gstField(1)
-    ).toBeVisible()
+    ).toBeVisible();
   }
 
+
   async salesQuantity(medicineName: string) {
-    await this.page.locator('body').click()
-    await this.page.locator('body').press('Control+m')
+    await this.page.locator("body").click();
+    await this.page.locator("body").press("Control+m");
     await this.getSearchAndAddMedicineLocator().newMedicineSearch.fill(
       medicineName
-    )
+    );
     // await this.page.getByRole('option', { name: `${medicineName}`}).waitFor({state:"visible"})
     await expect(
-      this.page.getByRole('option', { name: `${medicineName}` })
-    ).toBeVisible()
-    await this.page.keyboard.press('Enter')
+      this.page.getByRole("option", { name: `${medicineName}` })
+    ).toBeVisible();
+    await this.page.keyboard.press("Enter");
     await expect(
       this.getSearchAndAddMedicineLocator().newMedicineSearch
-    ).toHaveValue(medicineName)
-    await this.page.keyboard.press('Alt+2')
+    ).toHaveValue(medicineName);
+    await this.page.keyboard.press("Alt+2");
     const quantity =
-      await this.getSearchAndAddMedicineLocator().currentStock.inputValue()
-    await this.getFooterLocators().exit_button.click()
-    return quantity
+      await this.getSearchAndAddMedicineLocator().currentStock.inputValue();
+    await this.getFooterLocators().exit_button.click();
+    return quantity;
   }
 
   async verifyReturnInSalesOrder(patientName: string, paymentMode: string) {
-    await this.getFooterLocators().returnButton.click()
-    await this.addAndGetPatient(patientName)
-    const totalNegativeAmount = await this.addPaymentMode(paymentMode)
-    await expect(totalNegativeAmount).toContain(`-`)
-    await this.getFooterLocators().saveBill.click({ force: true })
+    await this.getFooterLocators().returnButton.click();
+    await this.addAndGetPatient(patientName);
+    const totalNegativeAmount = await this.addPaymentMode(paymentMode);
+    await expect(totalNegativeAmount).toContain(`-`);
+    await this.getFooterLocators().saveBill.click({ force: true });
     await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
+      state: "attached",
+    });
     await expect(
       this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(patientName, totalNegativeAmount)
-    return totalNegativeAmount
+    ).toBeFocused();
+    await this.openPaymentDetailsInSalesOrder(patientName, totalNegativeAmount);
+    return totalNegativeAmount;
+  }
+
+  async openPaymentDetailsInSalesOrder(patientName: string, totalAmt: string) {
+    const todayDate = await getFormattedDate().today;
+    await this.page.locator("body").focus();
+    await this.page.locator('body').press('ControlOrMeta+F1');
+    await expect(this.page.getByTitle('SALES ORDER')).toBeVisible();
+    await this.page.locator('body').press('Alt+r');
+    await this.page.getByRole("gridcell", { name: patientName }).first().click();
+    await this.page.getByRole("gridcell", { name: patientName }).first().press('ControlOrMeta+i');
+    await this.getPaymentDetailsLocators().viewPaymentModesButton.click();
+    await expect(this.page.getByRole('gridcell', { name: todayDate, exact: true })).toBeVisible();
+    await expect(this.getPaymentDetailsLocators().paymentModeAmount).toHaveText(totalAmt.toString());
+
   }
 
   async viewBillSummary() {
-    await this.getSearchAndAddMedicineLocator().salesMedicineContainer.click()
+    await this.getSearchAndAddMedicineLocator().salesMedicineContainer.click();
     await this.getSearchAndAddMedicineLocator().salesMedicineContainer.press(
-      'Alt+f'
-    )
-    //await expect(this.getBillSummaryLocators().billSummaryContainer).toBeHidden();
+      "Alt+f"
+    );
+    await expect(this.getBillSummaryLocators().billSummaryContainer).toBeVisible();
   }
 
   async getTotalAmount() {
-    await expect(this.getSearchAndAddMedicineLocator().qtyInput).toBeFocused()
+    await expect(this.getSearchAndAddMedicineLocator().qtyInput).toBeFocused();
     const totalAmount =
-      await this.getFooterLocators().roundedTotal.textContent()
-    const reqAmount = totalAmount!.replace(/[₹,]/g, '').trim()
-    return reqAmount
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    return reqAmount;
   }
 
   async purchaseMultipleMedicine(request: APIRequestContext, token) {
-    const getMedicineResponse = await getRandomAvailableMedicine(request, token)
+    const getMedicineResponse = await getRandomAvailableMedicine(
+      request,
+      token
+    );
     const distributorDetailsResponse = await getDistributorDetails(
       request,
       token
-    )
+    );
     const purchaseMedicineResponse = await purchaseMedicine(
       request,
       token,
       getMedicineResponse.medicineId,
       distributorDetailsResponse.distributorId
-    )
+    );
     return {
       medicine: getMedicineResponse,
-      purchase: purchaseMedicineResponse
-    }
+      purchase: purchaseMedicineResponse,
+    };
   }
 
   async verifyRowsOnBillSummary(rowName: string) {
     const billsummay =
-      await this.getBillSummaryLocators().billSummaryContainer.innerText()
+      await this.getBillSummaryLocators().billSummaryContainer.innerText();
     const billsummayfields = billsummay
-      .split('\n')
-      .map(line => line.trim())
-      .filter(Boolean)
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
     // Find index of "Extra Discount"
-    const rowIndex = billsummayfields.findIndex(item => item === rowName)
-    expect(rowIndex).not.toBe(-1) // Ensure the label exists
-    const rowValue = billsummayfields[rowIndex + 1]
-    return rowValue
+    const rowIndex = billsummayfields.findIndex((item) => item === rowName);
+    expect(rowIndex).not.toBe(-1); // Ensure the label exists
+    const rowValue = billsummayfields[rowIndex + 1];
+    return rowValue;
   }
 
   async verifyExtraDiscountOnTotal(fakerData: any, totalAmt: string) {
     await this.page.waitForSelector(footerSelectors.EXTRA_DISCOUNT, {
-      state: 'visible'
-    })
-    await this.getFooterLocators().extraDiscount.click()
+      state: "visible",
+    });
+    await this.getFooterLocators().extraDiscount.click();
     await this.getFooterLocators().extraDiscount.fill(
       fakerData.discount.toString()
-    )
-    await this.page.keyboard.press('Tab')
+    );
+    await this.page.keyboard.press("Tab");
     const discountedTotal =
-      parseFloat(totalAmt) - parseFloat(fakerData.discount)
+      parseFloat(totalAmt) - parseFloat(fakerData.discount);
     const totalAmount =
-      await this.getFooterLocators().roundedTotal.textContent()
-    const reqAmount = totalAmount!.replace(/[₹,]/g, '').trim()
-    await expect(reqAmount).toEqual(discountedTotal.toFixed(2))
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    await expect(reqAmount).toEqual(discountedTotal.toFixed(2));
   }
 
   async verifySumOfTwoMedicinesTotal(
     request: APIRequestContext,
     token: string
   ) {
-    const firstTotalAmt = await this.getTotalAmount()
-    await this.getSearchAndAddMedicineLocator().qtyInput.fill('0')
+    const firstTotalAmt = await this.getTotalAmount();
+    await this.getSearchAndAddMedicineLocator().qtyInput.fill("0");
     // console.log("First medicine total amount:", firstTotalAmt);
     const { medicine: medicineOne } = await this.purchaseMultipleMedicine(
       request,
       token
-    )
-    await this.searchAndGetmedicine(medicineOne.medicineNameNospace)
-    const secondTotalAmt = await this.getTotalAmount()
-    await this.getSearchAndAddMedicineLocator().qtyField(1).click()
-    await this.getSearchAndAddMedicineLocator().qtyInput.fill('1')
-    await this.getSearchAndAddMedicineLocator().qtyInput.press('Enter')
-    await this.getSearchAndAddMedicineLocator().searchField.click()
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    console.log('Second medicine total amount:', secondTotalAmt)
-    const exactTotalAmt = parseFloat(firstTotalAmt) + parseFloat(secondTotalAmt)
-    // console.log("Calculated sum of all three totals:", exactTotalAmt.toFixed(2));
-    const totalAmount =
-      await this.getFooterLocators().roundedTotal.textContent()
-    const reqAmount = totalAmount!.replace(/[₹,]/g, '').trim()
-    // console.log("Actual total amount from UI:", reqAmount);
-    await expect(reqAmount).toEqual(exactTotalAmt.toFixed(2))
+    );
+    await this.searchAndGetmedicine(medicineOne.medicineNameNospace);
+    const secondTotalAmt = await this.getTotalAmount();
+    await this.getSearchAndAddMedicineLocator().qtyField(1).click();
+    await this.getSearchAndAddMedicineLocator().qtyInput.fill("1");
+    await this.getSearchAndAddMedicineLocator().qtyInput.press("Enter");
+    await this.getSearchAndAddMedicineLocator().searchField.click();
+    await expect(this.getSearchAndAddMedicineLocator().searchProduct).toBeFocused();
+    const exactTotalAmt = parseFloat(firstTotalAmt) + parseFloat(secondTotalAmt);
+    const totalAmount = await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, '').trim();
+    await expect(reqAmount).toEqual(exactTotalAmt.toFixed(2));
   }
 
   async verifyDeletedMedicineInBillSummary() {
-    await this.getSearchAndAddMedicineLocator().searchField.click()
-    await this.page.keyboard.press('ArrowDown')
-    await this.page.keyboard.press('Delete')
+    await this.getSearchAndAddMedicineLocator().searchField.click();
+    await this.page.keyboard.press("ArrowDown");
+    await this.page.keyboard.press("Delete");
     await expect(
       this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
+    ).toBeFocused();
     await expect(await this.getFooterLocators().roundedTotal).toHaveText(
-      '₹0.00',
+      "₹0.00",
       { timeout: 10000 }
-    )
+    );
     const totalAmount =
-      await this.getFooterLocators().roundedTotal.textContent()
-    await expect(totalAmount).toEqual('₹0.00')
+      await this.getFooterLocators().roundedTotal.textContent();
+    await expect(totalAmount).toEqual("₹0.00");
     const billsummay =
-      await this.getBillSummaryLocators().billSummaryContainer.innerText()
+      await this.getBillSummaryLocators().billSummaryContainer.innerText();
     const billsummayfields = billsummay
-      .split('\n')
-      .map(line => line.trim())
-      .filter(Boolean)
-    expect(new Set(billsummayfields)).toEqual(new Set(billSummary))
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(new Set(billsummayfields)).toEqual(new Set(billSummary));
   }
 
   async verifyDiscountpercentInBillSummary(fakerData: any) {
     const originalTotalElement =
-      await this.getFooterLocators().roundedTotal.textContent()
+      await this.getFooterLocators().roundedTotal.textContent();
     const originalTotal = parseFloat(
-      originalTotalElement!.replace(/[₹,]/g, '').trim()
-    )
-    await this.getFooterLocators().billLevelDiscountPercent.click()
+      originalTotalElement!.replace(/[₹,]/g, "").trim()
+    );
+    await this.getFooterLocators().billLevelDiscountPercent.click();
     await this.getFooterLocators().billLevelDiscountPercent.fill(
       fakerData.discountPercent.toFixed(2)
-    )
-    await this.getFooterLocators().billLevelDiscountPercent.press('Enter')
+    );
+    await this.getFooterLocators().billLevelDiscountPercent.press("Enter");
     const discountedTotalElement =
-      await this.getFooterLocators().roundedTotal.textContent()
+      await this.getFooterLocators().roundedTotal.textContent();
     const discountedTotal = parseFloat(
-      discountedTotalElement!.replace(/[₹,]/g, '').trim()
-    )
-    const discountPercent = parseFloat(fakerData.discountPercent.toFixed(2))
-    const discountAmount = originalTotal * (discountPercent / 100)
-    const expectedTotal = originalTotal - discountAmount
-    expect(discountedTotal).toEqual(Math.round(expectedTotal))
+      discountedTotalElement!.replace(/[₹,]/g, "").trim()
+    );
+    const discountPercent = parseFloat(fakerData.discountPercent.toFixed(2));
+    const discountAmount = originalTotal * (discountPercent / 100);
+    const expectedTotal = originalTotal - discountAmount;
+    expect(discountedTotal).toEqual(Math.round(expectedTotal));
   }
 
-  async add_substitute_medicine() {
-    await this.page
-      .getByTestId('sales-medicine-grid-substitutes-button')
-      .click()
-    await this.page.waitForResponse(
-      resp =>
-        resp.url().includes(APiEndpoints.SUBSTITUTE_DETAILS) &&
-        resp.status() === 200
-    )
-    await this.page.locator('body').press('Escape')
-  }
-  async search_substitute_medicine() {
-    await this.add_substitute_medicine()
-    await this.getSearchAndAddMedicineLocator().search_substitute_medicine.fill(
-      '###'
-    )
+
+  async substituteMedicineResponse() {
+    await this.getFooterLocators().substituteButton.click();
+    await this.getSearchAndAddMedicineLocator().medicineList.waitFor({ state: "visible" });
+    const substituteResponse = await this.page.waitForResponse(response =>
+      response.url().includes(APiEndpoints.SUBSTITUTE_DETAILS) &&
+      response.status() === 200
+    );
+    const substituteMedicineData = await substituteResponse.json();
+    const result = substituteMedicineData.result;
+    return result;
   }
 
-  async addAndGetPatient(PatientName: string) {
-    //please add patient without space eg: PatientOne
+  async addSubstituteMedicine() {
+    const result = await this.substituteMedicineResponse();
+    if (result?.substitute && result.substitute.length > 0) {
+      await expect(this.getSearchAndAddMedicineLocator().first_highlighted_product).toBeVisible();
+      const substituteMedicineName = await this.getSearchAndAddMedicineLocator().added_product.nth(0).textContent();
+      await this.getFooterLocators().hashImage.waitFor({ state: "visible" });
+      await this.getSearchAndAddMedicineLocator().medicineList.press("Enter");
+      await this.getSearchAndAddMedicineLocator().added_product.click();
+      await expect(this.getSearchAndAddMedicineLocator().product_name).toHaveValue(substituteMedicineName!);
+    }
+    else {
+      await this.page.waitForLoadState("load");
+      await this.getFooterLocators().exit_button.click()
+    }
+  }
+
+  async addSubstituteByBatch(search: boolean = false) {
+    const result = await this.substituteMedicineResponse();
+    if (result?.substitute && result.substitute.length > 0) {
+      await expect(this.getSearchAndAddMedicineLocator().first_highlighted_product).toBeVisible();
+      await this.getFooterLocators().hashImage.waitFor({ state: "visible" });
+
+      await expect(this.getSearchAndAddMedicineLocator().batchField(1)).toContainText('AUTO');
+      await this.getSearchAndAddMedicineLocator().medicineList.press('ArrowRight');
+      await expect(this.getSalesBatchSelectLocator().substituteBatchSearch).toBeFocused();
+      const batchNo = await this.getSearchAndAddMedicineLocator().batchField(1).textContent();
+      if (search) {
+        await this.getSalesBatchSelectLocator().substituteBatchSearch.fill(batchNo!);
+      }
+      await this.getSearchAndAddMedicineLocator().medicineList.press('Enter');
+      await this.getSearchAndAddMedicineLocator().added_product.click();
+      await expect(this.getSearchAndAddMedicineLocator().batchField(1)).toHaveText(batchNo!);
+    }
+    else {
+      await this.page.waitForLoadState("load");
+      await this.getFooterLocators().exit_button.click()
+    }
+  }
+
+  async fillRequiredQuantity(quantity: any) {
+    await this.getSearchAndAddMedicineLocator().qtyField(1).click();
+    await this.getSearchAndAddMedicineLocator().qtyInput.fill(quantity);
+    await this.getSearchAndAddMedicineLocator().qtyInput.press('Enter');
+  }
+
+
+  async addSubstituteManually(request: APIRequestContext, token: string) {
+    const { medicine: medicineOne } = await this.purchaseMultipleMedicine(request, token);
+    await this.getSearchAndAddMedicineLocator().added_product.click();
+    await this.getSearchAndAddMedicineLocator().product_name.fill(medicineOne.medicineNameNospace);
+    await expect(this.getSearchAndAddMedicineLocator().medicineList).toBeVisible();
+    await expect(this.getSearchAndAddMedicineLocator().first_highlighted_product).toBeVisible();
+    await this.getSearchAndAddMedicineLocator().medicine_details.click();
+    await this.getSearchAndAddMedicineLocator().medicineList.press("Enter")
+    await this.getSearchAndAddMedicineLocator().added_product.click();
+    await expect(this.getSearchAndAddMedicineLocator().product_name).toHaveValue(medicineOne.medicineNameDetailed);
+  }
+
+  async addAndGetPatient(PatientName: string) { //please add patient without space eg: PatientOne
     await this.page.waitForLoadState('load')
-    await this.getPatientLocators().patientSearch.click()
-    await this.getPatientLocators().patientSearch.fill(PatientName)
-    const PatientResponse = await this.page.waitForResponse(
-      response =>
-        response
-          .url()
-          .includes(
-            `/service/protected/v0/patient/search?query=${PatientName}`
-          ) && response.status() === 200
-    )
-    const PatientResponseData = await PatientResponse.json()
+    await this.getPatientLocators().patientSearch.click();
+    await this.getPatientLocators().patientSearch.fill(PatientName);
+    const PatientResponse = await this.page.waitForResponse((response) =>
+      response.url().includes(`/service/protected/v0/patient/search?query=${PatientName}`) && response.status() === 200
+    );
+    const PatientResponseData = await PatientResponse.json();
     if (PatientResponseData.result.count > 0) {
-      await this.getPatientLocators()
-        .progressBar(0)
-        .waitFor({ state: 'visible' })
-      await this.getPatientLocators().firstAddedPatient.click()
-      await this.page.keyboard.press('Enter')
-    } else if (PatientResponseData.result.count === 0) {
-      await this.getPatientLocators().addPatientLogo.waitFor({
-        state: 'visible'
-      })
-      await this.page.keyboard.press('Enter')
-      await this.page.keyboard.press('Control+S')
-      await this.getToastMessageLocators().successToastMessage.waitFor({
-        state: 'hidden'
-      })
+      await this.getPatientLocators().progressBar(0).waitFor({ state: "visible" });
+      await this.getPatientLocators().firstAddedPatient.click();
+      await this.page.keyboard.press("Enter");
+    }
+    else if (PatientResponseData.result.count === 0) {
+      await this.getPatientLocators().addPatientLogo.waitFor({ state: 'visible' });
+      await this.page.keyboard.press("Enter");
+      await this.page.keyboard.press('Control+S');
+      await this.getToastMessageLocators().successToastMessage.waitFor({ state: "hidden" });
     }
   }
 
@@ -2656,216 +2732,108 @@ export class SalesBillPage {
   }
 
   async addPaymentMode(paymentMode: string) {
-    await this.getFooterLocators().paymentMode.click()
-    await this.page.getByRole('option', { name: paymentMode }).click()
-    await expect(this.getFooterLocators().paymentMode).toHaveValue(paymentMode)
+    await this.getFooterLocators().paymentMode.click();
+    await this.page.getByRole("option", { name: paymentMode }).click();
+    await expect(this.getFooterLocators().paymentMode).toHaveValue(paymentMode);
     const totalAmount =
-      await this.getFooterLocators().roundedTotal.textContent()
-    const reqAmount = totalAmount!.replace(/[₹,]/g, '').trim()
-    return reqAmount
+      await this.getFooterLocators().roundedTotal.textContent();
+    const reqAmount = totalAmount!.replace(/[₹,]/g, "").trim();
+    return reqAmount;
   }
 
-  async addPaymentModeAndSave(paymentMode: string, PatientName: string) {
-    const reqAmount = await this.addPaymentMode(paymentMode)
-    await this.getFooterLocators().saveBill.click({ force: true })
-    if (paymentMode === 'MULTI') {
-      await this.page
-        .getByRole('textbox', { name: 'Cash Received' })
-        .fill(reqAmount)
-      await this.page.keyboard.press('Enter')
-      await this.page
-        .getByRole('button', { name: 'Process Payments Ctrl S' })
-        .click()
+  async addPaymentModeAndSave(paymentMode: string) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().saveBill.click({ force: true });
+    if (paymentMode === "MULTI") {
+      await this.getPaymentDetailsLocators().amountRecieved.fill(reqAmount);
+      await this.page.keyboard.press("Enter");
+      await this.getPaymentDetailsLocators().multipaymentSaveButton.click();
     }
-    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount)
-    if (paymentMode === 'MULTI') {
-      await expect(
-        this.getPaymentDetailsLocators().paymentModeInSalesOrder
-      ).toHaveText('CASH')
-    } else {
-      await expect(
-        this.getPaymentDetailsLocators().paymentModeInSalesOrder
-      ).toHaveText(paymentMode)
-    }
-    await this.getFooterLocators().exit_button.click()
   }
 
-  async addRefPaymentModeAndSave(
-    paymentMode: string,
-    PatientName: string,
-    fakerData: any
-  ) {
-    const reqAmount = await this.addPaymentMode(paymentMode)
-    await this.getFooterLocators().refPaymentId.click()
-    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId)
+  async addRefPaymentModeAndSave(paymentMode: string, fakerData: any) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().refPaymentId.click();
+    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId);
     await expect(this.getFooterLocators().refPaymentId).toHaveValue(
       fakerData.paymentRefId
-    )
-    await this.page.keyboard.press('Enter')
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount)
-    //await expect(this.getPatientLocators().refPaymentIdInsalesOrder).toHaveText(fakerData.paymentRefId);
-    await expect(
-      this.getPaymentDetailsLocators().paymentModeInSalesOrder
-    ).toHaveText(paymentMode)
-    await this.getFooterLocators().exit_button.click()
+    );
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
   }
 
-  async addChequePaymentModeAndSave(
-    paymentMode: string,
-    PatientName: string,
-    fakerData: any
-  ) {
-    const todayDate = await getFormattedDate().today
-    const reqAmount = await this.addPaymentMode(paymentMode)
+  async addChequePaymentModeAndSave(paymentMode: string, fakerData: any) {
+    const todayDate = await getFormattedDate().today;
+    const reqAmount = await this.addPaymentMode(paymentMode);
     await this.getPaymentDetailsLocators().chequeNumber.fill(
       fakerData.chequeNumber
-    )
-    await this.getPaymentDetailsLocators().payeeName.click()
-    await this.getPaymentDetailsLocators().payeeName.fill(fakerData.payeeName)
-    await this.getPaymentDetailsLocators().bankName.click()
-    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName)
-    await this.getPaymentDetailsLocators().chequeDate.fill(todayDate)
-    await this.page.keyboard.press('Enter')
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount)
-    await expect(
-      this.getPaymentDetailsLocators().refPaymentIdInsalesOrder
-    ).toHaveText(fakerData.chequeNumber)
-    await expect(
-      this.getPaymentDetailsLocators().paymentModeInSalesOrder
-    ).toHaveText(paymentMode)
-    //await expect(this.getPaymentDetailsLocators().salesOrderPayeeName).toHaveText(fakerData.payeeName);
-    //await expect(this.getPaymentDetailsLocators().salesOrderBankName).toHaveText(fakerData.bankName);
+    );
+    await this.getPaymentDetailsLocators().payeeName.click();
+    await this.getPaymentDetailsLocators().payeeName.fill(fakerData.payeeName);
+    await this.getPaymentDetailsLocators().bankName.click();
+    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName);
+    await this.getPaymentDetailsLocators().chequeDate.fill(todayDate);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
 
-    await this.getFooterLocators().exit_button.click()
   }
 
-  async addOtherPaymentModeAndSave(
-    paymentMode: string,
-    PatientName: string,
-    fakerData: any
-  ) {
-    const reqAmount = await this.addPaymentMode(paymentMode)
-    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId)
+  async addOtherPaymentModeAndSave(paymentMode: string, fakerData: any) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().refPaymentId.fill(fakerData.paymentRefId);
     await this.getPaymentDetailsLocators().accountNumber.fill(
       fakerData.chequeNumber
-    )
-    await this.getPaymentDetailsLocators().ifscCode.fill(fakerData.ifscCode)
-    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName)
-    await this.page.keyboard.press('Enter')
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(PatientName, reqAmount)
-    await expect(
-      this.getPaymentDetailsLocators().refPaymentIdInsalesOrder
-    ).toHaveText(fakerData.paymentRefId)
-    await expect(
-      this.getPaymentDetailsLocators().paymentModeInSalesOrder
-    ).toHaveText(paymentMode)
-    //await expect(this.getPaymentDetailsLocators().salesOrderPayeeName).toHaveText(fakerData.payeeName);
-    //await expect(this.getPaymentDetailsLocators().salesOrderBankName).toHaveText(fakerData.bankName);
+    );
+    await this.getPaymentDetailsLocators().ifscCode.fill(fakerData.ifscCode);
+    await this.getPaymentDetailsLocators().bankName.fill(fakerData.bankName);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
 
-    await this.getFooterLocators().exit_button.click()
   }
 
-  async addCreditPaymentMode(paymentMode: string, fakerData: any) {
-    const reqAmount = await this.addPaymentMode(paymentMode)
-    await this.page.keyboard.press('Enter')
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.page.getByRole('textbox', { name: 'Credit Lmt ₹' }).click()
-    await this.page
-      .getByRole('textbox', { name: 'Credit Lmt ₹' })
-      .fill(reqAmount)
-    await this.page.locator('[id="sales_edit_patient_save_button"]').click()
-    await expect(
-      this.getToastMessageLocators().successToastMessage
-    ).toHaveText('Patient updated successfully')
-    await this.getToastMessageLocators().successToastMessage.waitFor({
-      state: 'detached'
-    })
-    await this.page.waitForLoadState('load')
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.getSearchAndAddMedicineLocator().searchProduct.waitFor({
-      state: 'attached'
-    })
-    await expect(
-      this.getSearchAndAddMedicineLocator().searchProduct
-    ).toBeFocused()
-    await this.openPaymentDetailsInSalesOrder(fakerData.patientName, reqAmount)
-    //await expect(this.getPatientLocators().refPaymentIdInsalesOrder).toHaveText(fakerData.paymentRefId);
-    await expect(
-      this.getPaymentDetailsLocators().paymentModeInSalesOrder
-    ).toHaveText(paymentMode)
-    await this.getFooterLocators().exit_button.click()
+  async addCreditPaymentMode(paymentMode: string, patientUpdateMessageToast) {
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.page.keyboard.press("Enter");
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getPaymentDetailsLocators().creditlimit.click();
+    await this.getPaymentDetailsLocators().creditlimit.fill(reqAmount);
+    await this.getPatientEditLocator().editPatientSaveButton.click();
+    await expect(this.getToastMessageLocators().successToastMessage).toHaveText(patientUpdateMessageToast);
+    await this.getToastMessageLocators().successToastMessage.waitFor({ state: "detached" });
+    await this.page.waitForLoadState("load");
+    await this.getFooterLocators().saveBill.click({ force: true });
+
   }
 
   async multiPaymentModes(paymentMode: string) {
-    const reqAmount = await this.addPaymentMode(paymentMode)
-    await this.getFooterLocators().saveBill.click({ force: true })
-    await this.page.locator('#row_item_0_0').click()
+    const reqAmount = await this.addPaymentMode(paymentMode);
+    await this.getFooterLocators().saveBill.click({ force: true });
+    await this.getPaymentDetailsLocators().multiPaymentMode.click();
     const paymentmodes =
-      await this.getFooterLocators().listbox.allTextContents()
+      await this.getFooterLocators().listbox.allTextContents();
     for (const mode of multiPaymentModes) {
-      if (mode !== 'CASH') {
-        await this.getPaymentDetailsLocators().multiPaymentMode.click()
-        await this.page.getByRole('option', { name: mode }).click()
+      if (mode !== "CASH") {
+        await this.getPaymentDetailsLocators().multiPaymentMode.click();
+        await this.page.getByRole("option", { name: mode }).click();
         await expect(
           this.getPaymentDetailsLocators().multiPaymentMode
-        ).toHaveValue(mode)
-        if (!['CASH', 'CREDIT', 'UPI', 'CARD'].includes(mode)) {
+        ).toHaveValue(mode);
+        if (!["CASH", "UPI", "CARD"].includes(mode)) {
           await expect(
-            this.page.getByRole('textbox', { name: 'Amount' })
-          ).toHaveValue(reqAmount)
+            this.getPaymentDetailsLocators().amountRecieved).toHaveValue(reqAmount);
         }
       }
     }
-    expect(paymentmodes).toEqual(multiPaymentModes)
+    expect(paymentmodes).toEqual(multiPaymentModes);
 
-    await this.getFooterLocators().exit_button.click()
+    await this.getFooterLocators().exit_button.click();
   }
 
-  async openPaymentDetailsInSalesOrder(patientName: string, totalAmt: string) {
-    const todayDate = await getFormattedDate().today
-    await this.page.locator('body').focus()
-    await this.page.locator('body').press('ControlOrMeta+F1')
-    await expect(this.page.getByTitle('SALES ORDER')).toBeVisible()
-    await this.page.locator('body').press('Alt+r')
-    await this.page.getByRole('gridcell', { name: patientName }).first().click()
-    await this.page
-      .getByRole('gridcell', { name: patientName })
-      .first()
-      .press('ControlOrMeta+i')
-    await this.getPaymentDetailsLocators().viewPaymentModesButton.click()
-    await expect(
-      this.page.getByRole('gridcell', { name: todayDate, exact: true })
-    ).toBeVisible()
-    await expect(this.getPaymentDetailsLocators().paymentModeAmount).toHaveText(
-      totalAmt.toString()
-    )
+  async addMultiPaymentMode(reqAmount: string, mode: string) {
+    await this.getPaymentDetailsLocators().multiPaymentMode.click();
+    await this.page.getByRole("option", { name: mode }).click();
+    await this.getPaymentDetailsLocators().amountRecieved.fill(reqAmount);
+    await this.getPaymentDetailsLocators().multipaymentSaveButton.click();
   }
   async savePatient(patientData?: any) {
     await this.verifyPatientNameAutoPopulated()
@@ -3430,7 +3398,7 @@ export class SalesBillPage {
   }
 
 
-  async verifyMaximumDiscountToastVisible( maximumDiscount: number) {
+  async verifyMaximumDiscountToastVisible(maximumDiscount: number) {
     await this.page.getByTestId(salesActorLocator.DISCOUNT_INPUT).click();
     await this.page
       .getByTestId(salesActorLocator.DISCOUNT_INPUT)
