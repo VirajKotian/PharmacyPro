@@ -1,4 +1,5 @@
 export const gstValues = [0, 2.5, 6, 9, 14]
+export const expiryAlertImage = '/static/media/ad1.f0c66cf83222a42e177b.jpg'
 
 export const columns = {
   columnOptions: [
@@ -18,7 +19,6 @@ export const columns = {
     'CESS %',
     'CD %',
     'CD ₹',
-    'TCS ₹',
     'Sch ₹',
     'Sch %',
     'Net ₹',
@@ -176,19 +176,28 @@ export const billSummary = [
   '₹0.00'
 ]
 
-// export const batch_details = {
-//     columnOptions: [ ]
-//     }
+export const purchaseBillSummary =[
+  'Bill Summary', 'Items/qty',
+  '0/0',          'Gross Total',
+  '₹0.00',        'Scheme Rs',
+  '₹0.00',        'CD Rs',
+  '₹0.00',        'Tax Total',
+  '₹0.00',        'Net Total',
+  '₹0.00',        'Round Off',
+  '₹0.00',        'Cess',
+  '₹0.00'
+]
+
 
 export const errorMessageList = () => {
   return {
     getGSTErrorMessage: (getRandomMedicineName: string) =>
       `Please enter a valid GST for ${getRandomMedicineName}.`,
-    getExpiryErrorMessage: `Expiry cannot be less than 90 days`,
+    getExpiryErrorMessage: `Expiry cannot be less than 36 days`,
     getMarginErrorMessage: (getRandomMedicineName: string) =>
       `Margin of ${getRandomMedicineName} cannot be negative.`,
     getDistributorErrorMessage: 'Please select a distributor',
-    getInvoiceErrorMessage: 'Please enter a valid invoice',
+    getInvoiceErrorMessage: 'Please enter a valid invoice.',
     getBatchErrorMessage: (getRandomMedicineName: string) =>
       `Please enter the batch number for ${getRandomMedicineName}`,
     getBatchExpiryMessage: (getRandomMedicineName: string) =>
@@ -201,6 +210,8 @@ export const errorMessageList = () => {
       `Please enter a valid quantity for ${getRandomMedicineName}`,
     getGstErrorMessage: (getRandomMedicineName: string) =>
       `Please enter a valid GST for ${getRandomMedicineName}.`,
+    getinvalidFileFormatMessage: 'Only .xlsx, .xls, and .csv files are allowed',
+    getDistributorNameErrorMessage: "Please enter a distributor name",
     getFutureDateErrorMessage: 'Future date is not allowed',
     getDeleteProductMessage: 'Please select a product to delete',
     getPatientNameErrorMessage: 'Please enter a valid patient name',
@@ -242,12 +253,33 @@ export const successMessageList = () => {
   return {
     getPurchasedMessage: `Successfully purchased`,
     getFileDownloadedMessage: `File will be downloaded shortly`,
-    getdistributorUpdatedMessage: 'Distributor updated successfully',
-    getDeleteSuccessMessage: 'Successfully deleted',
-    getDoctorUpdatedSuccessMessage: 'Doctor updated successfully',
+    getdistributorUpdatedMessage: "Distributor updated successfully",
+    getDeleteSuccessMessage: "Successfully deleted",
+    getPatientUpdatedMessage: "Patient updated successfully",
+    getBillSavedSuccessfully: "Bill saved successfully",
+    getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
     getSalesReturnSuccessMessage: 'Product(s) returned successfully'
   }
 }
+
+export const salesErrorToastMsgList = () => {
+  return {
+        getDiscountPercentErrorMessage: "Discount cannot be greater than 99",
+        getNoMedicineSaveBillErrorMessage:'Please add product',
+        getZeroQuantityErrorMessage: (getMedicineName: string) =>`Please enter quantity for ${getMedicineName}.`,
+        getSalesRateErrorMessage: (getMedicineName: string) =>`Sell Rate cannot be less than Landing Price for ${getMedicineName}`,
+       getQuantityGreaterThanStockErrorMessage: (getMedicineName: string) =>`Quantity greater than total stock for ${getMedicineName}`,
+       getPatientRequiredCreditErrorMessage: 'Patient name is mandatory for CREDIT sales.',
+       getCreditErrorMessage:'Please add credit limit first.',
+       getQuantityMoreThanStockErrorMessage: (getMedicineName: string) =>`Entered quantity for ${getMedicineName} cannot be more than total stock`,
+       getMultiPaymentAmounttErrorMessage: 'Insufficient amount entered.',
+       getMultipaymentRefIdErrorMessage: 'Please enter a valid payment reference id.',
+       
+
+  };
+};
+
+
 
 export const searchMessage = () => {
   return {

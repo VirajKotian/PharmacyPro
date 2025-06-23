@@ -133,29 +133,17 @@ export function getFormattedDate() {
 }
 
 const fakerData = fakerUtils()
+
 export const distributorDetails = {
   distributor: fakerData.distributor,
   shortName: fakerData.shortName,
   contact: fakerData.contact,
   address: fakerData.address,
-  buildingName: fakerData.buildingName,
-  locality: fakerData.locality,
-  landmark: fakerData.landmark,
-  area: fakerData.area,
-  city: fakerData.city,
-  pincode: fakerData.pincode,
-  region: fakerData.region,
-  zone: fakerData.zone,
-  country: fakerData.country,
-  latitude: fakerData.latitude,
   emailValid: fakerData.emailValid,
   purchaseEmail: fakerData.purchaseEmail,
   calculationType: fakerData.calculationType,
-  dueDateType: fakerData.dueDateType,
-  distributorType: fakerData.distributorType,
-  creditDays: fakerData.creditDays,
-  manufacturer: fakerData.manufacturer
-}
+  //manufacturer: fakerData.manufacturer,
+};
 
 export function expectRoundedTextMatch(
   actualValue: number | string | null | undefined,

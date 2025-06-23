@@ -17,8 +17,9 @@ export const fakerUtils = () => {
     invoiceNo: faker.string.alphanumeric(8).toUpperCase(),
     billingMode: faker.helpers.arrayElement(['CASH', 'CREDIT', 'CHEQUE']),
     extraDiscount: faker.number.int({ min: 50, max: 100 }),
-    distributor: faker.string.alphanumeric(10).toUpperCase(),
+    distributor: 'AA' + faker.string.alphanumeric(8).toUpperCase(),
     remark: faker.string.alphanumeric(20).toUpperCase(),
+    barcode: faker.string.numeric(8),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),
     shortName: faker.company.name().slice(0, 10).toUpperCase(),
     contact: `${faker.helpers.arrayElement([
@@ -62,6 +63,7 @@ export const fakerUtils = () => {
     bankName: faker.string.alpha(8).toUpperCase(),
     ifscCode: faker.string.alpha(11).toUpperCase(),
     threeLetterName: faker.person.fullName().slice(0, 3),
+    patient: faker.person.firstName(),
     patientName: faker.person.fullName(),
     patientContact: faker.number
       .int({ min: 9000000000, max: 9999999999 })

@@ -30,12 +30,12 @@ export const getRandomAvailableMedicine = async (
     }
   )
   const responseJson = await getResponse.json()
+
   if (responseJson.status === 'success' && responseJson.result.length > 0) {
     const validMedicines = responseJson.result.filter(
       (medicine: any) =>
         medicine.medicineNameDetailed &&
-        !medicine.medicineNameDetailed.includes('%') &&
-        (barcodeSearch ? medicine.medicineBarcode : true) && (medicineId ? medicine.medicineId !== medicineId : true)
+        !medicine.medicineNameDetailed.includes('%')
     )
     const randomIndex = Math.floor(Math.random() * validMedicines.length)
     const randomMedicine = validMedicines[randomIndex]
