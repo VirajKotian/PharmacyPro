@@ -3,18 +3,13 @@ import { PurchaseReturnPage } from '../pages/purchase/purchase-return/purchase-r
 
 import test, { expect, Page } from '@playwright/test'
 import { getUserData, setUserSessionData } from '../utils/user-data'
-import {
-  getDistributorDetails,
-  getRandomAvailableMedicine,
-  purchaseMedicine
-} from '../utils/medicine-api'
 import {purchaseReturnBillSummaryLocator, purchaseReturnColumnsLocator, purchaseReturnLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator} from '../pages/purchase/purchase-return/locator'
 import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
-import { purchaseReturnConfigLocator } from '../pages/purchase/common/locaotrs'
 import { MODULE_NAME } from '../constants/enums'
 import { CommonFieldPage } from '../pages/common/common-page'
 import { commonLocator } from '../pages/common/locator'
 import { errorMessageList, successMessageList } from '../constants/test-constant'
+import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../utils/medicine-Api'
 
 test.describe('Verify purchase order', () => {
   let page: Page

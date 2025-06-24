@@ -233,6 +233,10 @@ export const errorMessageList = () => {
     getPatientNameOnReturnErrorMessage: 'Patient name is mandatory for return',
     getinvalidFileFormatMessage: 'Only .xlsx, .xls, and .csv files are allowed',
     getDistributorNameErrorMessage: "Please enter a distributor name",
+    getPurchaseReturnDeleteErrorMessage: 'Please select a product to delete',
+    getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
+
+
 
   };
 };
@@ -288,6 +292,8 @@ export const successMessageList = () => {
     getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
     getBillSavedSuccessfully: "Bill saved successfully",
     getPatientUpdatedMessage: "Patient updated successfully",
+    getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
+    getSalesReturnSuccessMessage: 'Product(s) returned successfully'
 
   };
 };

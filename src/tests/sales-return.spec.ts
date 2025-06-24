@@ -2,13 +2,11 @@ import test, { expect, Page, request } from "@playwright/test"
 import { CommonFieldPage } from "../pages/common/common-page"
 import { fakerUtils } from "../utils/faker"
 import { getUserData, scrollHorizontally, setUserSessionData } from "../utils/user-data"
-import { getDoctorDetails, savePatient, saveSalesBill, stageOrder } from "../utils/medicine-api"
-import { getRandomAvailableMedicine, purchaseMedicine } from "../utils/medicine-api"
-import { getDistributorDetails } from "../utils/medicine-api"
 import { MODULE_NAME } from "../constants/enums"
 import { salesReturnColumns, searchConstants, successMessageList, warnMessageList } from "../constants/test-constant"
 import { SalesReturnPage } from "../pages/salesReturn/sales-return.page"
 import { salesReturnGridLocator } from "../pages/salesReturn/locators"
+import { getDistributorDetails, getDoctorDetails, getRandomAvailableMedicine, purchaseMedicine, savePatient, saveSalesBill, stageOrder } from "../utils/medicine-Api"
 test.describe('Verify Sales Return data', () => {
   let page: Page
   let commonFieldPage: CommonFieldPage
