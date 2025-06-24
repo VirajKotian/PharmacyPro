@@ -10,7 +10,10 @@ export const commonLocator = {
   MODAL_OK_BUTTON: "#modal_ok_button",
   AUTOCOMPLETE_OPEN: "autocomplete-content",
   SETTINGS_ICON: 'SettingsIcon',
-  MODAL_PASSWORD: 'modal_password'
+  MODAL_PASSWORD: 'modal_password',
+  CONFIGURATION_ICON_BUTTON: 'configuration-icon-button',
+  CONFIGURATION_PASSWORD_MODEL_TEXTINPUT: 'configuration-password-model-textinput',
+  CONFIGURATION_PASSWORD: 'PharmacyPr0@1',
 };
 export const globalShortcutsModalLocator = {
   MODAL: "global-shortcuts-modal",

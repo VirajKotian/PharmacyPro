@@ -46,7 +46,8 @@ export const getRandomAvailableMedicine = async (
 
 export const getDistributorDetails = async (
   request: APIRequestContext,
-  token: string
+  token: string,
+  randomDistributor: boolean = false
 ) => {
   const getResponse = await request.get(
     `${APiEndpoints.BASE_URL}${APiEndpoints.GET_DISTRIBUTOR}`,
@@ -76,7 +77,13 @@ export const getDistributorDetails = async (
     const responseJson = await getResponse.json()
     return responseJson.result
   } else {
-    return responseJson.result.rows[0]
+    if (randomDistributor) {
+      const totalRows = responseJson.result.rows.length;
+      const randomIndex = Math.floor(Math.random() * totalRows);
+      return responseJson.result.rows[randomIndex];
+    } else {
+      return responseJson.result.rows[0];
+    }
   }
 }
 

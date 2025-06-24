@@ -23,5 +23,6 @@ export const APiEndpoints = {
   STAGE_ORDER: '/service/private/v0/oms/stage',
   SAVE_SALES_BILL: '/service/private/v0/oms/save/v1',
   SAVE_PATIENT: "/service/private/v0/patient/save",
-  SAVE_SALES_RETURN: '/service/private/v0/oms/return/save'
+  SAVE_SALES_RETURN: '/service/private/v0/oms/return/save',
+  PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
 };
