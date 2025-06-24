@@ -1,12 +1,12 @@
-import { faker } from '@faker-js/faker'
-import { fakerUtils } from '../utils/faker'
+import { faker } from "@faker-js/faker";
+import { fakerUtils } from "../utils/faker";
 
-const expiryDate = new Date()
-expiryDate.setDate(expiryDate.getDate() + 90)
-const fakerData = fakerUtils()
+const expiryDate = new Date();
+expiryDate.setDate(expiryDate.getDate() + 30);
+const fakerData = fakerUtils();
 
-const costPrice = parseInt(faker.string.numeric(2))
-const cdPer = parseInt(faker.string.numeric(2))
+const costPrice=parseInt(faker.string.numeric(2));
+const cdPer=parseInt(faker.string.numeric(2));
 
 export const purchaseMedicineRequestBody = (
   medicineId: string,
@@ -28,10 +28,10 @@ export const purchaseMedicineRequestBody = (
         allInclusive: true,
         barcode: faker.string.numeric(7),
         batchNumber: faker.string.alphanumeric(6),
-        // batch: faker.string.alphanumeric(8),
+       // batch: faker.string.alphanumeric(8),
         batchExpiry: expiryDate,
         medicineId: medicineId,
-        costPrice: fakerData.rate.toString(),
+        costPrice:fakerData.rate.toString(), 
         quantity: faker.number.int({ min: 5, max: 10 }),
         free: faker.string.numeric(1),
         mrp: fakerData.mrp.toString(),
@@ -46,15 +46,15 @@ export const purchaseMedicineRequestBody = (
         igstValue: 0,
         tcsPer: 0,
         tcsAmount: 0,
-        schemePer: faker.string.numeric(1),
-        schemeValue: faker.string.numeric(1),
-        cdPer: cdPer,
-        cashDiscountValue: (costPrice * cdPer) / 100,
-        extraDiscount: faker.string.numeric(1),
-        schemeValueInr: '10',
-        hsnCode: '30049039',
-        totalTax: 10
-      }
-    ]
-  }
-}
+        schemePer:faker.string.numeric(1),
+        schemeValue:faker.string.numeric(1),
+        cdPer:cdPer,
+        cashDiscountValue:costPrice*cdPer/100,
+        extraDiscount:faker.string.numeric(1),
+        schemeValueInr: "10",
+        hsnCode: "30049039",
+        totalTax: 10,
+      },
+    ],
+  };
+};

@@ -65,22 +65,22 @@ export class CommonFieldPage {
   }
 
   async searchPatient(personName: string) {
-    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click()
+    await this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV).click();
     await this.page
-      .getByRole('textbox', { name: 'Search Patient' })
-      .fill(personName)
-    await this.page.getByRole('gridcell', { name: personName }).click()
+      .getByRole("textbox", { name: "Search Patient" })
+      .fill(personName);
+    await this.page.getByRole("gridcell", { name: personName }).click();
   }
 
   async openGlobalKeyboardShortcuts() {
-    await this.page.keyboard.press('Control+l')
+    await this.page.keyboard.press("Control+l");
     const shortcutModal = this.page.getByTestId(
       globalShortcutsModalLocator.MODAL
-    )
-    await expect(shortcutModal).toBeVisible()
-    const header = this.page.getByTestId(globalShortcutsModalLocator.HEADER)
-    await expect(header).toContainText('Keyboard Shortcuts')
-    await this.page.keyboard.press('Escape')
+    );
+    await expect(shortcutModal).toBeVisible();
+    const header = this.page.getByTestId(globalShortcutsModalLocator.HEADER);
+    await expect(header).toContainText("Keyboard Shortcuts");
+    await this.page.keyboard.press("Escape");
   }
   async openConfigurationTab(tabNumber: number) {
     await this.getCommonLocators().settingsIcon.click()

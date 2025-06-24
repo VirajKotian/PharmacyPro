@@ -14,10 +14,10 @@ const globalSetup = async () => {
   // Open dropdown and select username
   await page.locator('[title="Open"]').click()
   await page
-    .locator('#login_username-listbox li')
-    .filter({ hasText: 'admin' })
+    .locator("#login_username-listbox li")
+    .filter({ hasText: "admin"})
     .first()
-    .click()
+    .click();
 
   // Fill in the rest of the fields
   await page.locator('#login_password').fill(process.env.PASSWORD!)

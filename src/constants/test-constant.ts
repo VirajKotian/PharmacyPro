@@ -189,6 +189,10 @@ export const purchaseBillSummary =[
 ]
 
 
+// export const batch_details = {
+//     columnOptions: [ ]
+//     }
+
 export const errorMessageList = () => {
   return {
     getGSTErrorMessage: (getRandomMedicineName: string) =>
@@ -210,6 +214,44 @@ export const errorMessageList = () => {
       `Please enter a valid quantity for ${getRandomMedicineName}`,
     getGstErrorMessage: (getRandomMedicineName: string) =>
       `Please enter a valid GST for ${getRandomMedicineName}.`,
+    getFutureDateErrorMessage: "Future date is not allowed",
+    getDeleteProductMessage: "Please select a product to delete",
+    getPatientNameErrorMessage: "Please enter a valid patient name",
+    getPatientPhoneNumberErrorMessage:
+      "Please enter a valid 10 digit mobile number.",
+    getFatherHusbandNameErrorMessage: "Please enter a father/husband name",
+    getRegistrationNoErrorMessage: "Please enter a valid registration number",
+    getDiagnosedOnErrorMessage: "Please enter a valid diagnosis on date",
+    getTreatmentFromErrorMessage: "Please enter a valid treatment from date",
+    getPrescriptionDateErrorMessage: "Please enter a valid prescription date",
+    getDispensingMediumErrorMessage: "Please enter the dispensing medium",
+    getDispensingDaysErrorMessage: "Please enter the dispensing days",
+    getTreatingMedicalErrorMessage: "Please enter a treating medical",
+    medicineIDNotMatch: "Both medicine IDs are the same, skipping assertion.",
+    getInvalidGstinErrorMessage: "Please enter a valid GSTIN",
+    getDoctorMobileErrorMessage: 'Please enter a valid 10 digit mobile number.',
+    getPatientNameOnReturnErrorMessage: 'Patient name is mandatory for return',
+    getinvalidFileFormatMessage: 'Only .xlsx, .xls, and .csv files are allowed',
+    getDistributorNameErrorMessage: "Please enter a distributor name",
+
+  };
+};
+  
+
+export const warnMessageList = () => {
+  return {
+    getSubstituteErrorMessage: 'Please add a product to view Substitutes',
+
+    getReturnModeErrorMessage: 'Return Mode is ON',
+    getPatientRequiredErrorMessage: 'Please enter a Patient.',
+    getPatientAddressRequiredErrorMessage: 'Please enter patient address.',
+    getProductNotAvailableErrorMessage: 'Product is not available',
+    getDeleteProductErrorMessage: 'Please select a product to delete',
+    getBackDateNotAllowedErrorMessage: 'Future or Past dates are not allowed',
+    getRemarksRequiredErrorMessage: 'Please add remarks',
+    getReturnProductNotAvailableErrorMessage: 'Cannot return as the products highlighted are already returned or not sold to the patient.',
+    getExtraDiscountToastMessage: 'Extra discount given at the time of sales will not be applied for the below invoices:',
+    getReturnPatientRequiredErrorMessage: 'Please select a patient',
     getinvalidFileFormatMessage: 'Only .xlsx, .xls, and .csv files are allowed',
     getDistributorNameErrorMessage: "Please enter a distributor name",
     getFutureDateErrorMessage: 'Future date is not allowed',
@@ -232,29 +274,23 @@ export const errorMessageList = () => {
   }
 }
 
-export const warnMessageList = () => {
-  return {
-    getSubstituteErrorMessage: 'Please add a product to view Substitutes',
-
-    getReturnModeErrorMessage: 'Return Mode is ON',
-    getPatientRequiredErrorMessage: 'Please enter a Patient.',
-    getPatientAddressRequiredErrorMessage: 'Please enter patient address.',
-    getProductNotAvailableErrorMessage: 'Product is not available',
-    getDeleteProductErrorMessage: 'Please select a product to delete',
-    getBackDateNotAllowedErrorMessage: 'Future or Past dates are not allowed',
-    getRemarksRequiredErrorMessage: 'Please add remarks',
-    getReturnProductNotAvailableErrorMessage: 'Cannot return as the products highlighted are already returned or not sold to the patient.',
-    getExtraDiscountToastMessage: 'Extra discount given at the time of sales will not be applied for the below invoices:',
-    getReturnPatientRequiredErrorMessage: 'Please select a patient'
-  }
-}
-
 export const successMessageList = () => {
   return {
     getPurchasedMessage: `Successfully purchased`,
     getFileDownloadedMessage: `File will be downloaded shortly`,
     getdistributorUpdatedMessage: "Distributor updated successfully",
     getDeleteSuccessMessage: "Successfully deleted",
+    getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
+    getBillSavedSuccessfully: "Bill saved successfully",
+    getPatientUpdatedMessage: "Patient updated successfully",
+
+  };
+};
+
+export const searchMessage = () => {
+  return {
+    getDoctorMessage: "Seems like a new Doctor",
+    getNoPrescriptionMessage: "NO FREQUENTLY PRESCRIBED MEDICINE",
     getPatientUpdatedMessage: "Patient updated successfully",
     getBillSavedSuccessfully: "Bill saved successfully",
     getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
@@ -278,15 +314,6 @@ export const salesErrorToastMsgList = () => {
 
   };
 };
-
-
-
-export const searchMessage = () => {
-  return {
-    getDoctorMessage: 'Seems like a new Doctor',
-    getNoPrescriptionMessage: 'NO FREQUENTLY PRESCRIBED MEDICINE'
-  }
-}
 
 export const searchConstants = () => {
   return {
@@ -468,7 +495,9 @@ export const testUtils = {
     'Scheduled End Date',
     'Products'
   ],
-  promiseOrderColumns: ['Product', 'Promised On', 'Quantity', 'Loose', 'Status']
+  promiseOrderColumns: ['Product', 'Promised On', 'Quantity', 'Loose', 'Status'],
+  substitutesColumns: ['Product', 'Manufacturer', 'Pack', 'Category', 'Rack', 'MRP ₹', 'Expiry', 'Stock', 'Product'],
+  transactionColumns: ['Distributor', 'Landing Price ₹', 'MRP ₹', 'Invoice'],
 }
 
 export const patientConstants = {
@@ -511,5 +540,32 @@ export const salesReturnColumns = {
     'Net GST',
     'CESS',
     'Expiry',
-  ]
+  ],
+}
+
+export enum constantData {
+  STATUS = 200,
+  RESPONSE_STATUS = 'success',
+  HEADER_TEXT = 'Please enter password to proceed.',
+  DELETE_HEADER_TEXT = 'Are you sure you want to delete the record?',
+  DELETE_TOAST_MSG = 'Successfully deleted',
+  INVALID_PASSWORD_TOAST_MSG = 'Invalid Password',
+  PURCHASE_TAB_TITLE = 'PPurchase',
+  PRINT_BARCODE_SUCCESS_TOAST_MSG = 'File will be downloaded shortly',
+  MAXIMUM_DISCOUNT_WARNING_MSG = 'Maximum discount cannot be more than',
+  FUTURE_DATE_WARNING_MSG = 'Future or Past dates are not allowed',
+  SELECT_PATIENT_WARNING_MSG = 'Please select a patient first.',
+  SUCCESSFULL_SALES_TOAST_MSG = 'Bill saved successfully',
+  SUCCESSFULL_SCHEDULE_TOAST_MSG = 'Bill saved and order scheduled successfully',
+  PRINT_SUCCESS_TOAST_MSG = 'Bill printed successfully',
+  SCHEDULE_ORDER_WARNING_MSG = 'Patient phone number is required to schedule the order.',
+  CAPTURE_SCREENSHOT_MODAL_HEADER_TEXT = 'Are you sure you want save this prescription?',
+  PROMISE_ORDER_WARNING_MSG = 'Please select atleast one product to resolve',
+  PROMISE_ORDER_RESOLVE_SUCCESS_MSG = 'Resolved Successfully',
+  PROMISE_ORDER_DELETE_MSG = 'Deleted Successfully',
+  PRODUCT_UPDATE_SUCCESS_TOAST_MSG = 'Product updated successfully',
+  MAXIMUM_STOCK_WARNING_MSG ='Max stock should be greater than min stock',
+  MERGE_PRODUCT_MODAL_TITLE = 'Merge Product',
+  INVALID_PRESCRIPTION_TOAST_MSG = 'Filename cannot contain more than one dot',
+  SHORT_BOOK_SUCCESS_TOAST_MSG = 'Product added to short book',
 }

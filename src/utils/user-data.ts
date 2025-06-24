@@ -1,8 +1,8 @@
-import { faker } from '@faker-js/faker'
-import { expect } from '@playwright/test'
-import { Locator, Page } from 'playwright'
-import fs from 'fs'
-import { fakerUtils } from './faker'
+import { faker } from "@faker-js/faker";
+import { expect } from "@playwright/test";
+import { Locator, Page } from "playwright";
+import fs from "fs";
+import { fakerUtils } from "./faker";
 
 export const getExpiryDate = (monthsAhead: number): string => {
   const futureDate = new Date()
@@ -24,13 +24,13 @@ export const scrollHorizontally = async (page: Page, scroll: number) => {
 }
 
 export const scrollcolumnsVeritcally = async (page: Page, scroll: number) => {
-  await page.locator('body').hover()
+  await page.locator("body").hover();
   for (let i = 0; i < 5; i++) {
     // Adjust the number of iterations depending on the content width
-    await page.mouse.wheel(0, scroll) // Scroll horizontally by 2000 pixels
-    await page.waitForTimeout(100)
+    await page.mouse.wheel(0, scroll); // Scroll horizontally by 2000 pixels
+    await page.waitForTimeout(100);
   } // Small delay between scroll actions (if needed)
-}
+};
 
 export const NetCostPrice = (
   fakerData: any
@@ -149,20 +149,20 @@ export function expectRoundedTextMatch(
   actualValue: number | string | null | undefined,
   expected: string | number,
   options?: {
-    removeTrailingZeros?: boolean
-    roundTo?: number
+    removeTrailingZeros?: boolean;
+    roundTo?: number;
   }
 ) {
-  if (!actualValue) throw new Error('Actual value is null or undefined')
-  const roundTo = options?.roundTo ?? 2
+  if (!actualValue) throw new Error("Actual value is null or undefined");
+  const roundTo = options?.roundTo ?? 2;
   // Convert to float and round
-  const parsedValue = parseFloat(actualValue.toString())
-  let rounded = parsedValue.toFixed(roundTo) // e.g., "41.80"
+  const parsedValue = parseFloat(actualValue.toString());
+  let rounded = parsedValue.toFixed(roundTo); // e.g., "41.80"
   // Remove trailing zeros (e.g., "41.80" -> "41.8", "42.00" -> "42")
   if (options?.removeTrailingZeros) {
-    rounded = parseFloat(rounded).toString()
+    rounded = parseFloat(rounded).toString();
   }
-  expect(rounded).toBe(expected.toString())
+  expect(rounded).toBe(expected.toString());
 }
 
 export const getUserData = (keyName: string[]) => {
