@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test'
 import { APIRequestContext } from 'playwright'
 import { getDistributorDetails, getRandomAvailableMedicine } from '../../../utils/medicine-api'
-import { searchConstants } from '../../../constants/test-constant'
+import { searchConstants ,warnMessageList} from '../../../constants/test-constant'
 import { purchaseReturnBillSummaryLocator, purchaseReturnLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator } from './locator'
 import { commonLocator } from '../../common/locator'
 import { SalesBillPage } from '../../sales/sales-bill/sales-bill-page'
@@ -86,13 +86,13 @@ export class PurchaseReturnPage {
 
   getToastLocators() {
     return {
-      distributorError: this.page.getByText(errorMessageList().getPurchaseReturnDistributorErrorMessage),
-      deleteError: this.page.getByText(errorMessageList().getPurchaseReturnDeleteErrorMessage),
-      futureDateError: this.page.getByText(errorMessageList().getPurchaseReturnFutureDateErrorMessage),
-      maxReturnableQuantityError: this.page.getByText(errorMessageList().getPurchaseReturnMaxReturnableQuantityErrorMessage),
+      distributorError: this.page.getByText(warnMessageList().getPurchaseReturnDistributorErrorMessage),
+      deleteError: this.page.getByText(warnMessageList().getPurchaseReturnDeleteErrorMessage),
+      futureDateError: this.page.getByText(warnMessageList().getPurchaseReturnFutureDateErrorMessage),
+      maxReturnableQuantityError: this.page.getByText(warnMessageList().getPurchaseReturnMaxReturnableQuantityErrorMessage),
       billSavedSuccessfully: this.page.getByText(successMessageList().getPurchaseReturnBillSavedSuccessfullyMessage),
       getDistributorValidationError: (distributorName: string) => 
-        this.page.getByText(errorMessageList().getPurchaseReturnDistributorValidationMessage(distributorName))
+        this.page.getByText(warnMessageList().getPurchaseReturnDistributorValidationMessage(distributorName))
     }
   }
 
@@ -155,7 +155,7 @@ export class PurchaseReturnPage {
     await formLocators.distributorInput.waitFor({ state: 'visible' });
     await expect(formLocators.distributorInput).toBeFocused();
     await expect(toastLocators.distributorError).toBeVisible();
-    await expect(toastLocators.distributorError).toHaveText(errorMessageList().getPurchaseReturnDistributorErrorMessage);
+    await expect(toastLocators.distributorError).toHaveText(warnMessageList().getPurchaseReturnDistributorErrorMessage);
   }
 
   async verifyPurchaseReturnDate() {
@@ -256,7 +256,7 @@ export class PurchaseReturnPage {
     await quantityCell.locator('input').fill('11');
     await this.page.keyboard.press('Enter');
     await expect(toastLocators.maxReturnableQuantityError).toBeVisible();
-    await expect(toastLocators.maxReturnableQuantityError).toHaveText(errorMessageList().getPurchaseReturnMaxReturnableQuantityErrorMessage);
+    await expect(toastLocators.maxReturnableQuantityError).toHaveText(warnMessageList().getPurchaseReturnMaxReturnableQuantityErrorMessage);
   }
 
   async verifyReturnMedicineFromAnotherDistributor(request: APIRequestContext, getRandomMedicineName: string, token: string) {
@@ -286,7 +286,7 @@ export class PurchaseReturnPage {
     await this.searchAndSelectProduct(getRandomMedicineName);
     const toast = toastLocators.getDistributorValidationError(distributorName);
     await expect(toast).toBeVisible();
-    await expect(toast).toHaveText(errorMessageList().getPurchaseReturnDistributorValidationMessage(distributorName));
+    await expect(toast).toHaveText(warnMessageList().getPurchaseReturnDistributorValidationMessage(distributorName));
   }
 
   async verifyReturnReasonDamageToExpiry() {

@@ -8,8 +8,9 @@ import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
 import { MODULE_NAME } from '../constants/enums'
 import { CommonFieldPage } from '../pages/common/common-page'
 import { commonLocator } from '../pages/common/locator'
-import { errorMessageList, successMessageList } from '../constants/test-constant'
-import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../utils/medicine-Api'
+import { warnMessageList, successMessageList } from '../constants/test-constant'
+import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../utils/medicine-api'
+
 
 test.describe('Verify purchase order', () => {
   let page: Page
@@ -202,7 +203,7 @@ test.describe('Verify purchase order', () => {
     await gridLocators.deleteButton.click();
     const toastLocators = purchaseReturn.getToastLocators();
     await expect(toastLocators.deleteError).toBeVisible();
-    await expect(toastLocators.deleteError).toHaveText(errorMessageList().getPurchaseReturnDeleteErrorMessage);
+    await expect(toastLocators.deleteError).toHaveText(warnMessageList().getPurchaseReturnDeleteErrorMessage);
   })
 
   test("verify when press alt+f then bill summary drawer will be open", async () => {
@@ -229,7 +230,7 @@ test.describe('Verify purchase order', () => {
     const toastLocators = purchaseReturn.getToastLocators();
     await expect(toastLocators.futureDateError).toBeVisible();
     await expect(toastLocators.futureDateError)
-    .toHaveText(errorMessageList().getPurchaseReturnFutureDateErrorMessage);
+    .toHaveText(warnMessageList().getPurchaseReturnFutureDateErrorMessage);
   })
 
   test("verify medicine mrp are correct show in bill summary", async () => {

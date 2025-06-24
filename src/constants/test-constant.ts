@@ -306,7 +306,6 @@ export const searchMessage = () => {
     getBillSavedSuccessfully: "Bill saved successfully",
     getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
     getSalesReturnSuccessMessage: 'Product(s) returned successfully',
-    getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
   }
 }
 
