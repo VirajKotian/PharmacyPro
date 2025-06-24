@@ -271,6 +271,11 @@ export const warnMessageList = () => {
     getInvalidGstinErrorMessage: "Please enter a valid GSTIN",
     getDoctorMobileErrorMessage: 'Please enter a valid 10 digit mobile number.',
     getPatientNameOnReturnErrorMessage: 'Patient name is mandatory for return',
+    getPurchaseReturnDistributorErrorMessage: 'Please select a distributor',
+    getPurchaseReturnDeleteErrorMessage: 'Please select a product to delete',
+    getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
+    getPurchaseReturnMaxReturnableQuantityErrorMessage: 'Quantity cannot be greater than 10',
+    getPurchaseReturnDistributorValidationMessage: (distributorName: string) => `This batch was not purchased from ${distributorName}`
   }
 }
 
@@ -294,7 +299,8 @@ export const searchMessage = () => {
     getPatientUpdatedMessage: "Patient updated successfully",
     getBillSavedSuccessfully: "Bill saved successfully",
     getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
-    getSalesReturnSuccessMessage: 'Product(s) returned successfully'
+    getSalesReturnSuccessMessage: 'Product(s) returned successfully',
+    getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
   }
 }
 
@@ -318,7 +324,8 @@ export const salesErrorToastMsgList = () => {
 export const searchConstants = () => {
   return {
     SALES_BILL_SEARCH_FIELD: 'Search products you want to sell',
-    SALES_RETURN_SEARCH_FIELD: 'Search product the customer wants to return or type # to search invoice'
+    SALES_RETURN_SEARCH_FIELD: 'Search product the customer wants to return or type # to search invoice',
+    PURCHASE_RETURN_SEARCH_FIELD: 'Search product you want to return'
   }
 }
 
