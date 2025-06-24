@@ -1,16 +1,16 @@
 export const searchAndAddMedicine = {
   SEARCH_FIELD: '[col-id="medicineNameDetailed"]',
-  SEARCH_PRODUCT: 'Search products you want to sell',
+  SEARCH_PRODUCT: "Search products you want to sell",
   SEARCHED_MEDICINE_LIST: '//div[@id="autocomplete-overlay"]/div',
   FIRST_HIGHLIGHTED_PRODUCT:
     '[aria-selected="true"] > [col-id="medicineNameDetailed"]', // then .locator('..') in code
   // FIRST_MEDICINE_DETAIL: '[aria-selected="true"] > [col-id="medicineNameDetailed"]',
-  ADD_NEW_BATCH: 'medicine-add-batch-container',
-  ADD_BUTTON: 'sales-medicine-grid-add-button',
-  SALES_MEDICINE_CONTAINER: 'sales-medicine-grid-container',
+  ADD_NEW_BATCH: "medicine-add-batch-container",
+  ADD_BUTTON: "sales-medicine-grid-add-button",
+  SALES_MEDICINE_CONTAINER: "sales-medicine-grid-container",
   ADDED_PRODUCT: '[aria-selected="true"] [col-id="medicineNameDetailed"]',
   ADDED_PRODUCT_NAME: '[col-id="medicineNameDetailed"] input[type="text"]',
-  BATCH_SEARCH_Field: 'sales-batch-select-search-table',
+  BATCH_SEARCH_Field: "sales-batch-select-search-table",
   BATCH: '[col-id="batchNumber"]',
   QUANTITY: '[col-id="quantity"]',
   MRP: '[col-id="mrp"]',
@@ -44,6 +44,7 @@ export const searchAndAddMedicine = {
   QUANTITY_INPUT: "[col-id='quantity']",
   LOOSE_INPUT: "[col-id='loose']",
   LISTBOX: 'ul[role="listbox"] li[role="option"]',
+  PRODUCT_TOTAL: "sales-medicine-grid-cell-1",
 
 }
 
@@ -59,7 +60,7 @@ export const salesBatchSelect = {
   SUBSTITUTE_BATCH_SEARCH: 'Search Batch Here...'
 }
 export const salesGridLocator = {
-  SALES_MEDICINE_GRID: 'sales-medicine-grid',
+  SALES_MEDICINE_GRID: "sales-medicine-grid",
   SELECTED_ITEMS_CHECKBOX:
     '//*[@id="grid_sales_medicine"]/div/div/div[1]/div[2]/div[3]/div[2]/div/div/div[2]/div[2]/label/span[1]/input',
   SELECTED_ITEMS_QUANTITY:
@@ -84,6 +85,26 @@ export const getMedicineStockSelector = (stockNumber: string): string =>
   `sales-medicineAutocomplete-medicine-stock-${stockNumber}`
 
 export const salesBillToastLocator = {
+  PATIENT_REQUIRED_TOAST: "sales-promise-order-patient-required-toast",
+  ADD_TO_SHORT_BOOK_SUCCESS: "sales-add-to-short-book-success-toast",
+  ADD_TO_SHORT_BOOK_MESSAGE: "Product added to short book",
+  PLEASE_ADD_PRODUCT_ERROR_TOAST: "sales-please-add-product-error-toast",
+  PLEASE_ADD_PRODUCT_ERROR_MESSAGE: "Please add product",
+  PRINT_AND_SAVE_BUTTON: "sales-print-and-save-button",
+  PROMISE_ORDER_DELETE_ERROR: "sales-promise-order-delete-error",
+  PROMISE_ORDER_DELETE_ERROR_MESSAGE: "Please select a product to delete",
+  PROMISE_ORDER_SAVE_PRODUCT_ERROR_MESSAGE: "Please enter the product",
+  PROMISE_ORDER_SAVE_SUCCESS: "sales-promise-order-save-success",
+  PROMISE_ORDER_SAVE_SUCCESS_MESSAGE:
+    "Promise Order Saved.It can viewed in Reports and Patient Profile",
+};
+
+export const patientAutocompleteLocator = {
+  PATIENT_AUTOCOMPLETE: "sales-patient-autocomplete",
+  PATIENT_AUTOCOMPLETE_OPTION: "sales-patient-autocomplete-option",
+  NO_PATIENT_DETAILS_CONTAINER: "no-patient-details-container",
+  NEW_PATIENT_IMAGE: "new-patient-image",
+  NEW_PATIENT_TEXT: "new-patient-text",
   PATIENT_REQUIRED_TOAST: 'sales-promise-order-patient-required-toast',
   ADD_TO_SHORT_BOOK_SUCCESS: 'sales-add-to-short-book-success-toast',
   ADD_TO_SHORT_BOOK_MESSAGE: 'Product added to short book',
@@ -95,7 +116,13 @@ export const salesBillToastLocator = {
   PROMISE_ORDER_SAVE_PRODUCT_ERROR_MESSAGE: 'Please enter the product',
   PROMISE_ORDER_SAVE_SUCCESS: 'sales-promise-order-save-success',
   PROMISE_ORDER_SAVE_SUCCESS_MESSAGE:
-    'Promise Order Saved.It can viewed in Reports and Patient Profile'
+    'Promise Order Saved.It can viewed in Reports and Patient Profile',
+    HIGHLIGHTED_PATIENT: '[row-id="1"]',
+  PATIENT_PARTIAL_DETAILS_VALUE_ADDRESS: 'patient-partial-details-value-patientAddress',
+  PATIENT_PARTIAL_DETAILS_VALUE_EMAIL: 'patient-partial-details-value-patientEmail',
+  PATIENT_PARTIAL_DETAILS_VALUE_GENDER: 'patient-partial-details-value-gender',
+  PATIENT_PARTIAL_DETAILS_VALUE_DOB: 'patient-partial-details-value-dob',
+
 }
 
 export const salesPromiseOrderLocator = {
@@ -166,31 +193,8 @@ export const editPatientLocator = {
   EDIT_PATIENT_DISPENSING_DAYS_INPUT:
     'sales-edit-patient-dispensing-days-input',
   EDIT_PATIENT_TREATING_MEDICAL_INPUT:
-    'sales-edit-patient-treating-medical-input'
-}
-
-export const patientAutocompleteLocator = {
-  PATIENT_AUTOCOMPLETE: 'sales-patient-autocomplete',
-  PATIENT_AUTOCOMPLETE_OPTION: 'sales-patient-autocomplete-option',
-  NO_PATIENT_DETAILS_CONTAINER: 'no-patient-details-container',
-  NEW_PATIENT_IMAGE: 'new-patient-image',
-  NEW_PATIENT_TEXT: 'new-patient-text',
-  HIGHLIGHTED_PATIENT: '[row-id="1"]',
-  PATIENT_PARTIAL_DETAILS_VALUE_ADDRESS: 'patient-partial-details-value-patientAddress',
-  PATIENT_PARTIAL_DETAILS_VALUE_EMAIL: 'patient-partial-details-value-patientEmail',
-  PATIENT_PARTIAL_DETAILS_VALUE_GENDER: 'patient-partial-details-value-gender',
-  PATIENT_PARTIAL_DETAILS_VALUE_DOB: 'patient-partial-details-value-dob',
-
-}
-
-export const addServiceItemSelectors = {
-  ADD_SERVICE_ITEM_LABELS: '[class*="addServiceItemAutoComplete_label"]',
-  ADD_SERVICE_ITEM_VALUES: '[class*="addServiceItemAutoComplete_value"]',
-  SERVICE_ITEM_DROPDOWN: '#add_new_service_item_product_name_0',
-  ADD_ROW_BUTTON: '//button[text()="Add Row"]',
-  SAVE_BUTTON: '//button[text()="Save"]',
-  MRP: '//span[text()="MRP"]',
-  GST: '//span[text()="GST"]'
+    'sales-edit-patient-treating-medical-input',
+    CREDIT_LIMIT_INPUT: "sales-edit-patient-credit-limit-input",
 }
 
 export const salesBillFooterSelectors = {
@@ -213,29 +217,13 @@ export const salesBillFooterSelectors = {
   DATE_PICKER: 'CalendarIcon',
   DISABLED_DATE: '//button[@aria-current="date"]/following-sibling::button',
   SMS_BALANCE: "sales-footer-sms-balance",
-  SERVICE_ITEM_ADD_BUTTON: 'sales-add-service-items-button'
+  SERVICE_ITEM_ADD_BUTTON: 'sales-add-service-items-button',
+  SAVE_BILL_BUTTON: "sales-save-bill-button",
+  PATIENT_EDIT_ICON: '[alt="edit patient"]',
 }
 
 export const patientSelectors = {
-  NEW_PATIENT_TEXT: 'Seems like a new patient'
-}
-
-export const toastMessageSelector = {
-  TOAST_ERROR_MESSAGE: 'img[alt="error"]', // then .locator('..')
-  TOAST_WARN_MESSAGE: 'img[alt="warning"]', // then .locator('..')
-  TOAST_SUCCESS_MESSAGE: 'img[alt="success"]' // then .locator('..')
-}
-
-export const billSummarySelectors = {
-  BILL_SUMMARY_CONTAINER: 'sales-medicine-grid-sales-bill',
-  EXPIRY_ALERT_IMAGE: 'img[alt = ad1]',
-  BILL_DETAIL_BUTTON: 'sales-medicine-grid-show-details-button',
-  BILL_SUMMARY_FIELDS_AND_VALUES:
-    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
-  TOTAL_BILL_AMOUNT: "sales-medicine-grid-total",
-}
-
-export const patientselectors = {
+  NEW_PATIENT_TEXT: 'Seems like a new patient',
   PATIENTSEARCH: '[id="sales_patient"]',
   PATIENT_CONTEXT_MENU: '//div[@id="autocomplete-overlay"]//div[1]',
   PROGRESS_BAR: '[id="autocomplete-overlay"] [role="progressbar"]',
@@ -244,7 +232,8 @@ export const patientselectors = {
   PATIENT_SAVE_BUTTON: 'button[id="sales_edit_patient_save_button"]',
   SALES_ORDER_PAYEE_NAME: '[col-id="payee_name"]',
   SALES_ORDER_BANK_NAME: '[col-id="payee_bank_name"]',
-  SALES_ORDER_NET_TOTAL: '[col-id="net_amount"]'
+  SALES_ORDER_NET_TOTAL: '[col-id="net_amount"]',
+  PATIENT_DETAIL_VALUES: '[class*="PatientDetails_patient-details-value"]',
 }
 
 export const paymentDetails = {
@@ -264,7 +253,7 @@ export const paymentDetails = {
   CREDIT_LIMIT: 'Credit Lmt ₹',
   PROCESS_PAYMENT_SAVE_BUTTON: "Process Payments Ctrl S",
   MULTIPAYMENT_DELETE_BUTTON: (index) => `#row_item_delete_${index}`,
-  ADD_PAYMENT_ROW_BUTTON: 'Add Payment Row +'
+  ADD_PAYMENT_ROW_BUTTON: 'Add Payment Row +',
 
 }
 
@@ -299,7 +288,7 @@ export const patientProfileSelector = {
   STATUS: '[role="gridcell"][col-id="status"]',
   PROMISE_ORDER_DATE: '[role="gridcell"][col-id="business_date"]',
   PROMISE_ORDER_CHECKBOX: '[class*="PrivateSwitchBase-input"]',
-  SALES_PATIENT_ADD_BUTTON: 'sales-patient-search-table-name-add-row'
+  SALES_PATIENT_ADD_BUTTON: 'sales-patient-search-table-name-add-row',
 }
 
 export const doctorSelectors = {
@@ -322,7 +311,7 @@ export const prescriptionSelectors = {
     '[class*="MuiBadge-badge MuiBadge-standard MuiBadge-anchor"]',
   PRESCRIPTION_PREVIEW:
     '[class*="PrescriptionsAutocomplete_prescriptions-preview"]',
-  SELECTED_CHECKBOX: 'CheckBoxIcon'
+  SELECTED_CHECKBOX: 'CheckBoxIcon',
 }
 
 export const footerSelectors = {
@@ -417,3 +406,85 @@ export const configLocator = {
 export const searchSubstitueAutoComplete = {
   SEARCH_SUBSTITUTE_AUTOCOMPLETE: "sales-substitute-search-table",
 };
+
+export const addServiceItemSelectors = {
+  ADD_SERVICE_ITEM_LABELS: '[class*="addServiceItemAutoComplete_label"]',
+  ADD_SERVICE_ITEM_VALUES: '[class*="addServiceItemAutoComplete_value"]',
+  SERVICE_ITEM_DROPDOWN: "#add_new_service_item_product_name_0",
+  ADD_ROW_BUTTON: '//button[text()="Add Row"]',
+  SAVE_BUTTON: '//button[text()="Save"]',
+  MRP: '//span[text()="MRP"]',
+  GST: '//span[text()="GST"]',
+  SERVICE_ITEM_OPTIONS: '[role="option"]',
+};
+
+export const toastMessageSelector = {
+  TOAST_ERROR_MESSAGE: 'img[alt="error"]', // then .locator('..')
+  TOAST_WARN_MESSAGE: 'img[alt="warning"]', // then .locator('..')
+  TOAST_SUCCESS_MESSAGE: 'img[alt="success"]', // then .locator('..')
+};
+
+export const billSummarySelectors = {
+  BILL_SUMMARY_CONTAINER: "sales-medicine-grid-sales-bill",
+  EXPIRY_ALERT_IMAGE: "img[alt = ad1]",
+  BILL_DETAIL_BUTTON: "sales-medicine-grid-show-details-button",
+  BILL_SUMMARY_FIELDS_AND_VALUES:
+    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
+  OUTSTANDING_AMOUNT: "[class*=SalesBill_sales-bill-card-value]",
+  TOTAL_BILL_AMOUNT: "sales-medicine-grid-total",
+};
+
+export const patientselectors = {
+  PATIENTSEARCH: '[id="sales_patient"]',
+  PATIENT_CONTEXT_MENU: '//div[@id="autocomplete-overlay"]//div[1]',
+  PROGRESS_BAR: '[id="autocomplete-overlay"] [role="progressbar"]',
+  FIRST_ADDED_PATIENT: '[aria-selected="true"] > [col-id="patientName"]',
+  ADD_PATIENT_LOGO: 'img[alt="newPatient"]',
+  PATIENT_SAVE_BUTTON: 'button[id="sales_edit_patient_save_button"]',
+  SALES_ORDER_PAYEE_NAME: '[col-id="payee_name"]',
+  SALES_ORDER_BANK_NAME: '[col-id="payee_bank_name"]',
+  SALES_ORDER_NET_TOTAL: '[col-id="net_amount"]',
+  PATIENT_DETAIL_VALUES: '[class*="PatientDetails_patient-details-value"]',
+};
+
+export const productInfoSelectors = {
+  PRODUCT_INFO_HEADER: '[class*="EditProduct_edit-product-header-title"]',
+  MERGE_PRODUCT_HEADER: '//div[text()="Merge Product"]',
+  COLUMN_LIST: '[class*="EditProduct_edit-product-content__"] [ref="eText"]',
+  MEDICINE_MAX_DISCOUNT: '#edit_product_max_discount',
+  MEDICINE_HSN_CODE: '#edit_product_hsn_code',
+  MEDICINE_MARKUP_PRICE: '#edit_product_markup_price',
+  MEDICINE_SELLING_PRICE: '#edit_product_selling_price',
+  MEDICINE_DISCOUNT: '#edit_product_discount',
+  PRODUCT_ITEM_TYPE: '#edit_product_item_type',
+  PRODUCT_PACKING_QUANTITY: '#edit_product_divisor',
+  PRODUCT_SHORT_CODE: '#edit_product_short_code',
+  PRODUCT_GST: '#edit_product_gst',
+  PRODUCT_CESS: '#edit_product_cess',
+  PRODUCT_DEDUCTION: '#edit_product_deduction',
+  PRODUCT_RACK: '#edit_product_rack',
+  PRODUCT_MIN_STOCK: '#edit_product_min_stock',
+  PRODUCT_MAX_STOCK: '#edit_product_max_stock',
+  PRODUCT_SALES_INCENTIVE: '#edit_product_sales_incentive',
+  PRODUCT_IS_LOOSE_CHECKBOX: 'label:has([id="edit_product_is_loose"])',
+  MERGE_SOURCE_MEDICINE: '#merge_source_medicine',
+  MERGE_TARGET_MEDICINE: '#merge_target_product',
+  MERGE_PRODUCT_BUTTON: '#merge_product_apply',
+  DISTRIBUTOR_COLUMN: '//span[text()="Distributor"]',
+  LANDING_PRICE_COLUMN: '//span[text()="Landing Price ₹"]',
+  MRP_COLUMN: '//span[text()="MRP ₹"]',
+  INVOICE_COLUMN: '//span[text()="Invoice"]',
+  DISTRIBUTOR_ROWS: '[role="gridcell"][col-id="distributorName"]',
+  LANDING_PRICE_ROWS: '[role="gridcell"][col-id="effectiveCostPrice"]',
+  MRP_ROWS: '[role="gridcell"][col-id="mrp"]',
+  INVOICE_ROWS: '[role="gridcell"][col-id="invData"]',
+  PRODUCT_ROWS: '[role="gridcell"][col-id="medicineNameDetailed"]',
+  MANUFACTURER_ROWS: '[role="gridcell"][col-id="manufacturer"]',
+  PACK_ROWS: '[role="gridcell"][col-id="packing"]',
+  CATEGORY_ROWS: '[role="gridcell"][col-id="categoryName"]',
+  RACK_ROWS: '[role="gridcell"][col-id="rack"]',
+  EXPIRY_ROWS: '[role="gridcell"][col-id="batchExpiry"]',
+  STOCK_ROWS: '[role="gridcell"][col-id="currQuantity"]',
+
+}
+

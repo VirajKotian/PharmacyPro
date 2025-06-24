@@ -15,19 +15,14 @@ export const fakerUtils = () => {
     schemeRs: faker.number.int({ min: 0, max: 30 }),
     schemePercent: faker.number.int({ min: 0, max: 50 }),
     invoiceNo: faker.string.alphanumeric(8).toUpperCase(),
-    billingMode: faker.helpers.arrayElement(['CASH', 'CREDIT', 'CHEQUE']),
+    billingMode: faker.helpers.arrayElement(["CASH", "CREDIT", "CHEQUE"]),
     extraDiscount: faker.number.int({ min: 50, max: 100 }),
     distributor: 'AA' + faker.string.alphanumeric(8).toUpperCase(),
     remark: faker.string.alphanumeric(20).toUpperCase(),
     barcode: faker.string.numeric(8),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),
     shortName: faker.company.name().slice(0, 10).toUpperCase(),
-    contact: `${faker.helpers.arrayElement([
-      '6',
-      '7',
-      '8',
-      '9'
-    ])}${faker.string.numeric(9)}`,
+   contact: `${faker.helpers.arrayElement(['6','7','8','9'])}${faker.string.numeric(9)}`,
     address: faker.location.streetAddress(),
     buildingName: faker.location.buildingNumber(),
     locality: faker.location.street(),
@@ -69,18 +64,18 @@ export const fakerUtils = () => {
       .int({ min: 9000000000, max: 9999999999 })
       .toString(),
     patientCity: faker.location.city(),
-    doctorName: `Dr. ${faker.person.firstName()}`,
+    doctorName : `Dr. ${faker.person.firstName()}`,
     nextOrderDays: faker.number.int({ min: 1, max: 25 }),
-    saleDiscount: faker.number.int({ min: 1, max: 10 }),
+    saleDiscount: faker.number.int({ min: 1, max: 10}),
     personName: faker.person.fullName(),
     personContact:
-      faker.helpers.arrayElement(['7', '8', '9']) +
+      faker.helpers.arrayElement(["7", "8", "9"]) +
       faker.string.numeric(9).toString(),
     speciality: faker.helpers.arrayElement([
-      'General',
-      'Cardiology',
-      'Neurology',
-      'Pediatrics'
+      "General",
+      "Cardiology",
+      "Neurology",
+      "Pediatrics",
     ]),
     companyName: faker.company.name(),
     licenseNo: faker.string.alphanumeric(10),
@@ -115,6 +110,9 @@ export const fakerUtils = () => {
         `${faker.string.alpha(2).toUpperCase()}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`,
         // Missing check digit
         `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`
-      ]),  
+      ]), 
+      minimumStock: faker.number.int({ min: 1, max: 5 }),
+       maximumStock: faker.number.int({ min: 6, max: 10 }),
+       rack : faker.string.alphanumeric(5).toUpperCase(), 
   }
 }

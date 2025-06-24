@@ -15,15 +15,12 @@ import {
   getExpiryDate,
   getFormattedDate,
   scrollHorizontally,
-  selectRandomOptionFromDropdown,
 } from "../../../utils/user-data";
 import { fakerUtils } from "../../../utils/faker";
 import { columns, purchaseBillSummary } from "../../../constants/test-constant";
 import { PurchaseBillDistributorPage } from "./purchase-distributor-page";
-import { fakerAR, th } from "@faker-js/faker";
-import { PaymentMode } from "../../../constants/test-data";
 import { getRandomAvailableMedicine } from "../../../utils/medicine-Api";
-import { stat } from "fs";
+import { PaymentMode } from "../../../constants/enums";
 
 export class PurchaseBill {
   readonly page: Page;

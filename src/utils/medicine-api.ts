@@ -4,6 +4,7 @@ import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
 import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
+import { addServiceRequestBody } from '../request-body/service-item'
 
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
@@ -211,7 +212,44 @@ export const saveSalesBill = async (request: APIRequestContext, token: string, s
     }
   );
   const responseJson = await getResponse.json();
-  return responseJson.result;
+
+  if (
+    responseJson.result.count === 0 ||
+    responseJson.result.rows.length === 0
+  ) {
+    const getResponse = await request.post(
+      `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_DOCTOR}`,
+      {
+        data: salesDoctorRequestBody(),
+        headers: {
+          ...headers,
+          token: `${token}`,
+        },
+      }
+    );
+    const responseJson = await getResponse.json();
+    return responseJson.result;
+  } else {
+    return responseJson.result.rows[0];
+  }
+};
+
+export const addServiceitem = async (
+  request: APIRequestContext,
+  token: string,
+) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.ADD_SERVICE_ITEM}`,
+    {
+      data: addServiceRequestBody,
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const addServiceItemResponse = await getResponse.json();
+  return addServiceItemResponse.result;
 };
 
 export const savePatient = async (request: APIRequestContext, token: string) => {
@@ -225,6 +263,42 @@ export const savePatient = async (request: APIRequestContext, token: string) => 
       },
     }
   );
-  const responseJson = await getResponse.json();
-  return responseJson.result;
+  const addServiceItemResponse = await getResponse.json();
+  return addServiceItemResponse.result;
+};
+
+export const getMedicineDetails = async (
+  request: APIRequestContext,
+  token: string,
+  medicineId: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.MEDICINE_DETAILS}?id=${medicineId}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const medicineDetailsResponse = await getResponse.json();
+  return medicineDetailsResponse.result;
+};
+
+export const getMedicineDetailsById = async (
+  request: APIRequestContext,
+  token: string,
+  medicineId: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.MEDICINE_DETAILS_BY_ID}=${medicineId}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const medicineDetailsResponse = await getResponse.json();
+  return medicineDetailsResponse.result;
 };
