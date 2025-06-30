@@ -9,6 +9,7 @@ import {
   purchaseMedicine
 } from '../utils/medicine-api'
 import { ExportType, GSTVALUE, PaymentMode } from '../constants/enums'
+import { fakerUtils } from '../utils/faker'
 
 test.describe('Verify purchase order', () => {
   let page: Page
@@ -20,6 +21,7 @@ test.describe('Verify purchase order', () => {
   let distributorDetailsResponse: any
   let invoiceNumber: any
   let batchExpiry: any
+  const fakerData = fakerUtils();
   const { token, _u, _z } = getUserData(['token', '_u', '_z'])
 
   const currentYear = new Date().getFullYear()
@@ -336,4 +338,73 @@ test.describe('Verify purchase order', () => {
     await purchaseOrder.filterByPurchaseInvoice(invoiceNumber)
     await purchaseOrder.verifyDeleteButtonFunctionality()
   })
+
+  test('Verify when user press Control + K ,Set Details drawer is open', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        await purchaseOrder.verifyControlPlusKIsWorking();
+        await page.keyboard.press('Escape');
+
+    });
+
+    test('Verify when user press Control + K ,Discount Percent should be focused', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        await purchaseOrder.verifyDiscountPercentIsFocused();
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify toast message when user set the details on set details drawer', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        const discount = fakerData.saleDiscount.toString();
+        await purchaseOrder.verifySetDetailsToastMessage(discount);
+    });
+
+    test('Verify toast message when user set the discount more than 99 percent on set details drawer', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        await purchaseOrder.verifySetDetailsMaximumDiscountAlert(99);
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify zero is displayed for unassigned rack if rack is set for medicine', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        const rack = fakerData.rack;
+        await purchaseOrder.checkUnassignedRackValueIsZero(rack);
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify One is displayed for unassigned rack if rack is not set for medicine', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        await purchaseOrder.checkUnassignedRackValueIsOne();
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify column and its values on set details', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        await purchaseOrder.verifyColumnsOnSetDetails(testUtils.setDetailsColumns);
+        const manufacturerName = purchaseMedicineResponse.inventoryMedicines[0].medicine.manufacturerName;
+        const categoryName = purchaseMedicineResponse.inventoryMedicines[0].medicine.category.categoryName;
+        const costPrice = purchaseMedicineResponse.inventoryMedicines[0].batch.costPrice;
+        const effectiveCostPrice = purchaseMedicineResponse.inventoryMedicines[0].batch.effectiveCostPrice;
+        const mrp = purchaseMedicineResponse.inventoryMedicines[0].batch.mrp;
+        const sellingPrice = purchaseMedicineResponse.inventoryMedicines[0].medicine.sellingPrice;
+        const markup = purchaseMedicineResponse.inventoryMedicines[0].medicine.markup;
+        const rack = purchaseMedicineResponse.inventoryMedicines[0].medicine.rack;
+        const rack1 = purchaseMedicineResponse.inventoryMedicines[0].medicine.rack1;
+        await purchaseOrder.verifyValuesOnSetDetails(getRandomMedicineName, manufacturerName, categoryName, costPrice, effectiveCostPrice, mrp, sellingPrice, markup, rack, rack1);
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify entered discount is set for medicine on product master', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        const discount = fakerData.saleDiscount;
+        await purchaseOrder.verifyDiscountIsSetOnProductMaster(discount, getRandomMedicineName);
+        await page.keyboard.press('Escape');
+    });
+
+    test('Verify entered rack is set for medicine on product master', async () => {
+        await purchaseOrder.filterByPurchaseInvoice(invoiceNumber);
+        const rack = fakerData.rack;
+        await purchaseOrder.verifyRackIsSetOnProductMaster(rack, getRandomMedicineName);
+        await page.keyboard.press('Escape');
+    });
+
 })

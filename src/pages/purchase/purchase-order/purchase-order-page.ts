@@ -6,7 +6,8 @@ import {
   purchaseOrderFooterSelectors,
   purchaseOrderPrintBarcodeSelectors,
   purchaseOrderSelectColumnsSelectors,
-  purchaseOrderSelectors
+  purchaseOrderSelectors,
+  setDetailsSelectors
 } from './purchase-order-locators'
 import { existsSync, unlinkSync } from 'fs'
 import path from 'path'
@@ -19,15 +20,19 @@ import {
 import { APiEndpoints } from '../../../constants/api-endpoints'
 import { constantData, testUtils } from '../../../constants/test-constant'
 import { ExportType, testData } from '../../../constants/enums'
+import { commonLocator } from '../../common/locator'
+import { CommonFieldPage } from '../../common/common-page'
 
 export class PurchaseOrderPage {
 
     readonly page: Page;
     readonly purchaseBill: PurchaseBill;
+    readonly commonFieldPage: CommonFieldPage 
 
     constructor(page: Page) {
         this.page = page;
         this.purchaseBill = new PurchaseBill(this.page);
+        this.commonFieldPage = new CommonFieldPage(this.page);
 
     }
     purchaseOrderLocators() {
@@ -51,7 +56,9 @@ export class PurchaseOrderPage {
             invoiceId: this.page.locator(purchaseOrderSelectors.INVOICE_ID),
             distributor: this.page.locator(purchaseOrderSelectors.DISTRIBUTOR),
             purchaseOrderList: this.page.locator(purchaseOrderSelectors.ORDER_LIST),
-            buttomValue: this.page.locator(purchaseOrderSelectors.BOTTOM_VALUE)
+            buttomValue: this.page.locator(purchaseOrderSelectors.BOTTOM_VALUE),
+            productList: this.page.locator(purchaseOrderSelectors.PRODUCT_LIST),
+            discountPercentList: this.page.locator(purchaseOrderSelectors.DISCOUNT_PERCENT_LIST),
         }
     }
 
@@ -79,6 +86,7 @@ export class PurchaseOrderPage {
             applyText: this.page.getByText(purchaseOrderFilterSelectors.APPLY_TEXT),
             filterDropdownOptions: this.page.locator(purchaseOrderFilterSelectors.FILTER_DROPDOWN_OPTIONS),
             filterModal: this.page.locator(purchaseOrderFilterSelectors.FILTER_MODAL),
+            productNameFilter: this.page.locator(purchaseOrderFilterSelectors.PRODUCT_NAME_FILTER),
         }
     }
 
@@ -140,6 +148,29 @@ export class PurchaseOrderPage {
             printQuantity: this.page.locator(purchaseOrderPrintBarcodeSelectors.PRINT_QUANTITY),
             manufacturerName: this.page.locator(purchaseOrderPrintBarcodeSelectors.MANUFACTURER_NAME_LIST)
         }
+    }
+
+    setDetailsLocators() {
+        return {
+            setDetailsHeader: this.page.locator(setDetailsSelectors.SET_DETAILS_HEADER),
+            goBackLabel: this.page.locator(setDetailsSelectors.GO_BACK_LABEL),
+            setDetailsButton: this.page.locator(setDetailsSelectors.SET_DETAILS_BUTTON),
+            unassignedRacks: this.page.locator(setDetailsSelectors.UNASSIGNED_RACKS),
+            unassignedRacksValue: this.page.locator(setDetailsSelectors.UNASSIGNED_RACKS_VALUE),
+            columnsList: this.page.locator(setDetailsSelectors.COLUMNS_LIST),
+            productList: this.page.locator(setDetailsSelectors.PRODUCT_LIST),
+            manufacturerList: this.page.locator(setDetailsSelectors.MANUFACTURER_LIST),
+            categoryList: this.page.locator(setDetailsSelectors.CATEGORY_LIST),
+            costPriceList: this.page.locator(setDetailsSelectors.COST_PRICE_LIST),
+            effectiveCostPriceList: this.page.locator(setDetailsSelectors.EFFECTIVE_COST_PRICE_LIST),
+            mrp: this.page.locator(setDetailsSelectors.MRP),
+            discPer: this.page.locator(setDetailsSelectors.DISCPER).locator('input'),
+            sellingPrice: this.page.locator(setDetailsSelectors.SELLING_PRICE),
+            forceSellingPrice: this.page.locator(setDetailsSelectors.FORCE_SELLING_PRICE),
+            markup: this.page.locator(setDetailsSelectors.MARKUP),
+            rack1: this.page.locator(setDetailsSelectors.RACK1),
+            rack2: this.page.locator(setDetailsSelectors.RACK2)
+        };
     }
 
 
@@ -914,4 +945,208 @@ export class PurchaseOrderPage {
             roundTo: 2,
         });
     }
+
+    async verifyControlPlusKIsWorking() {
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().setDetailsHeader.waitFor({ state: 'visible' });
+        await expect(this.setDetailsLocators().setDetailsHeader).toBeVisible();
+        await expect(this.setDetailsLocators().setDetailsHeader).toHaveText(constantData.SET_DETAILS_HEADER_TEXT);
+        await expect(this.setDetailsLocators().goBackLabel).toBeVisible();
+        await expect(this.setDetailsLocators().setDetailsButton).toBeVisible();
+        await expect(this.setDetailsLocators().setDetailsButton).toBeEnabled();
+        await expect(this.setDetailsLocators().unassignedRacks).toBeVisible();
+        await this.setDetailsLocators().manufacturerList.nth(0).click();
+    }
+
+    async verifyDiscountPercentIsFocused() {
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await expect(this.setDetailsLocators().discPer.nth(0)).toBeFocused();
+        await this.setDetailsLocators().manufacturerList.nth(0).click();
+    }
+
+    async verifySetDetailsToastMessage(discount: string) {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().discPer.nth(0).click();
+        await this.setDetailsLocators().discPer.nth(0).fill(discount);
+        await this.page.keyboard.press('Control+S');
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+        await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(constantData.SET_DETAILS_TOAST_MSG);
+    }
+
+    async verifySetDetailsMaximumDiscountAlert(discount: number) {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().discPer.nth(0).click();
+        await this.setDetailsLocators().discPer.nth(0).fill(discount.toString());
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+        await expect(this.commonFieldPage.getCommonLocators().toastMsg).toContainText(constantData.MAXIMUM_DISCOUNT_WARNING_MSG);
+    }
+
+    async checkUnassignedRackValueIsZero(rack: string) {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().rack1.nth(0).click();
+        await this.setDetailsLocators().rack1.nth(0).locator('input').fill(rack);
+        await this.setDetailsLocators().manufacturerList.nth(0).click();
+        await expect(this.setDetailsLocators().unassignedRacksValue).toHaveText('0');
+    }
+
+    async checkUnassignedRackValueIsOne() {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().rack1.nth(0).click();
+        await this.page.keyboard.press('Backspace');
+        await this.setDetailsLocators().rack2.nth(0).click();
+        await this.page.keyboard.press('Backspace');
+        await this.setDetailsLocators().manufacturerList.nth(0).click();
+        await expect(this.setDetailsLocators().unassignedRacksValue).toHaveText('1');
+    }
+
+    async verifyColumnsOnSetDetails(options: string[]) {
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.page.waitForSelector(setDetailsSelectors.COLUMNS_LIST, { state: "visible" });
+        const columnHeaders = this.setDetailsLocators().columnsList;
+        const columnHeadersCount = await columnHeaders.count();
+        expect(columnHeadersCount).toBeGreaterThan(0);
+        for (let i = 0; i < columnHeadersCount; i++) {
+            const actualHeader = (await columnHeaders.nth(i).textContent())?.trim();
+            const expectedHeader = options[i];
+            expect(actualHeader).toBe(expectedHeader);
+        }
+    }
+
+    async verifyValuesOnSetDetails(
+        medicineName: string,
+        manufacturerName: string,
+        Category: string,
+        costPrice: number,
+        effectiveCostPrice: number,
+        mrp: number,
+        sellingRate: number,
+        markupPercent: number,
+        Rack1: string,
+        Rack2: string,
+    ) {
+        const productName = await this.setDetailsLocators().productList.nth(0).textContent();
+        expect((productName ?? "").trim()).toBe(medicineName.trim());
+        const ManufacturerName = await this.setDetailsLocators().manufacturerList.nth(0).textContent();
+        expect((ManufacturerName ?? "").trim()).toBe(manufacturerName.trim());
+        const CategoryName = await this.setDetailsLocators().categoryList.nth(0).textContent();
+        expect((CategoryName ?? "").trim()).toBe(Category.trim());
+        const CostPrice = await this.setDetailsLocators().costPriceList.nth(0).textContent();
+        expectRoundedTextMatch(CostPrice, costPrice, {
+            removeTrailingZeros: true,
+            roundTo: 2,
+        });
+        const EffectiveCostPrice = await this.setDetailsLocators().effectiveCostPriceList.nth(0).textContent();
+        expectRoundedTextMatch(EffectiveCostPrice, effectiveCostPrice, {
+            removeTrailingZeros: true,
+            roundTo: 2,
+        });
+        const MRP = await this.setDetailsLocators().mrp.nth(0).textContent();
+        expectRoundedTextMatch(MRP, mrp, {
+            removeTrailingZeros: true,
+            roundTo: 2,
+        });
+        const SellingRate = await this.setDetailsLocators().sellingPrice.nth(0).textContent();
+        expectRoundedTextMatch(SellingRate, sellingRate, {
+            removeTrailingZeros: true,
+            roundTo: 2,
+        });
+        const MarkupPer = await this.setDetailsLocators().markup.nth(0).textContent();
+        expectRoundedTextMatch(MarkupPer, markupPercent, {
+            removeTrailingZeros: true,
+            roundTo: 2,
+        });
+        const RackOne = await this.setDetailsLocators().rack1.nth(0).textContent();
+        expect(RackOne).toBe((Rack1 ?? "").trim());
+        const RackTwo = await this.setDetailsLocators().rack2.nth(0).textContent();
+        expect(RackTwo).toBe((Rack2 ?? "").trim());
+    }
+
+    async selectAllColumns() {
+        await this.page.keyboard.press('Alt+O');
+        await this.page.waitForLoadState('load');
+        await this.purchaseOrderSelectColumnsLocators().selectAllModal.waitFor({ state: 'visible' });
+        await this.purchaseOrderSelectColumnsLocators().selectAllModal.isVisible();
+        await expect(this.purchaseOrderSelectColumnsLocators().selectAllCheckbox).not.toBeChecked();
+        await this.purchaseOrderSelectColumnsLocators().selectAllCheckbox.check();
+        await expect(this.purchaseOrderSelectColumnsLocators().selectAllCheckbox).toBeChecked();
+        await this.page.keyboard.press('Escape');
+    }
+    async verifyDiscountIsSetOnProductMaster(discount: number, medicineName: string) {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().discPer.nth(0).click();
+        await this.setDetailsLocators().discPer.nth(0).fill(discount.toString());
+        await this.page.keyboard.press('Control+S');
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+        await expect(this.commonFieldPage.getCommonLocators().toastMsg).toContainText(constantData.SET_DETAILS_TOAST_MSG);
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+        await this.page.keyboard.press('Control+F7');
+        await this.page.waitForLoadState('networkidle');
+        await this.purchaseOrderLocators().productList.nth(0).click();
+        await this.page.keyboard.press('Alt+F');
+        await this.purchaseOrderFilterLocators().filterModal.waitFor({ state: 'visible' });
+        await this.purchaseOrderFilterLocators().productNameFilter.click();
+        await this.purchaseOrderFilterLocators().productNameFilter.fill(medicineName);
+        await this.purchaseOrderFooterLocators().exportAsOptions.nth(0).click();
+        await this.page.keyboard.press('Control+Enter');
+        await this.page.waitForLoadState('networkidle');
+        await this.selectAllColumns();
+        await this.purchaseOrderLocators().productList.nth(0).click();
+        await scrollHorizontally(this.page, 2000);
+        const discountPercent = await this.purchaseOrderLocators().discountPercentList.nth(0).textContent();
+        expect(discountPercent).toBe(discount.toString());
+
+    }
+
+    async verifyRackIsSetOnProductMaster(rack: string, medicineName: string) {
+
+        await this.purchaseOrderLocators().distributor.nth(1).click();
+        await this.page.keyboard.press('Control+K');
+        await this.setDetailsLocators().discPer.nth(0).waitFor({ state: 'visible' });
+        await this.setDetailsLocators().rack1.nth(0).click();
+        await this.setDetailsLocators().rack1.nth(0).locator('input').fill(rack);
+        await this.setDetailsLocators().rack2.nth(0).click();
+        await this.setDetailsLocators().rack2.nth(0).locator('input').fill(rack);
+        await this.page.keyboard.press('Control+S');
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
+        await expect(this.commonFieldPage.getCommonLocators().toastMsg).toContainText(constantData.SET_DETAILS_TOAST_MSG);
+        await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
+        await this.page.keyboard.press('Control+F7');
+        await this.page.waitForLoadState('networkidle');
+        await this.purchaseOrderLocators().productList.nth(0).click();
+        await this.page.keyboard.press('Alt+F');
+        await this.purchaseOrderFilterLocators().filterModal.waitFor({ state: 'visible' });
+        await this.purchaseOrderFilterLocators().productNameFilter.click();
+        await this.purchaseOrderFilterLocators().productNameFilter.fill(medicineName);
+        await this.purchaseOrderFooterLocators().exportAsOptions.nth(0).click();
+        await this.page.keyboard.press('Control+Enter');
+        await this.page.waitForLoadState('networkidle');
+        await this.selectAllColumns();
+        await this.purchaseOrderLocators().productList.nth(0).click();
+        await scrollHorizontally(this.page, 2000);
+        const Rack1 = await this.setDetailsLocators().rack1.nth(0).textContent();
+        expect(Rack1).toBe(rack);
+        const Rack2 = await this.setDetailsLocators().rack2.nth(0).textContent();
+        expect(Rack2).toBe(rack);
+
+    }
+
 }
