@@ -94,6 +94,12 @@ export const fakerUtils = () => {
         year: 'numeric'
       })
       .replace(/\//g, '/'),
+    getRecentDate: (Number) => faker.date.recent({ days: Number }),
+    comment : faker.helpers.arrayElement([
+      "Very useful tool",
+      "Love this feature",
+      "Fast and smooth",
+    ]),
     patientIdentifier: faker.string.alphanumeric(5).toUpperCase(),
     invalidGstin: faker.helpers.arrayElement([
         // Too short

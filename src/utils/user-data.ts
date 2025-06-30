@@ -237,17 +237,18 @@ export const doctorDetails = {
   phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9)
 }
 
-const extraDiscount = faker.number.int({ min: 0, max: 100});
+const extraDiscount = faker.number.int({ min: 0, max: 100 });
 
-export function createStageOrderItems(medicineResponse: any) {
+
+export function createStageOrderItems(purchaseMedicineResponse: any, medicineResponse: any) {
   const multiplier = 1
   const discPer = faker.number.int({ min: 0, max: 99});
-  const orderItems =[{
-    timestamp: faker.date.recent().toISOString(),
+  const orderItems = [{
+    timestamp: new Date().toISOString(),
     orderItemId: medicineResponse?.orderItemId || undefined,
     medicineId: medicineResponse.medicineId,
-    isScan:false,
-    batchId: medicineResponse.bestBatch,
+    isScan: false,
+    batchId: purchaseMedicineResponse.inventoryMedicines[0].batch.batchId,
     isReturn: medicineResponse?.isReturn || false,
     quantity: 1, 
     loose: 0, 
@@ -265,44 +266,43 @@ export function createStageOrderItems(medicineResponse: any) {
   return orderItems;
 }
 
-export const createStageOrder = (medicineResponse: any,patientId:string) => {
-  const orderItems = createStageOrderItems(medicineResponse);
+export const createStageOrder = (purchaseMedicineResponse: any, medicineResponse: any, patientId: string) => {
+  const orderItems = createStageOrderItems(purchaseMedicineResponse, medicineResponse);
   return {
     orderItems: orderItems,
     orderStatus: "STAGE",
-    patientId:patientId
+    patientId: patientId
   }
 }
-
-export const salesBillRequestBody = (stageOrderResponse: any,patientResponse:any,doctorResponse:any) => {
-    return {
-      remarks: faker.lorem.sentence(),
-      orderId: stageOrderResponse.orderId,
-      patientId: patientResponse.patientId,
-      addPatName: patientResponse.patientName,
-      doctorId: doctorResponse.doctorId,
-      addDocName: doctorResponse.doctorName,
-      invoice: stageOrderResponse.invoiceNo || null,
-      amount: stageOrderResponse.orderItems[0].totalPrice,
-      discount: stageOrderResponse.orderItems[0].mrp*(stageOrderResponse.orderItems[0].discPer/100),
-      cgstValue: stageOrderResponse.orderItems[0].cgstValue,
-      sgstValue: stageOrderResponse.orderItems[0].sgstValue,
-      igstValue: stageOrderResponse.orderItems[0].igstValue,
-      netGstValue: stageOrderResponse.orderItems[0].netGstValue,
-      gccessValue: stageOrderResponse.orderItems[0].gccessValue,
-      extraDiscount: extraDiscount,
-      accountedFor: true, 
-      orderType: null,
-      paymentEntries:
+export const salesBillRequestBody = (stageOrderResponse: any, patientResponse: any, doctorResponse: any) => {
+  return {
+    remarks: faker.lorem.sentence(),
+    orderId: stageOrderResponse.orderId,
+    patientId: patientResponse.patientId,
+    addPatName: patientResponse.patientName,
+    doctorId: doctorResponse.doctorId,
+    addDocName: doctorResponse.doctorName,
+    invoice: stageOrderResponse.invoiceNo || null,
+    amount: stageOrderResponse.orderItems[0].totalPrice,
+    discount: stageOrderResponse.orderItems[0].mrp * (stageOrderResponse.orderItems[0].discPer / 100),
+    cgstValue: stageOrderResponse.orderItems[0].cgstValue,
+    sgstValue: stageOrderResponse.orderItems[0].sgstValue,
+    igstValue: stageOrderResponse.orderItems[0].igstValue,
+    netGstValue: stageOrderResponse.orderItems[0].netGstValue,
+    gccessValue: stageOrderResponse.orderItems[0].gccessValue,
+    extraDiscount: extraDiscount,
+    accountedFor: true,
+    orderType: null,
+    paymentEntries:
       [{
         "paymentModeId": "1SF",
         "amount": stageOrderResponse.orderItems[0].totalPrice
       }],
-      businessDate: faker.date.recent().toISOString(),
-      orderStatus: "BILL",
-      prescriptions: [],
-      serviceItemTotal: 0,
-      serviceItems: [],
+    businessDate: new Date().toISOString(),
+    orderStatus: "BILL",
+    prescriptions: [],
+    serviceItemTotal: 0,
+    serviceItems: [],
   }
 }
 
@@ -313,17 +313,17 @@ export const patientDetails = {
     faker.number.int({ min: 6, max: 8 })
   ),
   patientEmail: faker.internet.email(),
-  patientAddress: faker.location.streetAddress(),  
+  patientAddress: faker.location.streetAddress(),
   gender: faker.helpers.arrayElement(["1", "2", "3"]),
   dob: faker.date.birthdate({ min: 18, max: 60, mode: "age" }).toISOString(),
   age: faker.number.int({ min: 18, max: 60 }),
   gstin: faker.helpers.arrayElement(['27', '29', '33', '36']) + // State codes
-         faker.string.alpha(5).toUpperCase() + // 5 uppercase letters
-         faker.string.numeric(4) + // 4 digits
-         faker.string.alpha(1).toUpperCase() + // 1 uppercase letter
-         faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) + // 1 alphanumeric
-         'Z' + // 1 'Z' character
-         faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']), // 1 alphanumeric
+    faker.string.alpha(5).toUpperCase() + // 5 uppercase letters
+    faker.string.numeric(4) + // 4 digits
+    faker.string.alpha(1).toUpperCase() + // 1 uppercase letter
+    faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) + // 1 alphanumeric
+    'Z' + // 1 'Z' character
+    faker.helpers.arrayElement(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']), // 1 alphanumeric
   discPer: faker.number.int({ min: 0, max: 99 }),
   creditLimit: faker.number.int({ min: 0, max: 9999 }),
   patientType: "Walkin",

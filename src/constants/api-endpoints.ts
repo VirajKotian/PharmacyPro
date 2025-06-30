@@ -3,11 +3,11 @@ dotenv.config()
 
 export const APiEndpoints = {
   BASE_URL: process.env.BASE_URL,
-  LOGIN: "/service/public/v0/login",
-  MEDICINE_SEARCH: "/service/protected/v0/medicine/search/v1",
-  GET_DISTRIBUTOR: "/service/protected/v0/distributor/search",
-  ADD_DISTRIBUTOR: "/service/private/v0/distributor/save",
-  PURCHASE_MEDICINE: "/service/private/v0/inventory/save",
+  LOGIN: '/service/public/v0/login',
+  MEDICINE_SEARCH: '/service/protected/v0/medicine/search/v1',
+  GET_DISTRIBUTOR: '/service/protected/v0/distributor/search',
+  ADD_DISTRIBUTOR: '/service/private/v0/distributor/save',
+  PURCHASE_MEDICINE: '/service/private/v0/inventory/save',
   PURCHASE_ORDER_LIST_ENDPOINT: '/service/protected/v0/report/list',
   SUBSTITUTE_DETAILS: '/service/protected/v0/medicine/get/detail',
   BATCH_ID_DETAILS: '/service/protected/v0/batch/view/id',
@@ -23,6 +23,7 @@ export const APiEndpoints = {
   STAGE_ORDER: '/service/private/v0/oms/stage',
   SAVE_SALES_BILL: '/service/private/v0/oms/save/v1',
   SAVE_PATIENT: "/service/private/v0/patient/save",
+  FILTER_LIST: '/service/protected/v0/report/list',
   SAVE_SALES_RETURN: '/service/private/v0/oms/return/save',
   PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
 };

@@ -176,22 +176,17 @@ export const billSummary = [
   '₹0.00'
 ]
 
-export const purchaseBillSummary =[
+export const purchaseBillSummary = [
   'Bill Summary', 'Items/qty',
-  '0/0',          'Gross Total',
-  '₹0.00',        'Scheme Rs',
-  '₹0.00',        'CD Rs',
-  '₹0.00',        'Tax Total',
-  '₹0.00',        'Net Total',
-  '₹0.00',        'Round Off',
-  '₹0.00',        'Cess',
+  '0/0', 'Gross Total',
+  '₹0.00', 'Scheme Rs',
+  '₹0.00', 'CD Rs',
+  '₹0.00', 'Tax Total',
+  '₹0.00', 'Net Total',
+  '₹0.00', 'Round Off',
+  '₹0.00', 'Cess',
   '₹0.00'
 ]
-
-
-// export const batch_details = {
-//     columnOptions: [ ]
-//     }
 
 export const errorMessageList = () => {
   return {
@@ -233,14 +228,13 @@ export const errorMessageList = () => {
     getPatientNameOnReturnErrorMessage: 'Patient name is mandatory for return',
     getinvalidFileFormatMessage: 'Only .xlsx, .xls, and .csv files are allowed',
     getDistributorNameErrorMessage: "Please enter a distributor name",
+    getInvalidPasswordMessage: 'Invalid Password',
     getPurchaseReturnDeleteErrorMessage: 'Please select a product to delete',
     getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
 
-
-
   };
 };
-  
+
 
 export const warnMessageList = () => {
   return {
@@ -287,9 +281,10 @@ export const successMessageList = () => {
   return {
     getPurchasedMessage: `Successfully purchased`,
     getFileDownloadedMessage: `File will be downloaded shortly`,
-    getdistributorUpdatedMessage: "Distributor updated successfully",
-    getDeleteSuccessMessage: "Successfully deleted",
-    getDoctorUpdatedSuccessMessage: "Doctor updated successfully",
+    getdistributorUpdatedMessage: 'Distributor updated successfully',
+    getDeleteSuccessMessage: 'Record deleted successfully',
+    getBillPrintedSuccessMessage: 'Bill printed successfully',
+    getDoctorUpdatedSuccessMessage: 'Doctor updated successfully',
     getBillSavedSuccessfully: "Bill saved successfully",
     getPatientUpdatedMessage: "Patient updated successfully",
     getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
@@ -297,6 +292,14 @@ export const successMessageList = () => {
 
   };
 };
+
+export const infoMessageList = () => {
+  return {
+    getBillAlreadyOpenMessage: 'Requested bill is already open in one tab'
+  }
+}
+
+export const DeleteConfirmLabel = 'Are you sure you want to delete the record?'
 
 export const searchMessage = () => {
   return {
@@ -311,17 +314,17 @@ export const searchMessage = () => {
 
 export const salesErrorToastMsgList = () => {
   return {
-        getDiscountPercentErrorMessage: "Discount cannot be greater than 99",
-        getNoMedicineSaveBillErrorMessage:'Please add product',
-        getZeroQuantityErrorMessage: (getMedicineName: string) =>`Please enter quantity for ${getMedicineName}.`,
-        getSalesRateErrorMessage: (getMedicineName: string) =>`Sell Rate cannot be less than Landing Price for ${getMedicineName}`,
-       getQuantityGreaterThanStockErrorMessage: (getMedicineName: string) =>`Quantity greater than total stock for ${getMedicineName}`,
-       getPatientRequiredCreditErrorMessage: 'Patient name is mandatory for CREDIT sales.',
-       getCreditErrorMessage:'Please add credit limit first.',
-       getQuantityMoreThanStockErrorMessage: (getMedicineName: string) =>`Entered quantity for ${getMedicineName} cannot be more than total stock`,
-       getMultiPaymentAmounttErrorMessage: 'Insufficient amount entered.',
-       getMultipaymentRefIdErrorMessage: 'Please enter a valid payment reference id.',
-       
+    getDiscountPercentErrorMessage: "Discount cannot be greater than 99",
+    getNoMedicineSaveBillErrorMessage: 'Please add product',
+    getZeroQuantityErrorMessage: (getMedicineName: string) => `Please enter quantity for ${getMedicineName}.`,
+    getSalesRateErrorMessage: (getMedicineName: string) => `Sell Rate cannot be less than Landing Price for ${getMedicineName}`,
+    getQuantityGreaterThanStockErrorMessage: (getMedicineName: string) => `Quantity greater than total stock for ${getMedicineName}`,
+    getPatientRequiredCreditErrorMessage: 'Patient name is mandatory for CREDIT sales.',
+    getCreditErrorMessage: 'Please add credit limit first.',
+    getQuantityMoreThanStockErrorMessage: (getMedicineName: string) => `Entered quantity for ${getMedicineName} cannot be more than total stock`,
+    getMultiPaymentAmounttErrorMessage: 'Insufficient amount entered.',
+    getMultipaymentRefIdErrorMessage: 'Please enter a valid payment reference id.',
+
 
   };
 };
@@ -518,6 +521,111 @@ export const patientConstants = {
 
 export const maximumDiscount = 99;
 
+
+export const salesOrderFilterPaymentModes = [
+  'CASH',
+  'UPI',
+  'CARD',
+  'CHEQUE',
+  'CREDIT',
+  'NEFT',
+  'RTGS',
+  'IMPS',
+  'PAYTM',
+  'PHONEPE',
+  'GPAY',
+  'MOBIKWIK'
+];
+
+export const salesOrderColumns = {
+  defaultColumns: [
+    'Invoice',
+    'Patient',
+    'Doctor',
+    'Invoice Date',
+    'Payment',
+    'Status',
+    'Sales Amt ₹',
+    'Disc ₹',
+    'Ex. Disc ₹',
+    'R. Off ₹',
+    'Net Profit ₹',
+    'Total Amt ₹',
+    'Total Service Amt ₹',
+    'T. Return ₹',
+    'User Full Name',
+    'Terminal'
+  ],
+
+  allColumns: [
+    "Created Date",
+    "Delivery Status",
+    "Disc ₹",
+    "Doctor",
+    "Ex. Disc ₹",
+    "Fulfillment Method",
+    "Invoice",
+    "Invoice Date",
+    "Net Profit ₹",
+    "Online Order Id",
+    "Order Type",
+    "Patient",
+    "Payment",
+    "R. Off ₹",
+    "Remarks",
+    "Sales Amt ₹",
+    "Shift Id",
+    "Order Id",
+    "Status",
+    "T. Return ₹",
+    "Terminal",
+    "Total Amt ₹",
+    "Total Service Amt ₹",
+    "User",
+    "User Full Name",
+  ],
+
+  EnabledColumns: [
+    "Doctor",
+    "Invoice",
+    "Invoice Date",
+    "Net Profit ₹",
+    "Patient",
+    "Payment",
+    "Sales Amt ₹",
+    "Status",
+    "Total Amt ₹",
+  ]
+
+}
+
+export const SalesOrderfooterValues = [
+  'salesAmountValue',
+  'itemDiscountValue',
+  'extraDiscountValue',
+  'roundOffValue',
+  'totalTaxValue',
+  'totalReturnValue',
+  'totalAmountValue',
+  'netProfitValue'
+];
+
+export const columnFilterOptions = [
+  'Contains',
+  'Not contains',
+  'Equals',
+  'Not equal',
+  'Starts with',
+  'Ends with'
+];
+
+export const columnFilterDateOptions = [
+  'Equals',
+  'Greater than',
+  'Less than',
+  'Not equal',
+  'In range'
+];
 export const salesReturnColumns = {
   columnOptions: [
     'Sr.',
@@ -535,7 +643,7 @@ export const salesReturnColumns = {
     'Expiry',
     'Total',
   ],
-  lockedColumns: [  
+  lockedColumns: [
     'Sr.',
     'Product',
     'Batch',
@@ -576,7 +684,7 @@ export enum constantData {
   PROMISE_ORDER_RESOLVE_SUCCESS_MSG = 'Resolved Successfully',
   PROMISE_ORDER_DELETE_MSG = 'Deleted Successfully',
   PRODUCT_UPDATE_SUCCESS_TOAST_MSG = 'Product updated successfully',
-  MAXIMUM_STOCK_WARNING_MSG ='Max stock should be greater than min stock',
+  MAXIMUM_STOCK_WARNING_MSG = 'Max stock should be greater than min stock',
   MERGE_PRODUCT_MODAL_TITLE = 'Merge Product',
   INVALID_PRESCRIPTION_TOAST_MSG = 'Filename cannot contain more than one dot',
   SHORT_BOOK_SUCCESS_TOAST_MSG = 'Product added to short book',
