@@ -1,14 +1,55 @@
 export enum MODULE_NAME {
-  PURCHASE = 'PURCHASE',
-  SALES = 'SALES',
-  SCHEDULE_ORDER = 'Schedule Order',
-  SALES_RETURN = 'SALES RETURN',
-   PURCHASE_RETURN = 'Purchase Return'
+    PURCHASE = 'PURCHASE',
+    SALES = 'SALES',
+    SCHEDULE_ORDER = 'Schedule Order',
+    SALES_RETURN = 'SALES RETURN',
+    PURCHASE_RETURN = 'Purchase Return'
 }
 
 
 export const testData = {
     EDIT_PASSWORD: 'pro',
+}
+
+export enum Password {
+    VALID = 'pro',
+    INVALID = 'pharmacy'
+}
+
+export enum PaymentMode {
+    CASH = 'CASH',
+    UPI = 'UPI',
+    CARD = 'CARD',
+    CHEQUE = 'CHEQUE',
+    CREDIT = 'CREDIT',
+    NEFT = 'NEFT',
+    RTGS = 'RTGS',
+    IMPS = 'IMPS',
+    PAYTM = 'PAYTM',
+    PHONEPE = 'PHONEPE',
+    GPAY = 'GPAY',
+    MOBIKWIK = 'MOBIKWIK'
+}
+
+export enum FilterSortBy {
+    TRANSACTION_DATE = 'Transaction Date',
+    CREATED_DATE = 'Created Date'
+}
+
+export enum FilterStatus {
+    ALL = 'ALL',
+    STAGE = 'STAGE',
+    BILL = 'BILL'
+}
+
+export enum ExportFormat {
+    CSV = 'CSV',
+    PDF = 'PDF'
+}
+
+export enum UserFilter {
+    ADMIN_PHARMACY_PRO = 'Admin PharmacyPro',
+    SYSTEM_PHARMA_PRO = 'SYSTEM PharmaPro'
 }
 
 export enum constantData {
@@ -52,16 +93,14 @@ export enum PaymentStatus {
     UNPAID = 'UNPAID',
 }
 
-export enum PaymentMode {
-    CASH = "CASH",
-    CHEQUE = "CHEQUE",
-    CREDIT = "CREDIT"
-}
-
 export enum GSTVALUE {
     NETGST = 18.00
 }
 
 export enum PROMISEORDERSTATUS {
     STATUS = "PENDING"
+}
+
+export enum DefaultPatient {
+    COUNTER_SALES = 'COUNTER SALES'
 }

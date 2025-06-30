@@ -5,7 +5,6 @@ import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
 import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
 import { addServiceRequestBody } from '../request-body/service-item'
-
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
   Origin: process.env.PORTAL_URL!
@@ -192,11 +191,13 @@ export const searchInvoice = async (
   const responseJson = await getResponse.json();
   return responseJson;
 };
-export const stageOrder = async (request: APIRequestContext, token: string, medicineResponse: any, patientId: string) => {
+
+
+export const stageOrder = async (request: APIRequestContext, token: string, purchaseMedicineResponse: any, medicineResponse: any, patientId: string) => {
   const getResponse = await request.post(
     `${APiEndpoints.BASE_URL}${APiEndpoints.STAGE_ORDER}`,
     {
-      data: createStageOrder(medicineResponse, patientId),
+      data: createStageOrder(purchaseMedicineResponse, medicineResponse, patientId),
       headers: {
         ...headers,
         token: `${token}`,
@@ -219,26 +220,7 @@ export const saveSalesBill = async (request: APIRequestContext, token: string, s
     }
   );
   const responseJson = await getResponse.json();
-
-  if (
-    responseJson.result.count === 0 ||
-    responseJson.result.rows.length === 0
-  ) {
-    const getResponse = await request.post(
-      `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_DOCTOR}`,
-      {
-        data: salesDoctorRequestBody(),
-        headers: {
-          ...headers,
-          token: `${token}`,
-        },
-      }
-    );
-    const responseJson = await getResponse.json();
-    return responseJson.result;
-  } else {
-    return responseJson.result.rows[0];
-  }
+  return responseJson.result;
 };
 
 export const addServiceitem = async (
@@ -246,17 +228,17 @@ export const addServiceitem = async (
   token: string,
 ) => {
   const getResponse = await request.post(
-    `${APiEndpoints.BASE_URL}${APiEndpoints.ADD_SERVICE_ITEM}`,
+    `${ APiEndpoints.BASE_URL }${ APiEndpoints.ADD_SERVICE_ITEM }`,
     {
       data: addServiceRequestBody,
       headers: {
         ...headers,
-        token: `${token}`,
+        token: `${ token }`,
       },
     }
   );
-  const addServiceItemResponse = await getResponse.json();
-  return addServiceItemResponse.result;
+const addServiceItemResponse = await getResponse.json();
+return addServiceItemResponse.result;
 };
 
 export const savePatient = async (request: APIRequestContext, token: string) => {
