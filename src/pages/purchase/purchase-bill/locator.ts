@@ -89,8 +89,9 @@ export const footerSelectors = {
   SELLING_PRICE: '//div[@col-id="selling_price"]',
   FORCE_SP_CHECKBOX: '//div[@col-id="rateItemwise"]//input',
   SET_DETAILS_BUTTON: '//button[@id="save_set_rack"]',
-
-};
+  EDIT_DISTRIBUTOR_ICON: '[alt="edit distributor"]',
+  CREDIT_NOTE_PLUS_ICON: '[alt="credit note"]',
+}
 
 export const salesTabSelectors = {
   SALES_TAB: '//div[@title="SALES"]',
@@ -128,11 +129,11 @@ export const billSummarySelectors = {
 
 export const distributorSelectors = {
   SEARCH_HERE: 'Search here...',
-  DISTRIBUTOR: 'Enter Distributor',
+  DISTRIBUTOR: '#purchase_distributor',
   DISTRIBUTOR_NAME: '//div[@col-id="distributorName"]',
   ADD_DUSTRIBUTOR_LOGO: '//img[@alt="newDistributor"]',
   DISTRIBUTOR_SAVE_BUTTON:
-    '//button[@id="purchase_edit_distributor_save_button"]',
+    '#purchase_edit_distributor_save_button',
   FIRST_ADDED_DISTRIBUTOR:
     '//div[@aria-selected="true"]//div[@col-id="distributorName"]',
   DISTRIBUTOR_CONTEXT_MENU: '//div[@id="autocomplete-overlay"]//div[1]',
@@ -160,9 +161,112 @@ export const distributorSelectors = {
     '//input[@name="distributorManufacturerMappings"]',
   SELECTED_ROW: '//div[@aria-selected="true"]',
   DISTRIBUTOR_ID: '//div[@col-id="distributor_id"]',
-  LISTBOX: '//ul[@role="listbox"]//li'
-};
+  LISTBOX: '//ul[@role="listbox"]//li',
+  DISTRIBUTOR_HEADER: '[class*="EditDistributor_edit-distributor-header__"]',
+  DROPDOWN_OPTIONS: '[role="option"]',
+}
 
 export const BillSummarySelector = {
-  BILL_SUMMARY_FIELDS_AND_VALUES: '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]',
-};
+  BILL_SUMMARY_FIELDS_AND_VALUES:
+    '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]'
+}
+
+export const licensesSelectors = {
+  GST_NUMBER: '#purchase_edit_distributor_gstin',
+  DL_NUMBER: '#purchase_edit_distributor_dl_number',
+  VAT_NUMBER: '#purchase_edit_distributor_cstvat_number',
+  GST_TYPE: '#purchase_edit_distributor_type',
+  STATE_CODE: '#purchase_edit_distributor_state_code',
+
+}
+
+export const accountSelectors = {
+  PAYEE_NAME: '#purchase_edit_distributor_payee_name',
+  BANK_NAME: '#purchase_edit_distrubutor_bank_name',
+  ACCOUNT_NUMBER: '#purchase_edit_distributor_account_no',
+  IFSC_CODE: '#purchase_edit_distributor_ifsc',
+  MICR_CODE: '#purchase_edit_distributor_micr',
+  OPENING_BALANCE: '#purchase_edit_distributor_opening_balance',
+  CREDIT_PERIOD: '#purchase_edit_distributor_credit_period',
+  PAYMENT_TYPE: '#purchase_edit_distributor_payment_type',
+  TCS_SWITCH: '#purchase_edit_distributor_tcs_applied',
+}
+
+export const visitSelectors = {
+  SALESMAN_NAME: '#purchase_edit_distributor_visits_salesman_name',
+  VISITOR_CONTACT: '#purchase_edit_distributor_visits_contact',
+  MONDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_monday',
+  TUESDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_tuesday',
+  WEDNESDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_wednesday',
+  THURSDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_thursday',
+  FRIDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_friday',
+  SATURDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_saturday',
+  SUNDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_sunday',
+}
+
+export const addDistributorSelector = {
+  QUICK_ADD: '//div[text()="Quick Add"]',
+  ADD_NEW_DISTRIBUTOR: '//div[text()="Add New Distributor"]',
+  NAME_COLUMN: '//div[text()="Name"]',
+  ADDRESS_COLUMN: '//div[text()="Address"]',
+  IDENTIFIER_COLUMN: '//div[text()="Identifier"]',
+  ADD_DISTRIBUTOR_TEXT: '[col-id="distributorName"]',
+  ADDRESS_ROW: '[col-id="address"]',
+}
+
+export const generalSelectors = {
+  DISTRIBUTOR_NAME: '#purchase_edit_distributor_name',
+  SHORT_NAME: '#purchase_edit_distributor_short_name',
+  CONTACT: '#purchase_edit_distributor_contact',
+  ADDRESS: '#purchase_edit_distributor_address',
+  SALES_EMAIL: '#purchase_edit_distributor_sales_email',
+  PURCHASE_EMAIL: '#purchase_edit_distributor_purchase_email',
+  CALCULATION_TYPE: '#purchase_edit_distributor_calculation_type',
+  MANUFACTURER: '#purchase_edit_distributor_manufacturers',
+}
+
+export const creditNoteSelectors = {
+  CREDIT_AMOUNT: '#credit_note_amount',
+  AMOUNT_CAPTURED_COLUMN: '[role="columnheader"][col-id="amntCaptured"]',
+  INVOICE_COLUMN: '[role="columnheader"][col-id="invoiceId"]',
+  DATE_COLUMN: '[role="columnheader"][col-id="businessDate"]',
+  AMOUNT_COLUMN: '[role="columnheader"][col-id="amount"]',
+  PENDING_AMOUNT_COLUMN: '[role="columnheader"][col-id="pending"]',
+  RESOLVED_COLUMN: '[role="columnheader"][col-id="resolved"]',
+  INVOICE_ROWS: '[role="gridcell"][col-id="invoiceId"]',
+  DATE_ROWS: '[role="gridcell"][col-id="businessDate"]',
+  AMOUNT_ROWS: '[role="gridcell"][col-id="amount"]',
+  PENDING_AMOUNT_ROWS: '[role="gridcell"][col-id="pending"]',
+  AMOUNT_CAPTURED_ROWS: '[role="gridcell"][col-id="amntCaptured"]',
+  RESOLVED_SWITCH: '[class*="MuiFormControlLabel-root Mui-"]',
+  CREDIT_NOTE_REMARK: '#credit_note_remarks',
+  APPLY_SELECTED_BUTTON: '//button[text()="Apply Selected"]',
+  TOTAL_AMOUNT_TEXT: 'Total Amount',
+  TOTAL_AMOUNT_VALUE: '[class*="CreditNoteAutocomplete_footer-total-value"]',
+}
+
+export const invoiceInfoDrawerSelectors = {
+  INVOICE_INFO_CONTAINER: '[class*="InvoiceDetails_invoice-container__"]',
+  DISTRIBUTOR_NAME: 'Distributor Name',
+  TYPE: 'Type',
+  REMARKS: 'Remarks',
+  INVOICE_DETAILS_VALUES: '[class*="InvoiceDetails_summary-value"]',
+  PRODUCT_COLUMN: '[role="columnheader"][col-id="productNameDetailed"]',
+  MANUFACTURER_COLUMN: '[role="columnheader"][col-id="manufacturer"]',
+  BATCHNUMBER_COLUMN: '[role="columnheader"][col-id="batchNumber"]',
+  QUANTITY_COLUMN: '[role="columnheader"][col-id="quantity"]',
+  EXPIRY_COLUMN: '[role="columnheader"][col-id="expiry"]',
+  COSTPRICE_COLUMN: '[role="columnheader"][col-id="costPrice"]',
+  MRP_COLUMN: '[role="columnheader"][col-id="perSku"]',
+  PRODUCT_ROW: '[role="gridcell"][col-id="productNameDetailed"]',
+  MANUFACTURER_ROW: '[role="gridcell"][col-id="manufacturer"]',
+  BATCHNUMBER_ROW: '[role="gridcell"][col-id="batchNumber"]',
+  QUANTITY_ROW: '[role="gridcell"][col-id="quantity"]',
+  EXPIRY_ROW: '[role="gridcell"][col-id="expiry"]',
+  COSTPRICE_ROW: '[role="gridcell"][col-id="costPrice"]',
+  MRP_ROW: '[role="gridcell"][col-id="perSku"]',
+}
+
+
+
+

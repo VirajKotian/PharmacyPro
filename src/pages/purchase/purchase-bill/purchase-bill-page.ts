@@ -9,24 +9,32 @@ import {
   footerLabelSelectors,
   salesTabSelectors,
   BillSummarySelector,
-  billSummarySelectors
-} from "./locator";
+  creditNoteSelectors,
+  invoiceInfoDrawerSelectors,
+  billSummarySelectors,
+} from './locator'
 import {
+  cleanValue,
   getExpiryDate,
   getFormattedDate,
   scrollHorizontally,
-} from "../../../utils/user-data";
-import { fakerUtils } from "../../../utils/faker";
-import { columns, purchaseBillSummary } from "../../../constants/test-constant";
-import { PurchaseBillDistributorPage } from "./purchase-distributor-page";
-import { getRandomAvailableMedicine } from "../../../utils/medicine-Api";
-import { PaymentMode } from "../../../constants/enums";
+} from '../../../utils/user-data'
+import { fakerUtils } from '../../../utils/faker'
+import { columns, purchaseBillSummary, successMessageList } from '../../../constants/test-constant'
+import { PurchaseBillDistributorPage } from './purchase-distributor-page'
+import { getRandomAvailableMedicine } from '../../../utils/medicine-api'
+import { CommonFieldPage } from '../../common/common-page'
+import { PaymentMode } from '../../../constants/enums'
+import { APiEndpoints } from "../../../constants/api-endpoints";
 
 export class PurchaseBill {
-  readonly page: Page;
+  readonly page: Page
+  readonly commonFieldPage: CommonFieldPage
+  purchaseBillDistributor : PurchaseBillDistributorPage
 
   constructor(page: Page) {
-    this.page = page;
+    this.page = page
+    this.commonFieldPage = new CommonFieldPage(page)
   }
 
   getSearchAndAddMedicineLocator = () => {
@@ -128,7 +136,7 @@ export class PurchaseBill {
 
   getFooterLocators = () => {
     return {
-      distributor: this.page.getByPlaceholder(distributorSelectors.DISTRIBUTOR),
+      distributor: this.page.locator(distributorSelectors.DISTRIBUTOR),
       bill_details: this.page.locator(footerSelectors.BILLDETAILS),
       upload_csv_button: this.page.locator(footerSelectors.UPLOAD_CSV),
       upload_csv_input: this.page
@@ -178,8 +186,10 @@ export class PurchaseBill {
         .locator(footerSelectors.FORCE_SP_CHECKBOX)
         .nth(1),
       set_details_button: this.page.locator(footerSelectors.SET_DETAILS_BUTTON),
-    };
-  };
+      editDistributorIcon: this.page.locator(footerSelectors.EDIT_DISTRIBUTOR_ICON),
+      creditNotePlusIcon: this.page.locator(footerSelectors.CREDIT_NOTE_PLUS_ICON)
+    }
+  }
 
   getFooterLabelLocators = () => {
     return {
@@ -247,6 +257,53 @@ export class PurchaseBill {
       billSummaryFieldsAndValues: this.page.locator(BillSummarySelector.BILL_SUMMARY_FIELDS_AND_VALUES),
     };
   };
+
+  getCreditNoteLocators = () => {
+    return {
+      creditAmount: this.page.locator(creditNoteSelectors.CREDIT_AMOUNT),
+      amountCapturedColumn: this.page.locator(creditNoteSelectors.AMOUNT_CAPTURED_COLUMN),
+      invoiceColumn: this.page.locator(creditNoteSelectors.INVOICE_COLUMN),
+      dateColumn: this.page.locator(creditNoteSelectors.DATE_COLUMN),
+      amountColumn: this.page.locator(creditNoteSelectors.AMOUNT_COLUMN),
+      pendingAmountColumn: this.page.locator(creditNoteSelectors.PENDING_AMOUNT_COLUMN),
+      resolvedColumn: this.page.locator(creditNoteSelectors.RESOLVED_COLUMN),
+      invoiceRows: this.page.locator(creditNoteSelectors.INVOICE_ROWS),
+      dateRows: this.page.locator(creditNoteSelectors.DATE_ROWS),
+      amountRows: this.page.locator(creditNoteSelectors.AMOUNT_ROWS),
+      pendingAmountRows: this.page.locator(creditNoteSelectors.PENDING_AMOUNT_ROWS),
+      amountCapturedRows: this.page.locator(creditNoteSelectors.AMOUNT_CAPTURED_ROWS),
+      resolvedSwitch: this.page.locator(creditNoteSelectors.RESOLVED_SWITCH),
+      creditNoteRemark: this.page.locator(creditNoteSelectors.CREDIT_NOTE_REMARK),
+      applySelectedButton: this.page.locator(creditNoteSelectors.APPLY_SELECTED_BUTTON),
+      totalAmountText: this.page.getByText(creditNoteSelectors.TOTAL_AMOUNT_TEXT),
+      totalAmountValue: this.page.locator(creditNoteSelectors.TOTAL_AMOUNT_VALUE),
+    }
+  }
+
+  getInvoiceInfoDrawerLocators = () => {
+    return {
+
+      invoiceInfoContainer: this.page.locator(invoiceInfoDrawerSelectors.INVOICE_INFO_CONTAINER),
+      distributorNameText: this.page.getByText(invoiceInfoDrawerSelectors.DISTRIBUTOR_NAME),
+      typeText: this.page.getByText(invoiceInfoDrawerSelectors.TYPE),
+      remarksText: this.page.getByText(invoiceInfoDrawerSelectors.REMARKS),
+      invoiceDetailsValue: this.page.locator(invoiceInfoDrawerSelectors.INVOICE_DETAILS_VALUES),
+      incoiceColumn: this.page.locator(invoiceInfoDrawerSelectors.PRODUCT_COLUMN),
+      manufacturerColumn: this.page.locator(invoiceInfoDrawerSelectors.MANUFACTURER_COLUMN),
+      batchNumberColumn: this.page.locator(invoiceInfoDrawerSelectors.BATCHNUMBER_COLUMN),
+      quantityColumn: this.page.locator(invoiceInfoDrawerSelectors.QUANTITY_COLUMN),
+      expiryColumn: this.page.locator(invoiceInfoDrawerSelectors.EXPIRY_COLUMN),
+      costPriceColumn: this.page.locator(invoiceInfoDrawerSelectors.COSTPRICE_COLUMN),
+      mrpColumn: this.page.locator(invoiceInfoDrawerSelectors.MRP_COLUMN),
+      productRow: this.page.locator(invoiceInfoDrawerSelectors.PRODUCT_ROW),
+      manufacturerRow: this.page.locator(invoiceInfoDrawerSelectors.MANUFACTURER_ROW),
+      batchNumberRow: this.page.locator(invoiceInfoDrawerSelectors.BATCHNUMBER_ROW),
+      quantityRow: this.page.locator(invoiceInfoDrawerSelectors.QUANTITY_ROW),
+      expiryRow: this.page.locator(invoiceInfoDrawerSelectors.EXPIRY_ROW),
+      costPriceRow: this.page.locator(invoiceInfoDrawerSelectors.COSTPRICE_ROW),
+      mrpRow: this.page.locator(invoiceInfoDrawerSelectors.MRP_ROW),
+    }
+  }
 
   async search_for_medicine(userInput: string, lessThan3Char: boolean = false) {
     await this.getSearchAndAddMedicineLocator().search_product.waitFor({ state: 'visible' });
@@ -834,17 +891,19 @@ export class PurchaseBill {
       .getDistributorLocators()
       .distributorName.waitFor({ state: "hidden" });
 
-    await this.getFooterLocators().invoice_no.fill(invoiceNo);
-    await this.getFooterLocators().billing_mode.click();
-    await this.page.getByRole("option", { name: billingMode }).click();
+    await this.getFooterLocators().invoice_no.fill(invoiceNo)
+    await this.getFooterLocators().billing_mode.click()
+    await this.page.getByRole('option', { name: billingMode }).click()
+    const roundedtotal = await this.getFooterLocators().rounded_total.textContent();
 
     await this.page.keyboard.press("Control+s");
     await expect(
       this.getToastMessageLocators().success_toast_message
-    ).toHaveText(success_toast_message);
-    await this.getToastMessageLocators().success_toast_message.waitFor({
-      state: "hidden",
-    });
+    ).toHaveText(success_toast_message)
+    if (SetDetails) {
+      await this.getFooterLocators().no_button.click()
+    }
+    return roundedtotal;
   }
 
   async verify_save_medicine(
@@ -857,7 +916,7 @@ export class PurchaseBill {
     filedownload_toast_message: string,
     SetDetails: boolean = false
   ) {
-    await this.save_medicine(
+    const roundedTotal = await this.save_medicine(
       purchaseBill,
       purchaseBillDistributor,
       distributor,
@@ -876,6 +935,7 @@ export class PurchaseBill {
     if (SetDetails) {
       await this.getFooterLocators().yes_button.click();
     }
+    return roundedTotal;
   }
 
   async verify_save_and_generateBarcode(
@@ -1515,43 +1575,39 @@ export class PurchaseBill {
     distributorName: string,
     invoiceNo: string,
     extraDiscount: number,
-    billingFormat: PaymentMode,
     remark: string,
-    success_toast_message: string,
-    filedownload_toast_message: string
   ) {
-    const billingModeToIndex: Record<PaymentMode, number> = {
-      [PaymentMode.CASH]: 0,
-      [PaymentMode.CHEQUE]: 1,
-      [PaymentMode.CREDIT]: 2,
-    };
-
-    const optionIndex = billingModeToIndex[billingFormat];
-
-    await this.page.keyboard.press("Alt+D");
-    await this.getFooterLocators().distributor.fill(distributorName);
-    await this.getFooterLocators().bill_details.waitFor({ state: "attached" });
-    await this.getFooterLocators().distributor.click();
-    await this.page.keyboard.press("Enter");
-    await this.getFooterLocators().invoice_no.fill(invoiceNo);
-    await this.getFooterLocators().extra_discount.fill(extraDiscount.toString());
-    await this.getFooterLocators().billing_mode.click();
-    await this.getFooterLocators().billing_mode_options.filter({ hasText: PaymentMode.CREDIT }).click();
-    await this.getFooterLocators().remarks.fill(remark);
-    const roundOffText = await this.billSummaryLocators().billSummaryFieldsAndValues.nth(13).textContent();
-    const cleanedText = roundOffText?.replace(/[₹,]/g, '').trim();
-    const roundOff = parseFloat(cleanedText ?? '');
-
-    await this.page.keyboard.press("Control+s");
-    await expect(
-      this.getToastMessageLocators().success_toast_message
-    ).toHaveText(success_toast_message);
-    await this.getFooterLocators().no_button.click();
-    await this.getToastMessageLocators().warn_toast_message.waitFor();
-    await expect(this.getToastMessageLocators().warn_toast_message).toHaveText(
-      filedownload_toast_message
+    const purchaseBill = new PurchaseBill(this.page);
+    this.purchaseBillDistributor = new PurchaseBillDistributorPage(this.page);
+    await this.purchaseBillDistributor.verifyAddAndGetDistributor(purchaseBill,distributorName
     );
-    return roundOff;
+    await this.getFooterLocators().invoice_no.fill(invoiceNo)
+    await this.getFooterLocators().extra_discount.fill(extraDiscount.toString())
+    await this.getFooterLocators().billing_mode.click()
+    await this.getFooterLocators()
+      .billing_mode_options.filter({ hasText: PaymentMode.CREDIT })
+      .click()
+    await this.getFooterLocators().remarks.fill(remark)
+    const roundOffText = await this.billSummaryLocators()
+      .billSummaryFieldsAndValues.nth(13)
+      .textContent()
+    const cleanedText = roundOffText?.replace(/[₹,]/g, '').trim()
+    const roundOff = parseFloat(cleanedText ?? '');
+    const roundedtotal = await this.getFooterLocators().rounded_total.textContent();
+
+    // 👇 Wait for API before pressing Control+S
+        const [saveResponse] = await Promise.all([
+          this.page.waitForResponse((res) =>
+            res.url().includes(APiEndpoints.PURCHASE_MEDICINE) && res.status() === 200
+          ),
+          this.page.keyboard.press('Control+s'),
+          expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMessageList().getPurchasedMessage),
+        ]);
+        await this.getFooterLocators().no_button.click();
+        // Extract data from the response
+        const jsonResponse = await saveResponse.json();
+        const resultData = jsonResponse.result;
+    return { roundOff, roundedtotal,resultData}
   }
 
   async getRoundOffValueFromBillSummary() {
@@ -1593,7 +1649,75 @@ export class PurchaseBill {
     return manufacturer;
   }
 
-  async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: any, purchaseDistributor: PurchaseBillDistributorPage, nextYear: string) {
+  async verifyCreditNoteDrawerNotOpenedForNewDistributor() {
+    await this.getFooterLocators().creditNotePlusIcon.click();
+    await expect(this.getCreditNoteLocators().creditAmount).not.toBeVisible();
+  }
+
+  async verifyCreditNoteModalClosesOnEscapeKeyPress() {
+    await this.getFooterLocators().creditNotePlusIcon.click();
+    await this.getCreditNoteLocators().amountCapturedColumn.nth(0).waitFor({ state: 'visible' });
+    await expect(this.getCreditNoteLocators().amountCapturedColumn.nth(0)).toBeVisible();
+    await this.page.keyboard.press('Escape');
+    await expect(this.getCreditNoteLocators().creditAmount).not.toBeVisible();
+  }
+
+  async verifyCreditNoteModalClosesOnCloseIconClick() {
+    await this.getFooterLocators().creditNotePlusIcon.click();
+    await this.getCreditNoteLocators().amountCapturedColumn.nth(0).waitFor({ state: 'visible' });
+    await expect(this.getCreditNoteLocators().amountCapturedColumn.nth(0)).toBeVisible();
+    await this.commonFieldPage.getCommonLocators().autocompleteCloseIcon.click();
+    await expect(this.getCreditNoteLocators().creditAmount).not.toBeVisible();
+  }
+
+  async verifyAmountCapturedUpdatesTotalAmount() {
+    await this.getFooterLocators().creditNotePlusIcon.click();
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'visible' });
+    await this.getCreditNoteLocators().amountCapturedRows.nth(0).waitFor({ state: 'visible' });
+    const creditInvoice = await this.getCreditNoteLocators().invoiceRows.nth(0).textContent();
+    const pendingAmount = await this.getCreditNoteLocators().pendingAmountRows.nth(0).textContent();
+    await this.getCreditNoteLocators().amountCapturedRows.nth(0).click();
+    await this.getCreditNoteLocators().amountCapturedRows.nth(0).locator('input').fill(pendingAmount!);
+    await this.page.keyboard.press('Tab');
+    const totalAmount = await this.getCreditNoteLocators().totalAmountValue.textContent();
+    const cleanvalue = cleanValue(totalAmount!);
+    expect(cleanvalue).toBe(cleanValue(pendingAmount!));
+    return { creditInvoice, totalAmount };
+
+  }
+
+  async AddAllDetailsOnSalesTab(
+    purchaseBill: PurchaseBill,
+    purchaseBillDistributor: PurchaseBillDistributorPage,
+    distributor: string,
+    invoiceNo: string,
+    billingMode: string,
+    success_toast_message: string,
+    filedownload_toast_message: string,
+    SetDetails: boolean = false
+  ) {
+    const roundedTotal = await this.save_medicine(
+      purchaseBill,
+      purchaseBillDistributor,
+      distributor,
+      invoiceNo,
+      billingMode,
+      success_toast_message
+    )
+
+    if (!SetDetails) {
+      await this.getFooterLocators().no_button.click()
+      await this.getToastMessageLocators().warn_toast_message.waitFor()
+      await expect(
+        this.getToastMessageLocators().warn_toast_message
+      ).toHaveText(filedownload_toast_message)
+    }
+    if (SetDetails) {
+      await this.getFooterLocators().yes_button.click()
+    }
+    return roundedTotal;
+  }
+async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: any, purchaseDistributor: PurchaseBillDistributorPage, nextYear: string) {
     const getSecondMedicine = await getRandomAvailableMedicine(request, token)
     await this.search_and_getmedicine(getSecondMedicine.medicineNameDetailed);
     await this.verify_product_bill(
@@ -1651,7 +1775,4 @@ export class PurchaseBill {
     const exactTotalAmt = parseFloat(firstTotalAmt) + parseFloat(secondTotalAmt);
     await expect(secondTotalAmt).toEqual(exactTotalAmt.toFixed(2));
   }
-
-
-
 }

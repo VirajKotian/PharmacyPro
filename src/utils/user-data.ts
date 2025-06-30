@@ -234,7 +234,143 @@ export const doctorDetails = {
   ),
   pincode: faker.location.zipCode('######'),
   qualification: faker.helpers.arrayElement(['MBBS', 'MD', 'MS', 'MDS', 'MCH']),
-  phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9)
+  phone: faker.helpers.arrayElement(['7', '8', '9']) + faker.string.numeric(9),
+}
+
+// Generate random PAN
+function generateFakePAN() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const digits = '0123456789';
+
+  return (
+    faker.string.alpha({ length: 5, casing: 'upper' }) + // 5 letters
+    faker.string.numeric(4) +                            // 4 digits
+    faker.string.alpha({ length: 1, casing: 'upper' })   // 1 letter
+  );
+}
+
+export function generateFakeGST() {
+  const stateCode = faker.helpers.arrayElement(['27', '29', '07', '19', '09']); // Use valid state codes (e.g., 27 = Maharashtra)
+  const pan = generateFakePAN();
+  const entityCode = '1';
+  const checksum = faker.string.alpha({ length: 1, casing: 'upper' });
+
+  return `${stateCode}${pan}${entityCode}Z${checksum}`;
+}
+
+export function generateFakeDL() {
+  const stateCode = faker.helpers.arrayElement(['MH', 'DL', 'KA', 'GJ', 'TN', 'RJ', 'UP']);
+  const rtoCode = faker.string.numeric(2);
+  const year = faker.date.between({ from: '2000-01-01', to: '2023-12-31' }).getFullYear();
+  const serialNumber = faker.string.numeric(7);
+  return `${stateCode}${rtoCode}${year}${serialNumber}`;
+}
+
+export function generateFakeCSTVAT() {
+  const stateCode = faker.helpers.arrayElement(['27', '29', '07', '19', '09']);
+  const uniqueNumber = faker.string.numeric(9);
+  return `${stateCode}${uniqueNumber}`;
+}
+
+export function generateRandomTxnId() {
+  const timestamp = Date.now(); // Current time in milliseconds
+  const randomStr = Math.random().toString(36).substring(2, 10).toUpperCase(); // Random 8-character string
+  return `TXN-${timestamp}-${randomStr}`;
+}
+
+export function generateSixDigitChequeNumber() {
+  let number = Math.floor(100000 + Math.random() * 900000);
+  return number.toString();
+}
+
+export function generateRandomBankName() {
+  const bankNames = [
+    "State Bank of India",
+    "HDFC Bank",
+    "ICICI Bank",
+    "Axis Bank",
+    "Punjab National Bank",
+    "Kotak Mahindra Bank",
+    "Bank of Baroda",
+    "Canara Bank",
+    "Union Bank of India",
+    "IndusInd Bank",
+    "IDFC FIRST Bank",
+    "Yes Bank",
+    "Central Bank of India",
+    "UCO Bank",
+    "Bank of India"
+  ];
+  const randomIndex = Math.floor(Math.random() * bankNames.length);
+  return bankNames[randomIndex];
+}
+
+export function generateTenDigitAccountNumber() {
+  let accountNumber = Math.floor(1000000000 + Math.random() * 9000000000);
+  return accountNumber.toString();
+}
+
+export function generateRandomIFSCCode() {
+  const bankCode = generateRandomBankCode(); // 4 uppercase letters
+  const branchCode = generateRandomBranchCode(); // 6 alphanumeric
+
+  return `${bankCode}0${branchCode}`;
+}
+
+function generateRandomBankCode() {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let code = '';
+  for (let i = 0; i < 4; i++) {
+    code += letters.charAt(Math.floor(Math.random() * letters.length));
+  }
+  return code;
+}
+
+function generateRandomBranchCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+export function createBankAccount() {
+  return {
+    accountNo: generateTenDigitAccountNumber(),
+    area: null,
+    bankAddress: null,
+    bankCode: null,
+    bankEmail: null,
+    bankName: generateRandomBankName(),
+    city: null,
+    country: null,
+    discription: null,
+    gstin: null,
+    gstinType: null,
+    ifsc: generateRandomIFSCCode(),
+    locality: null,
+    micrCode: null,
+    note: null,
+    pincode: null,
+    provisionalGstin: null,
+    region: null,
+    shortName: null,
+    zone: null
+  };
+}
+
+// Cleans ₹, commas, and trims decimals if .00
+export function cleanValue(value?: string | number | null): string {
+  if (!value) return '';
+
+  let cleaned = String(value).replace(/[₹,]/g, '').trim();
+
+  if (cleaned.endsWith('.00')) {
+    cleaned = cleaned.slice(0, -3);
+  }
+
+  return cleaned;
 }
 
 const extraDiscount = faker.number.int({ min: 0, max: 100 });
@@ -328,3 +464,6 @@ export const patientDetails = {
   creditLimit: faker.number.int({ min: 0, max: 9999 }),
   patientType: "Walkin",
 };
+
+
+

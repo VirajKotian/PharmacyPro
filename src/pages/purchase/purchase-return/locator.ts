@@ -1,3 +1,4 @@
+
 export const purchaseReturnLocator = {
   PURCHASE_RETURN_DISTRIBUTOR_INPUT: 'purchase-return-distributor-input',
   DISTRIBUTOR_INPUT_TEXT: 'input[type="text"]',
@@ -14,7 +15,12 @@ export const purchaseReturnLocator = {
   PURCHASE_RETURN_COLUMNS_DRAWER: 'purchase-return-product-grid-columns',
   PURCHASE_RETURN_DISTRIBUTOR_AUTOCOMPLETE: 'purchase-return-distributor-autocomplete',
   PURCHASE_RETURN_RETURN_TYPE_CHANGE_MODAL: 'purchase_return_return_type_change_modal',
-  PURCHASE_RETURN_MODAL_CONFIRM_BUTTON: '[id="modal_ok_button"]'
+  PURCHASE_RETURN_MODAL_CONFIRM_BUTTON: '[id="modal_ok_button"]',
+  DISTRIBUTOR_SEARCH_GRID_ROW: '[col-id="distributorName"]',
+  PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
+  PURCHASE_RETURN_SEARCH_FIELD: 'Search product you want to return',
+  PRODUCT_NAME: 'purchase-return-product-name',
+  PURCHASE_RETURN_REMARKS: '#purchase_return_remarks',
 }
 
 export const purchaseReturnSearchTableLocator = {

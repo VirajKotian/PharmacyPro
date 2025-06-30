@@ -1,10 +1,13 @@
 import { PurchaseOrderPage } from '../pages/purchase/purchase-order/purchase-order-page'
 import { PurchaseBill } from '../pages/purchase/purchase-bill/purchase-bill-page'
-import { fakerUtils } from '../utils/faker'
 import test, { Page } from '@playwright/test'
 import { testUtils } from '../constants/test-constant'
 import { getUserData, setUserSessionData } from '../utils/user-data'
-import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../utils/medicine-Api'
+import {
+  getDistributorDetails,
+  getRandomAvailableMedicine,
+  purchaseMedicine
+} from '../utils/medicine-api'
 import { ExportType, GSTVALUE, PaymentMode } from '../constants/enums'
 
 test.describe('Verify purchase order', () => {

@@ -25,11 +25,20 @@ export class CommonFieldPage {
       searchField: this.page.getByTestId(commonLocator.SEARCH_INPUT_DIV),
       tabName: this.page.locator(commonLocator.TAB_NAME),
       modal_header: this.page.locator(commonLocator.MODAL_HEADER),
-      modalOKButton: this.page.locator(commonLocator.MODAL_OK_BUTTON),
+      modalOKButton: this.page.getByTestId(commonLocator.MODAL_OK_BUTTON),
       settingsIcon: this.page.getByTestId(commonLocator.SETTINGS_ICON),
-      modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD)
+      modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD),
+      selectAllText: this.page.getByText(commonLocator.SELECT_ALL_TEXT),
+      selectAllModal: this.page.locator(commonLocator.SELECT_ALL_MODAL),
+      columnList: this.page.locator(commonLocator.COLUMN_LIST),
+      autocompleteOpen: this.page.getByTestId(commonLocator.AUTOCOMPLETE_OPEN),
+      dropdownOptions: this.page.locator(commonLocator.DROPDOWN_OPTIONS),
+      cancelButton: this.page.locator(commonLocator.CANCEL_BUTTON),
+      autocompleteCloseIcon: this.page.getByTestId(commonLocator.AUTOCOMPLETE_CLOSE_ICON),
     }
   }
+
+
 
   async searchMedicine(
     textBoxName: string,
@@ -58,7 +67,7 @@ export class CommonFieldPage {
     }
   }
 
-  async closePurchaseTab(moduleName: MODULE_NAME) {
+  async closeByTabName(moduleName: MODULE_NAME) {
     await this.getCommonLocators().crossIconLocator(moduleName).click()
     await this.page.getByText('Discard', { exact: true }).click()
     await this.page.keyboard.press('Escape')

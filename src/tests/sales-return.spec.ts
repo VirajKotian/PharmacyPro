@@ -6,7 +6,7 @@ import { MODULE_NAME } from "../constants/enums"
 import { salesReturnColumns, searchConstants, successMessageList, warnMessageList } from "../constants/test-constant"
 import { SalesReturnPage } from "../pages/salesReturn/sales-return.page"
 import { salesReturnGridLocator } from "../pages/salesReturn/locators"
-import { getDistributorDetails, getDoctorDetails, getRandomAvailableMedicine, purchaseMedicine, savePatient, saveSalesBill, stageOrder } from "../utils/medicine-Api"
+import { getDistributorDetails, getDoctorDetails, getRandomAvailableMedicine, purchaseMedicine, savePatient, saveSalesBill, stageOrder } from "../utils/medicine-api"
 test.describe('Verify Sales Return data', () => {
   let page: Page
   let commonFieldPage: CommonFieldPage
@@ -45,7 +45,7 @@ test.describe('Verify Sales Return data', () => {
       getMedicineResponse.medicineId,
       distributorDetailsResponse.distributorId
     )
-    stageOrderResponse = await stageOrder(request, token, getMedicineResponse, savePatientResponse.patientId)
+    stageOrderResponse = await stageOrder(request, token, purchaseMedicineResponse,getMedicineResponse, savePatientResponse.patientId)
     salesBillResponse = await saveSalesBill(request, token, stageOrderResponse, savePatientResponse, saveDoctorResponse)
     await page.keyboard.press('Escape')
     await page.keyboard.press('F3')
@@ -53,7 +53,7 @@ test.describe('Verify Sales Return data', () => {
   })
 
   test.afterEach(async () => {
-    await commonFieldPage.closePurchaseTab(MODULE_NAME.SALES_RETURN)
+    await commonFieldPage.closeByTabName(MODULE_NAME.SALES_RETURN)
   })
 
   test.afterAll(async () => {
