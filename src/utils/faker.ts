@@ -94,6 +94,10 @@ export const fakerUtils = () => {
         year: 'numeric'
       })
       .replace(/\//g, '/'),
+    accountNumber: faker.string.numeric(16),
+    micrCode: faker.string.numeric(16),
+    openingBalance: faker.number.int({ min: 0, max: 1000000 }),
+    creditPeriod: faker.number.int({ min: 0, max: 30 }),
     getRecentDate: (Number) => faker.date.recent({ days: Number }),
     comment : faker.helpers.arrayElement([
       "Very useful tool",

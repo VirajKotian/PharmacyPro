@@ -3,7 +3,7 @@ import { PurchaseReturnPage } from '../pages/purchase/purchase-return/purchase-r
 
 import test, { expect, Page } from '@playwright/test'
 import { getUserData, setUserSessionData } from '../utils/user-data'
-import {purchaseReturnBillSummaryLocator, purchaseReturnColumnsLocator, purchaseReturnLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator} from '../pages/purchase/purchase-return/locator'
+import { purchaseReturnColumnsLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator} from '../pages/purchase/purchase-return/locator'
 import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
 import { MODULE_NAME } from '../constants/enums'
 import { CommonFieldPage } from '../pages/common/common-page'
@@ -63,7 +63,7 @@ test.describe('Verify purchase order', () => {
   })
 
   test.afterEach(async () => {
-    await commonField.closePurchaseTab(MODULE_NAME.PURCHASE_RETURN)
+    await commonField.closeByTabName(MODULE_NAME.PURCHASE_RETURN)
   })
 
   test.afterAll(async () => {

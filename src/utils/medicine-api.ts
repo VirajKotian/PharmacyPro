@@ -3,6 +3,8 @@ import { APiEndpoints } from '../constants/api-endpoints'
 import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
+import { createBankAccount } from './user-data'
+
 import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
 import { addServiceRequestBody } from '../request-body/service-item'
 export const headers = {
@@ -192,6 +194,79 @@ export const searchInvoice = async (
   return responseJson;
 };
 
+export const getDistributorDetailsById = async (
+  request: APIRequestContext,
+  token: string,
+  distributorId: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SEARCH_DISTRIBUTOR_BY_ID}=${distributorId}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`
+      }
+    }
+  )
+  const distributorDetailsResponse = await getResponse.json()
+  return distributorDetailsResponse.result
+}
+
+export const getDistributorId = async (
+  request: APIRequestContext,
+  token: string,
+  distributorName: string
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.GET_DISTRIBUTOR}?query=${distributorName}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`
+      }
+    }
+  )
+  const searchDistributorResponse = await getResponse.json()
+  return searchDistributorResponse.result
+}
+
+export const addBankAccount = async (
+  request: APIRequestContext,
+  token: string
+) => {
+  const response = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.ADD_BANK}`,
+    {
+      data: createBankAccount(),
+      headers: {
+        ...headers,
+        token: token
+      }
+    }
+  );
+  if (!response.ok()) {
+    throw new Error(`Failed to add bank account: ${response.status()} - ${response.statusText()}`);
+  }
+  const responseJson = await response.json();
+  return responseJson.result;
+};
+
+export const getPurchaseReturnData = async (
+  request: APIRequestContext,
+  token: string,
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.PURCHASE_RETURN_SAVE}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`
+      }
+    }
+  )
+  const purchaseReturnResponse = await getResponse.json()
+  return purchaseReturnResponse.result
+}
 
 export const stageOrder = async (request: APIRequestContext, token: string, purchaseMedicineResponse: any, medicineResponse: any, patientId: string) => {
   const getResponse = await request.post(

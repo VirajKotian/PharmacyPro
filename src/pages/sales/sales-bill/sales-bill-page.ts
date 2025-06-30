@@ -17,7 +17,8 @@ import {
   salesColumns,
   searchConstants,
   warnMessageList,
-  patientConstants
+  patientConstants,
+  constantData
 } from '../../../constants/test-constant'
 import { getFormattedDate, scrollHorizontally } from '../../../utils/user-data'
 import { APiEndpoints } from '../../../constants/api-endpoints'
@@ -45,11 +46,11 @@ import {
   maximumDiscount
 } from '../../../constants/test-constant'
 import { fakerUtils } from '../../../utils/faker'
-import { constantData, GSTVALUE, MODULE_NAME, PaymentMode } from '../../../constants/enums'
+import { GSTVALUE, MODULE_NAME, PaymentMode } from '../../../constants/enums'
 import { expectRoundedTextMatch } from '../../../utils/user-data'
 import { CommonFieldPage } from '../../common/common-page'
 import { faker } from '@faker-js/faker'
-import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../../../utils/medicine-Api'
+import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../../../utils/medicine-api'
 export class SalesBillPage {
   readonly page: Page
   readonly commonFieldPage: CommonFieldPage

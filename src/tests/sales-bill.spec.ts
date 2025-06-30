@@ -1,27 +1,16 @@
 import { addScheduleDaysToCurrentDate } from '../utils/user-data'
 import { expect, Page, test } from '@playwright/test'
-import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
 import { CommonFieldPage } from '../pages/common/common-page'
 import { MODULE_NAME, PROMISEORDERSTATUS } from '../constants/enums'
-import {
-  billSummary,
-  testUtils,
-  warnMessageList,
-  maximumDiscount,
-  successMessageList,
-  salesErrorToastMsgList,
-  errorMessageList,
-  constantData
-} from '../constants/test-constant'
 import { getCurrentDate, scrollHorizontally } from '../utils/user-data'
-import { searchConstants } from '../constants/test-constant'
+import { billSummary, constantData, errorMessageList, maximumDiscount, salesErrorToastMsgList, searchConstants, successMessageList, testUtils, warnMessageList } from '../constants/test-constant'
 import { getUserData, setUserSessionData } from '../utils/user-data'
 import {
   doctorLocator,
-  searchAndAddMedicine,
   salesPromiseOrderLocator,
   salesActorLocator,
-  salesBillFooterSelectors
+  salesBillFooterSelectors,
+  searchAndAddMedicine
 } from '../pages/sales/sales-bill/locator'
 import { faker } from '@faker-js/faker'
 import {
@@ -29,13 +18,26 @@ import {
   salesGridLocator
 } from '../pages/sales/sales-bill/locator'
 import { fakerUtils } from '../utils/faker'
+import {
+  addServiceitem,
+  getBatchDetails,
+  getDistributorDetails,
+  getDoctorDetails,
+  getMedicineDetails,
+  getMedicineDetailsById,
+  getRandomAvailableMedicine,
+  purchaseMedicine,
+  saveDoctor,
+  savePatient,
+  searchInvoice
+} from '../utils/medicine-api'
 import { commonLocator } from '../pages/common/locator'
-import { addServiceitem, getBatchDetails, getDistributorDetails, getDoctorDetails, getMedicineDetails, getMedicineDetailsById, getRandomAvailableMedicine, purchaseMedicine, saveDoctor, savePatient, searchInvoice } from '../utils/medicine-Api'
+import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
 
 test.describe('Verify Sales Bill data', () => {
   let page: Page
-  let salesBillPage: SalesBillPage
   let commonFieldPage: CommonFieldPage
+  let salesBillPage: SalesBillPage
   let getMedicineResponse: any
   let distributorDetailsResponse: any
   let doctorDetailsResponse: any
@@ -89,7 +91,7 @@ test.describe('Verify Sales Bill data', () => {
   })
 
   test.afterEach(async () => {
-    await commonFieldPage.closePurchaseTab(MODULE_NAME.SALES)
+    await commonFieldPage.closeByTabName(MODULE_NAME.SALES)
   })
 
   test.afterAll(async () => {

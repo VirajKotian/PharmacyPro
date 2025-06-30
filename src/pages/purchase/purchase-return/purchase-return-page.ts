@@ -1,20 +1,80 @@
 import { expect, Page } from '@playwright/test'
 import { APIRequestContext } from 'playwright'
 import { getDistributorDetails, getRandomAvailableMedicine } from '../../../utils/medicine-api'
-import { searchConstants ,warnMessageList} from '../../../constants/test-constant'
+import { constantData, searchConstants ,warnMessageList} from '../../../constants/test-constant'
 import { purchaseReturnBillSummaryLocator, purchaseReturnLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator } from './locator'
 import { commonLocator } from '../../common/locator'
 import { SalesBillPage } from '../../sales/sales-bill/sales-bill-page'
 import { purchaseReturnConfigLocator } from '../common/locaotrs'
 import { errorMessageList ,successMessageList} from '../../../constants/test-constant'
+import { fakerUtils } from '../../../utils/faker'
+import { APiEndpoints } from '../../../constants/api-endpoints'
+import { CommonFieldPage } from '../../common/common-page'
 
 export class PurchaseReturnPage {
   readonly page: Page
   salesBill: SalesBillPage;
+  commonFieldPage : CommonFieldPage
 
   constructor(page: Page) {
     this.page = page;
     this.salesBill = new SalesBillPage(page);
+  }
+
+  getPurchaseReturnLocators = () => {
+    return {
+      distributorInput: this.page.locator(
+        purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_INPUT
+      ),
+      distributorInputText: this.page.locator(
+        purchaseReturnLocator.DISTRIBUTOR_INPUT_TEXT
+      ),
+      distributorAutocomplete: this.page.getByTestId(
+        purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_AUTOCOMPLETE
+      ),
+      distributorSearchGridRow: this.page.locator(
+        purchaseReturnLocator.DISTRIBUTOR_SEARCH_GRID_ROW
+      ),
+      productName: this.page.getByTestId(
+        purchaseReturnLocator.PRODUCT_NAME
+      ),
+      remarks: this.page.locator(
+        purchaseReturnLocator.PURCHASE_RETURN_REMARKS
+      ),
+    };
+  }
+
+  async purchaseReturn(distributorName: string, medicine: string) {
+    await this.searchAndSelectProduct(medicine);
+    await this.getPurchaseReturnLocators().distributorInput.fill(distributorName);
+    await this.page.waitForLoadState('networkidle');
+
+    await this.getPurchaseReturnLocators().distributorAutocomplete.click();
+    await this.getPurchaseReturnLocators().distributorSearchGridRow.nth(1).click();
+    await this.page.keyboard.press('Enter');
+    await this.page.waitForLoadState('networkidle');
+    const remark = fakerUtils().remark;
+    await this.getPurchaseReturnLocators().remarks.fill(remark);
+    await this.page.keyboard.press('Tab');
+    await expect(this.getPurchaseReturnLocators().remarks).toHaveValue(remark);
+
+    // 👇 Wait for API before pressing Control+S
+    const [saveResponse] = await Promise.all([
+      this.page.waitForResponse((res) =>
+        res.url().includes(APiEndpoints.PURCHASE_RETURN_SAVE) && res.status() === 200
+      ),
+      this.page.keyboard.press('Control+s'),
+      await this.commonFieldPage.getCommonLocators().modalOKButton.click(),
+    ]);
+    // Extract data from the response
+    const jsonResponse = await saveResponse.json();
+    const resultData = jsonResponse.result;
+
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toBeVisible();
+    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(
+      constantData.PURCHASE_RETURN_BILL_SAVED_SUCCESSFULLY_MESSAGE
+    );
+    return { resultData, remark };
   }
 
   getSearchLocators() {

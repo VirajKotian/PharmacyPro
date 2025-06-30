@@ -1,12 +1,24 @@
 import { expect, Page, request } from '@playwright/test'
-import { purchaseOrderBillInfoSelectors, purchaseOrderEditModalSelectors, purchaseOrderFilterSelectors, purchaseOrderFooterSelectors, purchaseOrderPrintBarcodeSelectors, purchaseOrderSelectColumnsSelectors, purchaseOrderSelectors } from './purchase-order-locators';
-import { existsSync, unlinkSync } from 'fs';
-import path from 'path';
-import { PurchaseBill } from '../purchase-bill/purchase-bill-page';
-import { expectRoundedTextMatch, scrollcolumnsVeritcally, scrollHorizontally } from '../../../utils/user-data';
-import { APiEndpoints } from '../../../constants/api-endpoints';
-import { testUtils } from '../../../constants/test-constant';
-import { constantData, ExportType, testData } from '../../../constants/enums';
+import {
+  purchaseOrderBillInfoSelectors,
+  purchaseOrderEditModalSelectors,
+  purchaseOrderFilterSelectors,
+  purchaseOrderFooterSelectors,
+  purchaseOrderPrintBarcodeSelectors,
+  purchaseOrderSelectColumnsSelectors,
+  purchaseOrderSelectors
+} from './purchase-order-locators'
+import { existsSync, unlinkSync } from 'fs'
+import path from 'path'
+import { PurchaseBill } from '../purchase-bill/purchase-bill-page'
+import {
+  expectRoundedTextMatch,
+  scrollcolumnsVeritcally,
+  scrollHorizontally
+} from '../../../utils/user-data'
+import { APiEndpoints } from '../../../constants/api-endpoints'
+import { constantData, testUtils } from '../../../constants/test-constant'
+import { ExportType, testData } from '../../../constants/enums'
 
 export class PurchaseOrderPage {
 
