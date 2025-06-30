@@ -35,6 +35,8 @@ export class CommonFieldPage {
       dropdownOptions: this.page.locator(commonLocator.DROPDOWN_OPTIONS),
       cancelButton: this.page.locator(commonLocator.CANCEL_BUTTON),
       autocompleteCloseIcon: this.page.getByTestId(commonLocator.AUTOCOMPLETE_CLOSE_ICON),
+      autocomplete_open: this.page.locator(commonLocator.AUTOCOMPLETE_OPEN),
+
     }
   }
 

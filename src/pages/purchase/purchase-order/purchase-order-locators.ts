@@ -21,6 +21,8 @@ export const purchaseOrderSelectors = {
     ORDER_LIST_COLUMN: (columnName: string) => `[col-id=${columnName}]`,
     BOTTOM_VALUE: '[class="ag-floating-bottom-container"]',
     PURCHASE_REPORT: '[class*="PurchaseReport_purchase-report-container"]',
+    PRODUCT_LIST: '[role=gridcell][col-id="medicine_name"]',
+    DISCOUNT_PERCENT_LIST: '[role=gridcell][col-id="disc_per"]',
 }
 
 export const purchaseOrderFooterSelectors = {
@@ -44,6 +46,7 @@ export const purchaseOrderFilterSelectors = {
     APPLY_TEXT: 'Apply',
     FILTER_DROPDOWN_OPTIONS: '[role="option"]',
     FILTER_MODAL: '[class*="Filters_filters__"]',
+    PRODUCT_NAME_FILTER: '#psr_filter_product_name',
 }
 
 export const purchaseOrderSelectColumnsSelectors = {
@@ -87,4 +90,27 @@ export const purchaseOrderBillInfoSelectors = {
     INVOICE_INFO: '[class*="InvoiceDetail"] [class*="FilterGroup_filter-group"]',
     INVOICE_INFO_MODAL: 'autocomplete-content',
 }
+
+export const setDetailsSelectors = {
+
+    SET_DETAILS_HEADER: '//div[text()="Set Details"]',
+    GO_BACK_LABEL: '//div[text()="Go Back"]',
+    SET_DETAILS_BUTTON: '#save_set_rack',
+    UNASSIGNED_RACKS: '//div[text()="Unassigned Racks:"]',
+    UNASSIGNED_RACKS_VALUE: '[class*="PurchaseSetRackAutocomplete_footer-total-"]',
+    COLUMNS_LIST: '[class*="PurchaseSetRackAutocomplete_purchase-set-rack-ac-container"] [class="ag-header-cell-label"]',
+    PRODUCT_LIST: '[role="gridcell"][col-id="medicineNameDetailed"]',
+    MANUFACTURER_LIST: '[role="gridcell"][col-id="manufacturerName"]',
+    CATEGORY_LIST: '[role="gridcell"][col-id="categoryName"]',
+    COST_PRICE_LIST: '[role="gridcell"][col-id="costPrice"]',
+    EFFECTIVE_COST_PRICE_LIST: '[role="gridcell"][col-id="effectiveCostPrice"]',
+    MRP: '[role="gridcell"][col-id="mrp"]',
+    DISCPER: '[role="gridcell"][col-id="discPer"]',
+    SELLING_PRICE: '[role="gridcell"][col-id="selling_price"]',
+    FORCE_SELLING_PRICE: '[role="gridcell"][col-id="rateItemwise"]',
+    MARKUP: '[role="gridcell"][col-id="markup"]',
+    RACK1: '[role="gridcell"][col-id="rack"]',
+    RACK2: '[role="gridcell"][col-id="rack1"]',
+}
+
 
