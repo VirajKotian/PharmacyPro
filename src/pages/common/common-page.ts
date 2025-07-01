@@ -36,7 +36,8 @@ export class CommonFieldPage {
       cancelButton: this.page.locator(commonLocator.CANCEL_BUTTON),
       autocompleteCloseIcon: this.page.getByTestId(commonLocator.AUTOCOMPLETE_CLOSE_ICON),
       autocomplete_open: this.page.locator(commonLocator.AUTOCOMPLETE_OPEN),
-
+      spotlightSearchInput: this.page.getByTestId(commonLocator.SPOTLIGHT_SEARCH_INPUT),
+      spotlight0Item: this.page.getByTestId(commonLocator.SPOTLIGHT_0_ITEM),
     }
   }
 
@@ -104,4 +105,14 @@ export class CommonFieldPage {
     await this.page.locator('//img[@alt="close"]').nth(tab).click()
     await this.page.getByText('Discard', { exact: true }).click()
   }
+
+  async searchModule(moduleName: string) {
+    await this.page.locator('body').press('ControlOrMeta+ ');
+    await this.getCommonLocators().spotlightSearchInput.click();
+    await this.getCommonLocators().spotlightSearchInput.fill(moduleName);
+    await expect(this.getCommonLocators().spotlight0Item).toBeVisible();
+    await this.page.waitForLoadState('load')
+    await this.page.keyboard.press('Enter')
+  }
+
 }
