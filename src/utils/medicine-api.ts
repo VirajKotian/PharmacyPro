@@ -366,3 +366,76 @@ export const getMedicineDetailsById = async (
   const medicineDetailsResponse = await getResponse.json();
   return medicineDetailsResponse.result;
 };
+export const getUsers = async (
+  request: APIRequestContext,
+  token: string,  
+) => {
+  const getResponse = await request.get(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.GET_USERS}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+      },
+    }
+  );
+  const responseJson = await getResponse.json();
+  return responseJson.result.rows;
+}
+
+export const salesReturnOrderList = async (
+  request: APIRequestContext,
+  token: string,
+  limit?: number,
+  filters?: {
+    fieldName: string;
+    fieldType: {
+      type: string;
+      operation: string;
+    };
+    fieldValue?: string;
+  }[],
+  startDate?: string,
+  endDate?: string,
+  orderBy: string = "desc"
+) => {
+   const payload = {
+    identifier: "sales_return",
+    orderBy: [
+      {
+        fieldName: "business_date",
+        orderType: orderBy,
+      },
+    ],
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between",
+        },
+        start: startDate,
+        end: endDate,
+      },
+      ...(filters || [])
+    ],
+    isFilterChanged: false,
+    limit: limit,
+  };
+
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SALES_RETURN_ORDER_LIST}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+        'Content-Type': 'application/json', 
+      },
+      data: JSON.stringify(payload),
+
+    }
+  );
+
+  const responseJson = await getResponse.json();
+  return responseJson;
+};
