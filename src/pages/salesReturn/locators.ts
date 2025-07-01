@@ -22,11 +22,24 @@ export const salesReturnActorLocator = {
   SALES_RETURN_REMARK: 'sales-return-remarks-input',
   SALES_RETURN_PAYMENT_MODE: 'sales-return-payment-modes-select-wrapper',
   SALES_RETURN_RETURN: 'sales-return-return-button',
+  SALES_RETURN_ACTORS_WRAPPER: 'sales-return-actors-wrapper',
 }
 
 export const salesReturnGridFooterLocator = {
   SALES_RETURN_ADD_BUTTON: 'sales-return-product-grid-add-button',
   SALES_RETURN_DELETE_BUTTON: 'sales-return-product-grid-delete-button',
+  SALES_RETURN_PRODUCT_ID_KEY: 'sales-return-product-grid-infobar-product-id-key',
+  SALES_RETURN_PRODUCT_ID_VALUE: 'sales-return-product-grid-infobar-product-id-value',
+  SALES_RETURN_RACK_KEY: 'sales-return-product-grid-infobar-rack-key',
+  SALES_RETURN_RACK_VALUE: 'sales-return-product-grid-infobar-rack-value',
+  SALES_RETURN_RACK_2_KEY: 'sales-return-product-grid-infobar-rack-2-key',
+  SALES_RETURN_RACK_2_VALUE: 'sales-return-product-grid-infobar-rack-2-value',
+  SALES_RETURN_HSN_KEY: 'sales-return-product-grid-infobar-hsn-key',
+  SALES_RETURN_HSN_VALUE: 'sales-return-product-grid-infobar-hsn-value',
+  SALES_RETURN_MFG_KEY: 'sales-return-product-grid-infobar-mfg-key',
+  SALES_RETURN_MFG_VALUE: 'sales-return-product-grid-infobar-mfg-value',
+  SALES_RETURN_COMPOSITION_KEY: 'sales-return-product-grid-infobar-composition-key',
+  SALES_RETURN_COMPOSITION_VALUE: 'sales-return-product-grid-infobar-composition-value',
 }
 
 export const salesReturnGridLocator = {
