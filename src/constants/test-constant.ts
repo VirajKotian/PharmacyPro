@@ -231,7 +231,10 @@ export const errorMessageList = () => {
     getInvalidPasswordMessage: 'Invalid Password',
     getPurchaseReturnDeleteErrorMessage: 'Please select a product to delete',
     getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
-
+    // New APO error messages
+    getTransactionTypeErrorMessage: 'Please select Transaction Type.',
+    getSincePastDaysErrorMessage: 'Please enter a valid number of past days',
+    getAssignDistributorErrorMessage: 'Please assign a distributor for placing the order for this product',
   };
 };
 
@@ -288,8 +291,9 @@ export const successMessageList = () => {
     getBillSavedSuccessfully: "Bill saved successfully",
     getPatientUpdatedMessage: "Patient updated successfully",
     getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
-    getSalesReturnSuccessMessage: 'Product(s) returned successfully'
-
+    getSalesReturnSuccessMessage: 'Product(s) returned successfully',
+    // New APO success messages
+    getPOSuccessfullyPlacedMessage: 'PO successfully placed to Test distributor',
   };
 };
 

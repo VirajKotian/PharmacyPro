@@ -22,7 +22,7 @@ export const fakerUtils = () => {
     barcode: faker.string.numeric(8),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),
     shortName: faker.company.name().slice(0, 10).toUpperCase(),
-   contact: `${faker.helpers.arrayElement(['6','7','8','9'])}${faker.string.numeric(9)}`,
+    contact: `${faker.helpers.arrayElement(['6', '7', '8', '9'])}${faker.string.numeric(9)}`,
     address: faker.location.streetAddress(),
     buildingName: faker.location.buildingNumber(),
     locality: faker.location.street(),
@@ -64,9 +64,9 @@ export const fakerUtils = () => {
       .int({ min: 9000000000, max: 9999999999 })
       .toString(),
     patientCity: faker.location.city(),
-    doctorName : `Dr. ${faker.person.firstName()}`,
+    doctorName: `Dr. ${faker.person.firstName()}`,
     nextOrderDays: faker.number.int({ min: 1, max: 25 }),
-    saleDiscount: faker.number.int({ min: 1, max: 10}),
+    saleDiscount: faker.number.int({ min: 1, max: 10 }),
     personName: faker.person.fullName(),
     personContact:
       faker.helpers.arrayElement(["7", "8", "9"]) +
@@ -99,30 +99,32 @@ export const fakerUtils = () => {
     openingBalance: faker.number.int({ min: 0, max: 1000000 }),
     creditPeriod: faker.number.int({ min: 0, max: 30 }),
     getRecentDate: (Number) => faker.date.recent({ days: Number }),
-    comment : faker.helpers.arrayElement([
+    comment: faker.helpers.arrayElement([
       "Very useful tool",
       "Love this feature",
       "Fast and smooth",
     ]),
     patientIdentifier: faker.string.alphanumeric(5).toUpperCase(),
     invalidGstin: faker.helpers.arrayElement([
-        // Too short
-        faker.string.alphanumeric(10).toUpperCase(),
-        // Too long
-        faker.string.alphanumeric(20).toUpperCase(),
-        // Missing Z
-        `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}`,
-        // Wrong format (all numbers)
-        faker.string.numeric(15),
-        // Wrong format (all letters)
-        faker.string.alpha(15).toUpperCase(),
-        // Wrong state code (not 2 digits)
-        `${faker.string.alpha(2).toUpperCase()}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`,
-        // Missing check digit
-        `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`
-      ]), 
-      minimumStock: faker.number.int({ min: 1, max: 5 }),
-       maximumStock: faker.number.int({ min: 6, max: 10 }),
-       rack : faker.string.alphanumeric(5).toUpperCase(), 
+      // Too short
+      faker.string.alphanumeric(10).toUpperCase(),
+      // Too long
+      faker.string.alphanumeric(20).toUpperCase(),
+      // Missing Z
+      `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}`,
+      // Wrong format (all numbers)
+      faker.string.numeric(15),
+      // Wrong format (all letters)
+      faker.string.alpha(15).toUpperCase(),
+      // Wrong state code (not 2 digits)
+      `${faker.string.alpha(2).toUpperCase()}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}${faker.string.alphanumeric(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`,
+      // Missing check digit
+      `${faker.string.numeric(2)}${faker.string.alpha(5).toUpperCase()}${faker.string.numeric(4)}${faker.string.alpha(1).toUpperCase()}Z${faker.string.alphanumeric(1).toUpperCase()}`
+    ]),
+    minimumStock: faker.number.int({ min: 1, max: 5 }),
+    maximumStock: faker.number.int({ min: 6, max: 10 }),
+    rack: faker.string.alphanumeric(5).toUpperCase(),
+    sincePastDays: faker.number.int({ min: 1, max: 180 }),
+    currentStock: faker.number.int({ min: 50, max: 100 }),
   }
 }

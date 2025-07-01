@@ -21,11 +21,12 @@ export const APiEndpoints = {
   SEARCH_INVOICE: (invoice) =>
     `/service/protected/v0/oms/check/invoice/in/fin/year?invoice=${invoice}`,
   SEARCH_DISTRIBUTOR_BY_ID: '/service/protected/v0/distributor/detail/get/id?distributorId',
-  PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
   ADD_BANK: '/service/private/v0/bank/save',
   STAGE_ORDER: '/service/private/v0/oms/stage',
   SAVE_SALES_BILL: '/service/private/v0/oms/save/v1',
   SAVE_PATIENT: "/service/private/v0/patient/save",
   FILTER_LIST: '/service/protected/v0/report/list',
   SAVE_SALES_RETURN: '/service/private/v0/oms/return/save',
-}
+  PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
+  APO_FILTER_RESPONSE: '/service/protected/v0/purchase/order/predict/data',
+};

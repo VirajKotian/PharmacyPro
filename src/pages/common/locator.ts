@@ -7,7 +7,7 @@ export const commonLocator = {
   TAB_NAME: "[class*=TabHeader_header-label__]", // __ this is required
   DISCARD_BUTTON: "DISCARD",
   MODAL_HEADER: '[class*="CommonModal_common-modal-title"]',
-  MODAL_OK_BUTTON: 'modal_ok_button',
+  MODAL_OK_BUTTON: '#modal_ok_button',
   AUTOCOMPLETE_OPEN: 'autocomplete-content',
   SETTINGS_ICON: 'SettingsIcon',
   MODAL_PASSWORD: 'modal_password',
