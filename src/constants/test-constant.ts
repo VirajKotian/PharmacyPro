@@ -810,3 +810,72 @@ export const salesReturnOrdersReportColumns = {
     'Shift Id'
   ]
 }
+
+export const salesReturnGstReportColumns = {
+  columnOptions: [
+    'Invoice',
+    'Return Order Id',
+    'Patient',
+    'Date',
+    'CGST ₹',
+    'SGST ₹',
+    'IGST ₹',
+    'CESS ₹',
+    'NET GST ₹',
+    'Amount ₹',
+    '0 GST ₹',
+    '0 AMT ₹',
+    '5 GST ₹',
+    '5 AMT ₹',
+    '12 GST ₹',
+    '12 AMT ₹',
+    '18 GST ₹',
+    '18 AMT ₹',
+    '28 GST ₹',
+    '28 AMT ₹',
+    'OTH GST ₹',
+    'OTH AMT ₹',
+    'TAXABLE AMT ₹',
+    'Discount ₹',
+    'Remarks',
+    'Roff',
+    'Points',
+    'Terminal',
+    'Shift Id'
+  ],
+  defaultColumns: [
+    'Invoice',
+    'Patient',
+    'Date',
+    'CGST ₹',
+    'SGST ₹',
+    'IGST ₹',
+    'Amount ₹',
+    'NET GST ₹',
+    'TAXABLE AMT ₹',
+    'Discount ₹',
+    'Roff',
+    'Terminal'
+  ],
+  lockedColumns: [
+    'Invoice',
+  ],
+  unlockedColumns: [
+    'Return Order Id',
+    '0 GST ₹',
+    '0 AMT ₹',
+    '5 GST ₹',
+    '5 AMT ₹',
+    '12 GST ₹',
+    '12 AMT ₹',
+    '18 GST ₹',
+    '18 AMT ₹',
+    '28 GST ₹',
+    '28 AMT ₹',
+    'OTH GST ₹',
+    'OTH AMT ₹',
+    'Discount ₹',
+    'Remarks',
+    'Shift Id'
+  ]
+}

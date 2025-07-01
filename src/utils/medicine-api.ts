@@ -4,6 +4,7 @@ import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
 import { createBankAccount } from './user-data'
+import { salesReturnRequestBody } from '../request-body/sales-return'
 
 import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
 import { addServiceRequestBody } from '../request-body/service-item'
@@ -439,3 +440,73 @@ export const salesReturnOrderList = async (
   const responseJson = await getResponse.json();
   return responseJson;
 };
+export const salesReturnGstList = async (
+  request: APIRequestContext,
+  token: string,
+  limit?: number,
+  filters?: {
+    fieldName: string;
+    fieldType: {
+      type: string;
+      operation: string;
+    };
+    fieldValue?: string;
+  }[],
+  startDate?: string,
+  endDate?: string,
+) => {
+   const payload = {
+    identifier: "gst_sales_return",
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between",
+        },
+        start: startDate,
+        end: endDate,
+      },
+      ...(filters || [])
+    ],
+    isFilterChanged: false,
+    limit: limit,
+  };
+
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SALES_RETURN_GST_LIST}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+        'Content-Type': 'application/json', 
+      },
+      data: JSON.stringify(payload),
+
+    }
+  );
+
+  const responseJson = await getResponse.json();
+  return responseJson;
+};
+
+
+export const saveSalesReturnBill = async (
+  request: APIRequestContext,
+  token: string,
+  salesBillResponse: any,
+) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.SAVE_SALES_RETURN}`,
+    {
+      data: salesReturnRequestBody(salesBillResponse),
+      headers: {
+        ...headers,
+        token: `${token}`
+      }
+    }
+  )
+  const saveSalesReturnResponse = await getResponse.json()
+  return saveSalesReturnResponse?.result
+}
+

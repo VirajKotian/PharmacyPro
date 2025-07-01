@@ -8,6 +8,7 @@ export enum MODULE_NAME {
   SALES_RETURN = 'SALES RETURN',
   PURCHASE_ORDER="GRN (Purchase) Orders",
   SALES_RETURN_ORDER = 'Sales Return Orders',
+  SALES_RETURN_GST = 'GST SALES RETURN',
 }
 
 export enum DISTRIBUTOR_NAME {

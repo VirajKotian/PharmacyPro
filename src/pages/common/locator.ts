@@ -19,6 +19,9 @@ export const commonLocator = {
   CONFIGURATION_ICON_BUTTON: 'configuration-icon-button',
   CONFIGURATION_PASSWORD_MODEL_TEXTINPUT: 'configuration-password-model-textinput',
   CONFIGURATION_PASSWORD: 'PharmacyPr0@1',
+  SPOTLIGHT_SEARCH_INPUT: 'spotlight-search-input',
+  SPOTLIGHT_0_ITEM: 'spotlight-search-result-list-item-0'
+
 }
 export const globalShortcutsModalLocator = {
   MODAL: 'global-shortcuts-modal',
