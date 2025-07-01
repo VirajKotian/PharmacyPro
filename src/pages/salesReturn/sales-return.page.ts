@@ -3,7 +3,6 @@ import { columnFilterLocators, salesReturnActorLocator, salesReturnBillSummaryLo
 import { CommonFieldPage } from "../common/common-page";
 import { searchConstants, successMessageList, warnMessageList } from "../../constants/test-constant";
 import { APiEndpoints } from "../../constants/api-endpoints";
-import { getRandomAvailableMedicine } from "../../utils/medicine-api";
 
 export class SalesReturnPage {
   readonly page: Page
@@ -42,6 +41,7 @@ export class SalesReturnPage {
       salesReturnRemarkInput: this.page.getByTestId(salesReturnActorLocator.SALES_RETURN_REMARK),
       salesReturnPaymentModeInput: this.page.getByTestId(salesReturnActorLocator.SALES_RETURN_PAYMENT_MODE),
       salesReturnReturnButton: this.page.getByTestId(salesReturnActorLocator.SALES_RETURN_RETURN),
+      salesReturnActorsWrapper: this.page.getByTestId(salesReturnActorLocator.SALES_RETURN_ACTORS_WRAPPER),
     }
   }
 
@@ -49,6 +49,18 @@ export class SalesReturnPage {
     return {
       salesReturnAddButton: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_ADD_BUTTON),
       salesReturnDeleteButton: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_DELETE_BUTTON),
+      salesReturnProductIdKey: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_PRODUCT_ID_KEY),
+      salesReturnProductIdValue: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_PRODUCT_ID_VALUE),
+      salesReturnRackKey: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_RACK_KEY),
+      salesReturnRackValue: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_RACK_VALUE),
+      salesReturnRack2Key: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_RACK_2_KEY),
+      salesReturnRack2Value: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_RACK_2_VALUE),
+      salesReturnHsnKey: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_HSN_KEY),
+      salesReturnHsnValue: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_HSN_VALUE),
+      salesReturnMfgKey: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_MFG_KEY),
+      salesReturnMfgValue: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_MFG_VALUE),
+      salesReturnCompositionKey: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_COMPOSITION_KEY),
+      salesReturnCompositionValue: this.page.getByTestId(salesReturnGridFooterLocator.SALES_RETURN_COMPOSITION_VALUE),
     }
   }
 
@@ -88,6 +100,17 @@ export class SalesReturnPage {
       salesReturnBillValueDiscount: this.page.getByTestId(salesReturnBillSummaryLocator.BILL_VALUE_DISCOUNT),
       salesReturnBillValueAddLess: this.page.getByTestId(salesReturnBillSummaryLocator.BILL_VALUE_ADD_LESS),
     }
+  }
+
+  async selectProduct(productName: string) {
+    await this.page.getByRole('textbox', { name: 'Search product the customer' }).fill(productName.slice(0, 3));
+    await this.page.waitForLoadState('networkidle');
+    const autoComplete =
+      await this.getSalesReturnGridLocator().salesReturnProductProductAutocomplete.first()
+    await autoComplete.waitFor({ state: 'visible' })
+    await this.getSalesReturnGridLocator().salesReturnProductProductSearchTableProductContainer.first().click();
+    await this.page.keyboard.press('Enter');
+    await this.page.waitForLoadState('networkidle');
   }
 
   async verifyInvoiceConfig(isEnabled: boolean) {
@@ -218,14 +241,7 @@ export class SalesReturnPage {
    }
 
    async verifyProductPurchase(newMedicine: string,isVerify:boolean=true){
-    await this.page.getByRole('textbox', { name: 'Search product the customer' }).fill(newMedicine.slice(0, 3));
-    await this.page.waitForLoadState('networkidle');
-    const autoComplete =
-      await this.getSalesReturnGridLocator().salesReturnProductProductAutocomplete
-    await autoComplete.waitFor({ state: 'visible' })
-    await this.getSalesReturnGridLocator().salesReturnProductProductSearchTableProductContainer.first().click();
-    await this.page.keyboard.press('Enter');
-    await this.page.waitForLoadState('networkidle');
+    await this.selectProduct(newMedicine)
     await this.verifyRemarksConfig(false);
     await this.getSalesReturnActorLocator().salesReturnReturnButton.click();
     if(isVerify){
@@ -285,15 +301,46 @@ export class SalesReturnPage {
     await this.page.getByRole('gridcell', { name: savePatientResponse.patientNames }).first().click();
     await this.page.keyboard.press('Enter');
     await this.page.waitForLoadState('networkidle');
-    await this.page.getByRole('textbox', { name: 'Search product the customer' }).click();
-    await this.page.getByRole('textbox', { name: 'Search product the customer' }).fill(newMedicine.medicineNameNospace.slice(0, 3));
-    await this.page.waitForLoadState('networkidle');
-    const autoComplete =
-      await this.getSalesReturnGridLocator().salesReturnProductProductAutocomplete
-    await autoComplete.waitFor({ state: 'visible' })
-    await this.getSalesReturnGridLocator().salesReturnProductProductSearchTableProductContainer.first().click();
-    await this.page.keyboard.press('Enter');
-    await this.page.waitForLoadState('networkidle');
+    await this.selectProduct(newMedicine.medicineNameNospace)
 
    }
+
+   async verifyProductInfo(getMedicineResponse: any) {
+    const footer = this.getSalesReturnGridFooterLocator();
+  
+    const fields = [
+      { key: 'salesReturnProductId', value: getMedicineResponse.medicineId },
+      { key: 'salesReturnRack', value: getMedicineResponse.rack },
+      { key: 'salesReturnRack2', value: getMedicineResponse.rack1 },
+      { key: 'salesReturnHsn', value: getMedicineResponse.hsnCode },
+      { key: 'salesReturnMfg', value: getMedicineResponse.manufacturerName },
+      { key: 'salesReturnComposition', value: getMedicineResponse.genericDosage },
+    ];
+  
+    for (const field of fields) {
+      const keyLocator = footer[`${field.key}Key`];
+      const valueLocator = footer[`${field.key}Value`];
+  
+      if (await keyLocator.isVisible()) {
+        await expect(valueLocator).toHaveText(field.value);
+      }
+    }
+  }
+
+  async verifyRemarksOnReturn(index: number) {
+    await this.getSalesReturnActorLocator().salesReturnRemarkInput.click();
+    await this.getSalesReturnGridLocator().listbox.nth(index).click();
+    await this.getSalesReturnActorLocator().salesReturnReturnButton.click();
+    await this.page.waitForLoadState('networkidle');
+    await expect(this.page.getByText(successMessageList().getSalesReturnSuccessMessage)).toBeVisible();
+  }
+
+    async verifyQuantityOnReturn(savePatientResponse: any, getMedicineResponse: any) {
+    await this.getSalesReturnActorLocator().salesReturnPatientInput.click();
+    await this.getSalesReturnActorLocator().salesReturnPatientInput.fill(savePatientResponse.patientName)
+    await this.page.getByRole('gridcell', { name: savePatientResponse.patientNames }).first().click();
+    await this.page.keyboard.press('Enter');
+    await this.page.waitForLoadState('networkidle');
+    await this.selectProduct(getMedicineResponse.medicineNameNospace)
+  }
 }

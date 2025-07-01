@@ -114,5 +114,4 @@ export class CommonFieldPage {
     await this.page.waitForLoadState('load')
     await this.page.keyboard.press('Enter')
   }
-
 }

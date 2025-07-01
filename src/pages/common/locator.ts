@@ -21,8 +21,7 @@ export const commonLocator = {
   CONFIGURATION_PASSWORD: 'PharmacyPr0@1',
   SPOTLIGHT_SEARCH_INPUT: 'spotlight-search-input',
   SPOTLIGHT_0_ITEM: 'spotlight-search-result-list-item-0'
-
-}
+};
 export const globalShortcutsModalLocator = {
   MODAL: 'global-shortcuts-modal',
   HEADER: 'global-shortcuts-modal-header-container'

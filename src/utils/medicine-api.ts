@@ -6,7 +6,7 @@ import { salesDoctorRequestBody } from '../request-body/sales-doctor'
 import { createBankAccount } from './user-data'
 import { salesReturnRequestBody } from '../request-body/sales-return'
 
-import { createStageOrder, doctorDetails, patientDetails, salesBillRequestBody } from './user-data'
+import { createStageOrder, doctorDetails, gstSalesFilters, patientDetails, salesBillRequestBody } from './user-data'
 import { addServiceRequestBody } from '../request-body/service-item'
 export const headers = {
   terminal: `SERVER`, // it can be any string, but it should not be null or undefined
@@ -510,3 +510,31 @@ export const saveSalesReturnBill = async (
   return saveSalesReturnResponse?.result
 }
 
+
+
+export const getReportList = async (request: APIRequestContext, token: string, startDate: string, endDate: string) => {
+  try {
+    const getResponse = await request.post(
+      `${APiEndpoints.BASE_URL}${APiEndpoints.REPORT_LIST_ENDPOINT}`,
+      {
+        data: gstSalesFilters(startDate, endDate),
+        headers: {
+          ...headers,
+          token: `${token}`,
+        },
+      }
+    );
+        
+    if (getResponse.status() !== 200) {
+      console.error("API returned non-200 status:", getResponse.status());
+      const responseText = await getResponse.text();
+      console.error("Response text:", responseText);
+      throw new Error(`API request failed with status ${getResponse.status()}`);
+    } 
+    const reportListResponse = await getResponse.json();
+    return reportListResponse.result;
+  } catch (error) {
+    console.error("Error in getReportList:", error);
+    throw error;
+  }
+};

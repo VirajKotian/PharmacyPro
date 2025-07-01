@@ -32,4 +32,5 @@ export const APiEndpoints = {
   SALES_RETURN_GST_LIST: '/service/protected/v0/report/list',
   PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
   APO_FILTER_RESPONSE: '/service/protected/v0/purchase/order/predict/data',
+  REPORT_LIST_ENDPOINT: '/service/protected/v0/report/list'
 };

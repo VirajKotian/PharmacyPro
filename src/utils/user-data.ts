@@ -467,3 +467,68 @@ export const patientDetails = {
 
 
 
+
+export const gstSalesFilters = (startDate: string, endDate: string) => {
+  return {
+  identifier: "gst_sales",
+  filters: [
+    {
+      fieldName: "business_date",
+      fieldType: {
+        type: "date",
+        operation: "between"
+      },
+      start: startDate,
+      end: endDate
+    },
+  //   {
+  //     fieldName: "order_status",
+  //     fieldType: {
+  //       type: "string",
+  //       operation: "similar_to"
+  //     },
+  //     fieldValue: "BILL"
+  //   },
+  //   {
+  //     fieldName: "saved_by",
+  //     fieldType: {
+  //       type: "string",
+  //       operation: "similar_to"
+  //     },
+  //     fieldValue: "admin"
+  //   },
+  //   {
+  //     fieldName: "patient_name",
+  //     fieldType: {
+  //       type: "string",
+  //       operation: "like"
+  //     },
+  //     fieldValue: "%AASTHA AGARWAL%"
+  //   },
+  //   {
+  //     fieldName: "payment_medium",
+  //     fieldType: {
+  //       type: "string",
+  //       operation: "eq"
+  //     },
+  //     fieldValue: "CASH"
+  //   },
+  //   {
+  //     fieldName: "terminal",
+  //     fieldType: {
+  //       type: "string",
+  //       operation: "like"
+  //     },
+  //     fieldValue: "%mayur%"
+  //   }
+  ],
+  isFilterChanged: true,
+  orderBy: [
+    {
+      fieldName: "created_time",
+      orderType: "desc"
+    }
+  ],
+  limit: 100
+  }
+}

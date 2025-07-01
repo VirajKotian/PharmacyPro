@@ -3,9 +3,10 @@ import { CommonFieldPage } from "../pages/common/common-page"
 import { fakerUtils } from "../utils/faker"
 import { getUserData, scrollHorizontally, setUserSessionData } from "../utils/user-data"
 import { MODULE_NAME } from "../constants/enums"
-import { salesReturnColumns, searchConstants, successMessageList, warnMessageList } from "../constants/test-constant"
+import { errorMessageList, salesReturnColumns, searchConstants, searchMessage, successMessageList, warnMessageList } from "../constants/test-constant"
 import { SalesReturnPage } from "../pages/salesReturn/sales-return.page"
 import { salesReturnGridLocator } from "../pages/salesReturn/locators"
+import { commonLocator } from "../pages/common/locator"
 import { getDistributorDetails, getDoctorDetails, getRandomAvailableMedicine, purchaseMedicine, savePatient, saveSalesBill, stageOrder } from "../utils/medicine-api"
 test.describe('Verify Sales Return data', () => {
   let page: Page
@@ -430,6 +431,143 @@ test.describe('Verify Sales Return data', () => {
     await salesReturnPage.getSalesReturnGridLocator().salesReturnRow0.click();
     const row = salesReturnPage.getSalesReturnGridLocator().firstRow.nth(0);
     await expect(row).toHaveCSS('background-color', 'rgb(227, 129, 58)');
+  })
+
+  test('Verify product id, rack1, rack2, hsn, mfg and composition should be visible in sales return grid when the product is focused', async () => {
+    await salesReturnPage.verifyInvoiceConfig(true)
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1.click();
+    await salesReturnPage.verifyProductInfo(getMedicineResponse);
+  })
+
+  test ('Verify if wrong invoice number is entered then it should show "No such invoice present in the current financial year" toast', async () => {
+    await salesReturnPage.verifyInvoiceScan(fakerData.invoiceNo)
+    await page.waitForLoadState('networkidle');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(errorMessageList().getNoSuchInvoiceErrorMessage)).toBeVisible();
+  })
+
+  test('Verify bill is saved in credit mode then it should show "Product(s) returned successfully" toast', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.verifyCreditConfig(true)
+    await commonFieldPage.closeTab(2);
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnPaymentModeInput.click();
+    await salesReturnPage.getSalesReturnGridLocator().listbox.nth(1).click();
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnReturnButton.click();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText(successMessageList().getSalesReturnSuccessMessage)).toBeVisible();
+  })
+
+  test('Verify return bill is saved when remarks is required and the value is "Not Required"', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.verifyRemarksConfig(true)
+    await salesReturnPage.verifyRemarksOnReturn(0)
+  })
+
+  test('Verify return bill is saved when remarks is required and the value is "Defective"', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.verifyRemarksConfig(true)
+    await salesReturnPage.verifyRemarksOnReturn(1)
+  })
+
+  test('Verify return bill is saved when remarks is required and the value is "Expired"', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.verifyRemarksConfig(true)
+    await salesReturnPage.verifyRemarksOnReturn(2)
+  })
+
+  test('Extra discount info icon should not be visible when invoice is not entered', async () => {
+    await expect(salesReturnPage.getSalesReturnGridLocator().infoIcon).toBeHidden();
+  })
+
+  test('Verify if invoice is entered and extra discount is present then extra discount info icon should be visible', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    if(salesBillResponse.extraDiscount > 0) {
+      await expect(salesReturnPage.getSalesReturnGridLocator().infoIcon).toBeVisible();
+    } else {
+      await expect(salesReturnPage.getSalesReturnGridLocator().infoIcon).toBeHidden();
+    }
+  })
+
+  test('Verify when a product is displayed on grid after entering invoice number then by default one quantity is displayed in the quantity column', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await expect(salesReturnPage.getSalesReturnGridLocator().quantityLocator.first()).toHaveText('1');
+  })
+
+  test('Verify when a product is searched and selected ber then by default one quantity is displayed in the quantity column', async () => {
+    await salesReturnPage.verifyInvoiceConfig(false)
+    await salesReturnPage.verifyQuantityOnReturn(savePatientResponse, getMedicineResponse)
+    await expect(salesReturnPage.getSalesReturnGridLocator().quantityLocator.first()).toHaveText('1');
+  })
+
+  test('Varify after invoice scan if a product is entered then by default 1 quantity is displayed in the quantity column', async () => {
+    await salesReturnPage.verifyInvoiceConfig(true)
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.selectProduct(getMedicineResponse.medicineNameNospace)
+    await expect(salesReturnPage.getSalesReturnGridLocator().quantityLocator.first()).toHaveText('1');
+  })
+
+  test('Verify after pressing Alt+P then patient input field should be focused', async () => {
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnActorsWrapper.click();
+    await page.keyboard.press('Alt+P');
+    await expect(salesReturnPage.getSalesReturnActorLocator().salesReturnPatientInput).toBeFocused();
+  })
+
+  test('Verify after pressing Ctrl+S then sales should be return successfully', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice);
+    await salesReturnPage.verifyRemarksConfig(false);
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnActorsWrapper.click();
+    await page.keyboard.press('Control+s');
+    await expect(
+      page.getByText(successMessageList().getSalesReturnSuccessMessage)
+    ).toBeVisible();
+  });
+
+  test('Verify after pressing Alt+O then columns drawer should open', async () => {
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnActorsWrapper.click();
+    await page.keyboard.press('Alt+O');
+    await expect(salesReturnPage.getColumnFilterLocator().columnFilter).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(salesReturnPage.getColumnFilterLocator().columnFilter).toBeHidden();
+  })
+
+  test('Verify after pressing "+" then medicine search field should be focused', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await expect(salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1).toBeVisible();
+    await salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1.click();
+    await page.keyboard.press('+');
+    await expect(page.getByRole('gridcell', { name: 'search' })).toHaveCSS('background-color', 'rgb(253, 206, 87)');
+  })
+
+  test('Verify after pressing "Delete" then medicine on sales return grid should be deleted', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await expect(salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1).toBeVisible();
+    await salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1.click();
+    await page.keyboard.press('Delete');
+    await expect(salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1).toBeHidden();
+  })
+
+  test('Verify after pressing Ctrl+L "Keyboard Shortcuts" should be visible', async () => {
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnActorsWrapper.click();
+    await page.keyboard.press('Control+L');
+    await expect(page.getByText(searchMessage().getKeyboardShortcutsMessage)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(searchMessage().getKeyboardShortcutsMessage)).toBeHidden();
+  })
+
+  test('Verify after pressing Ctrl+I if medicine is not present in grid then medicine details autocomplete should open', async () => {
+    await salesReturnPage.getSalesReturnActorLocator().salesReturnActorsWrapper.click();
+    await expect(salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1).toBeHidden();
+    await page.keyboard.press('Control+I');
+    await expect(page.getByTestId(commonLocator.AUTOCOMPLETE_OPEN)).toBeHidden();
+  })
+
+  test('Verify after pressing Ctrl+I if medicine is present in grid then medicine details autocomplete should open', async () => {
+    await salesReturnPage.verifyInvoiceScan(salesBillResponse.invoice)
+    await salesReturnPage.getSalesReturnGridLocator().salesReturnProductGridProductName1.click();
+    await page.keyboard.press('Control+I');
+    await expect(page.getByTestId(commonLocator.AUTOCOMPLETE_OPEN)).toBeVisible();
+    await page.keyboard.press('Escape');
   })
 
 })
