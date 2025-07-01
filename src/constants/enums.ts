@@ -7,6 +7,7 @@ export enum MODULE_NAME {
   HOME_TAB = 'Home',
   SALES_RETURN = 'SALES RETURN',
   PURCHASE_ORDER="GRN (Purchase) Orders",
+  SALES_RETURN_ORDER = 'Sales Return Orders',
 }
 
 export enum DISTRIBUTOR_NAME {

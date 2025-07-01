@@ -27,6 +27,8 @@ export const APiEndpoints = {
   SAVE_PATIENT: "/service/private/v0/patient/save",
   FILTER_LIST: '/service/protected/v0/report/list',
   SAVE_SALES_RETURN: '/service/private/v0/oms/return/save',
+  GET_USERS: '/service/public/v0/user/find',
+  SALES_RETURN_ORDER_LIST: '/service/protected/v0/report/list',
   PURCHASE_RETURN_SAVE: '/service/private/v0/ims/return/save',
   APO_FILTER_RESPONSE: '/service/protected/v0/purchase/order/predict/data',
 };
