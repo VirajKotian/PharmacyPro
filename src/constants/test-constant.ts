@@ -536,6 +536,8 @@ export const testUtils = {
   substitutesColumns: ['Product', 'Manufacturer', 'Pack', 'Category', 'Rack', 'MRP ₹', 'Expiry', 'Stock', 'Product'],
   transactionColumns: ['Distributor', 'Landing Price ₹', 'MRP ₹', 'Invoice'],
   setDetailsColumns: ['Product', 'Manufacturer', 'Category', 'CP ₹', 'Eff. CP ₹', 'MRP', 'Disc %', 'Selling Rate', 'Force SR', 'Markup %', 'Rack 1', 'Rack 2'],
+  distributorPaymentColumns: ['Invoice', 'Date', 'Invoice Amt', 'Pending Amt', 'Remarks','Payment ₹','Disc ₹','Fine ₹','Total Payable','Full Payment'],
+  purchaseInvoiceColumns: ['Product','Batch','Exp','MRP ₹','CP ₹','Disc ₹','Qty','Scheme ₹','Scheme %','Free','Net GST ₹'],
 }
 
 
@@ -725,6 +727,7 @@ export enum constantData {
   SHORT_BOOK_SUCCESS_TOAST_MSG = 'Product added to short book',
   SET_DETAILS_HEADER_TEXT = 'Set Details',
   SET_DETAILS_TOAST_MSG = 'Product details saved successfully',
+  INVALID_DISTRIBUTOR_PAYMENT_TOAST_MSG = 'Please Enter a valid payment amount for invoice :',
 }
 
 export const salesReturnOrdersReportColumns = {
