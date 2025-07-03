@@ -1,9 +1,10 @@
 import { expect, Page, APIRequestContext } from '@playwright/test'
 import { fakerUtils } from '../../utils/faker'
 import { APiEndpoints } from '../../constants/api-endpoints'
-import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../../utils/medicine-api'
 import { commonLocator } from '../common/locator'
-import { modalSelectors, filterModalSelector, filterTransactionQtySelector, filterProductCriteria, filterSetOrderQty, toastMessageSelector, searchAndAddProductSelectors, appliedFilterProductsSelectors, footerSelectors, orderSummarySelectors, distributorSelectors, homeSelectors } from './locators'
+import { modalSelectors, filterModalSelector, filterTransactionQtySelector, filterProductCriteria, filterSetOrderQty, toastMessageSelector, searchAndAddProductSelectors, appliedFilterProductsSelectors, footerSelectors, orderSummarySelectors, distributorSelectors, homeSelectors, editMedicineDetailsSelectors } from './locators'
+import { constantData } from '../../constants/test-constant'
+import { ScheduleType, GstPercent } from '../../constants/enums'
 
 
 export class ApoPage {
@@ -25,6 +26,8 @@ export class ApoPage {
             nextButton: this.page.getByRole('button', { name: filterModalSelector.NEXT_BUTTON }),
             previousButton: this.page.getByRole('button', { name: filterModalSelector.PREVIOUS_BUTTON }),
             applyFilterButton: this.page.getByRole('button', { name: filterModalSelector.APPLY_FILTER_BUTTON }),
+            resetButton: this.page.getByRole('button', { name: filterModalSelector.RESET_BUTTON }),
+            cancelTag: (i) => this.page.getByTestId(filterModalSelector.CANCEL_TAG).nth(i),
         }
     }
 
@@ -38,7 +41,6 @@ export class ApoPage {
             shortBookTag: this.page.getByRole('button', { name: filterTransactionQtySelector.SHORT_BOOK }),
             promiseOrderTag: this.page.getByRole('button', { name: filterTransactionQtySelector.PROMISE_ORDER }),
             transactionTypeInput: this.page.getByRole('combobox', { name: filterTransactionQtySelector.TRANSACTION_TYPE }),
-            cancelTag: (i) => this.page.getByTestId(filterTransactionQtySelector.CANCEL_TAG).nth(i),
             deductOrderedQty: this.page.getByRole('checkbox', { name: filterTransactionQtySelector.DEDUCT_ORDERED_QTY }),
             skipOrderedProducts: this.page.getByRole('checkbox', { name: filterTransactionQtySelector.SKIP_ORDERED_PRODUCTS }),
             sincePastDaysInput: this.page.getByRole('textbox', { name: filterTransactionQtySelector.SINCE_PAST_DAYS_LABEL }),
@@ -51,10 +53,12 @@ export class ApoPage {
     filterProductCriteriaLocators() {
         return {
             bestSupplierRadioButton: this.page.getByRole('radio', { name: filterProductCriteria.BEST_SUPPLIER }),
+            lastSupplierRadioButton: this.page.getByRole('radio', { name: filterProductCriteria.LAST_SUPPLIER }),
             setDistributorTextbox: this.page.getByRole('textbox', { name: filterProductCriteria.SET_DISTRIBUTOR }),
-            distributorTextbox: this.page.getByRole('textbox', { name: filterProductCriteria.DISTRIBUTOR, exact: true }),
+            applyDistributorTextbox: this.page.getByRole('textbox', { name: filterProductCriteria.DISTRIBUTOR, exact: true }),
             categoryCombobox: this.page.getByRole('combobox', { name: filterProductCriteria.CATEGORY }),
             manufacturerCombobox: this.page.getByRole('combobox', { name: filterProductCriteria.MANUFACTURER }),
+            categoryOptions: this.page.locator(filterProductCriteria.CATEGORY_OPTIONS),
         }
     }
 
@@ -161,6 +165,19 @@ export class ApoPage {
         }
     }
 
+    editMedicineDetailsLocators = () => {
+        return {
+            productNameCombobox: this.page.getByRole('combobox', { name: editMedicineDetailsSelectors.PRODUCT_NAME_COMBOBOX }),
+            stockPricesTab: this.page.getByTitle(editMedicineDetailsSelectors.STOCK_PRICES_TAB),
+            currentStock: this.page.getByRole('textbox', { name: editMedicineDetailsSelectors.CURRENT_STOCK }),
+            minStockTextbox: this.page.getByRole('textbox', { name: editMedicineDetailsSelectors.MIN_STOCK_TEXTBOX }),
+            generalTab: this.page.getByTitle(editMedicineDetailsSelectors.GENERAL_TAB),
+            scheduleTypeCombobox: this.page.getByRole('combobox', { name: editMedicineDetailsSelectors.SCHEDULE_TYPE_COMBOBOX }),
+            gstCombobox: this.page.getByRole('combobox', { name: editMedicineDetailsSelectors.GST_COMBOBOX }),
+            saveProductButton: this.page.getByRole('button', { name: editMedicineDetailsSelectors.SAVE_PRODUCT_BUTTON }),
+        }
+    }
+
     async navigateToNewApo() {
         await this.page.locator('body').press('Control+Space');
         await this.homeLocators().searchTextbox.click();
@@ -187,15 +204,15 @@ export class ApoPage {
 
     async cancelTransactionType(cancelSales: boolean = false, cancelShortBook: boolean = false, cancelPromiseOrder: boolean = false) {
         if (cancelSales) {
-            await this.filterTransactionQtyLocators().cancelTag(0).click();
+            await this.getfilterModalLocators().cancelTag(0).click();
             await expect(this.filterTransactionQtyLocators().salesTag).not.toBeVisible();
         }
         if (cancelShortBook) {
-            await this.filterTransactionQtyLocators().cancelTag(0).click();
+            await this.getfilterModalLocators().cancelTag(0).click();
             await expect(this.filterTransactionQtyLocators().shortBookTag).not.toBeVisible();
         }
         if (cancelPromiseOrder) {
-            await this.filterTransactionQtyLocators().cancelTag(0).click();
+            await this.getfilterModalLocators().cancelTag(0).click();
             await expect(this.filterTransactionQtyLocators().promiseOrderTag).not.toBeVisible();
         }
         await this.page.locator('body').click();
@@ -242,7 +259,7 @@ export class ApoPage {
     async verifyProductCriteriaModalVisibility() {
         await expect(this.filterProductCriteriaLocators().bestSupplierRadioButton).toBeVisible();
         await expect(this.filterProductCriteriaLocators().setDistributorTextbox).toBeVisible();
-        await expect(this.filterProductCriteriaLocators().distributorTextbox).toBeVisible();
+        await expect(this.filterProductCriteriaLocators().applyDistributorTextbox).toBeVisible();
         await expect(this.filterProductCriteriaLocators().categoryCombobox).toBeVisible();
         await expect(this.filterProductCriteriaLocators().manufacturerCombobox).toBeVisible();
     }
@@ -387,5 +404,70 @@ export class ApoPage {
         }
         const download = await downloadPromise;
         return download;
+    }
+
+    async setupProductCriteriaAndReset(distributorName: string, categoryOption: string) {
+        await this.setandApplyDistributor(distributorName, true, true);
+        await this.filterProductCriteriaLocators().categoryCombobox.click();
+        await this.page.getByRole('option', { name: categoryOption }).click();
+        await expect(this.page.getByRole('button', { name: categoryOption })).toBeVisible();
+        // await this.filterProductCriteriaLocators().manufacturerCombobox.click();
+        // await this.filterProductCriteriaLocators().manufacturerCombobox.fill('Test');
+        // await this.filterProductCriteriaLocators().manufacturerCombobox.press('Enter');
+        await this.getfilterModalLocators().resetButton.click();
+        await this.getfilterModalLocators().nextButton.click();
+        await expect(this.filterProductCriteriaLocators().setDistributorTextbox).not.toHaveValue(distributorName);
+        await expect(this.filterProductCriteriaLocators().applyDistributorTextbox).not.toHaveValue(distributorName);
+        await expect(this.page.getByRole('button', { name: categoryOption })).not.toBeVisible();
+    }
+
+    async verifyCategoryComboboxOptions(applyFilter: boolean = false) {
+        await this.filterProductCriteriaLocators().categoryCombobox.click();
+        const categoryOptions = this.filterProductCriteriaLocators().categoryOptions;
+        let optionCount = await categoryOptions.count();
+
+        while (optionCount > 0) {
+            const optionText = await categoryOptions.nth(0).innerText();
+            await categoryOptions.nth(0).click();
+            await expect(this.page.getByRole('button', { name: optionText })).toBeVisible();
+            optionCount = await categoryOptions.count();
+        }
+
+        if (applyFilter) {
+            await this.applyFilter(false, false, false);
+            await expect(this.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
+        }
+    }
+
+    async setandApplyDistributor(distributorName: string, setDistributor: boolean = false, applyDistributor: boolean = false) {
+        if (setDistributor) {
+            await this.filterProductCriteriaLocators().setDistributorTextbox.click();
+            await this.filterProductCriteriaLocators().setDistributorTextbox.fill(distributorName);
+            await this.page.getByRole('gridcell', { name: distributorName }).click();
+        } if (applyDistributor) {
+            await this.filterProductCriteriaLocators().applyDistributorTextbox.click();
+            await this.filterProductCriteriaLocators().applyDistributorTextbox.fill(distributorName);
+            await this.page.getByRole('gridcell', { name: distributorName }).click();
+        }
+
+    }
+
+    async editMedicineWithMinimumStock(medicineName: string, minStockValue?: string) {
+        await this.page.locator('body').press('Control+m');
+        await this.editMedicineDetailsLocators().productNameCombobox.click();
+        await this.editMedicineDetailsLocators().productNameCombobox.fill(medicineName);
+        await this.page.getByRole('option', { name: medicineName, exact: true }).click();
+        await this.editMedicineDetailsLocators().stockPricesTab.click();
+        const currentStock = await this.editMedicineDetailsLocators().currentStock.inputValue();
+        const calculatedMinStock = Math.floor(Number(currentStock) / 2).toString();
+        await this.editMedicineDetailsLocators().minStockTextbox.click();
+        await this.editMedicineDetailsLocators().minStockTextbox.fill(calculatedMinStock);
+        await this.editMedicineDetailsLocators().generalTab.click();
+        await this.editMedicineDetailsLocators().scheduleTypeCombobox.click();
+        await this.page.getByRole('option', { name: ScheduleType.NON_SCHEDULED }).click();
+        await this.editMedicineDetailsLocators().gstCombobox.click();
+        await this.page.getByRole('option', { name: GstPercent.ZERO_PERCENT }).click();
+        await this.editMedicineDetailsLocators().saveProductButton.click();
+        await expect(this.getToastMessageLocators().successToastMessage).toHaveText(constantData.PRODUCT_UPDATE_SUCCESS_TOAST_MSG);
     }
 }
