@@ -12,6 +12,8 @@ export const filterModalSelector = {
     NEXT_BUTTON: 'Next',
     PREVIOUS_BUTTON: 'Previous',
     APPLY_FILTER_BUTTON: 'Apply Filter',
+    RESET_BUTTON: 'Reset',
+    CANCEL_TAG: 'CancelIcon',
 }
 
 export const filterTransactionQtySelector = {
@@ -20,7 +22,6 @@ export const filterTransactionQtySelector = {
     SHORT_BOOK: 'Short Book',
     PROMISE_ORDER: 'Promise Order',
     TRANSACTION_TYPE: 'Transaction Type',
-    CANCEL_TAG: 'CancelIcon',
     BEST_SUPPLIER: 'Best Supplier',
     DEDUCT_ORDERED_QTY: 'Deduct Ordered Qty',
     SKIP_ORDERED_PRODUCTS: 'Skip Ordered Products',
@@ -32,10 +33,12 @@ export const filterTransactionQtySelector = {
 
 export const filterProductCriteria = {
     BEST_SUPPLIER: 'Best Supplier',
+    LAST_SUPPLIER: 'Last Supplier',
     SET_DISTRIBUTOR: 'Set Distributor',
     DISTRIBUTOR: 'Distributor',
     CATEGORY: 'Category',
     MANUFACTURER: 'Manufacturer',
+    CATEGORY_OPTIONS: '[role="option"]',
 }
 
 export const filterSetOrderQty = {
@@ -115,4 +118,15 @@ export const distributorSelectors = {
 export const homeSelectors = {
     SEARCH_TEXTBOX: 'Search here...',
     NEW_APO_ICON: `[alt="New Auto Purchase (APO)"]`
+}
+
+export const editMedicineDetailsSelectors = {
+    PRODUCT_NAME_COMBOBOX: 'Product Name',
+    STOCK_PRICES_TAB: 'STOCK / PRICES',
+    CURRENT_STOCK: 'Current Stock',
+    MIN_STOCK_TEXTBOX: 'Min Stock',
+    GENERAL_TAB: 'GENERAL',
+    SCHEDULE_TYPE_COMBOBOX: 'Schedule Type',
+    GST_COMBOBOX: 'GST',
+    SAVE_PRODUCT_BUTTON: 'Save Product Ctrl S'
 }

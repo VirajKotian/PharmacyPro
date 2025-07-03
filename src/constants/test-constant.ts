@@ -277,7 +277,8 @@ export const warnMessageList = () => {
     getPurchaseReturnDeleteErrorMessage: 'Please select a product to delete',
     getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
     getPurchaseReturnMaxReturnableQuantityErrorMessage: 'Quantity cannot be greater than 10',
-    getPurchaseReturnDistributorValidationMessage: (distributorName: string) => `This batch was not purchased from ${distributorName}`
+    getPurchaseReturnDistributorValidationMessage: (distributorName: string) => `This batch was not purchased from ${distributorName}`,
+    getPleaseSelectProductsMessage: 'Please select products.'
   }
 }
 
@@ -305,6 +306,7 @@ export const infoMessageList = () => {
 }
 
 export const DeleteConfirmLabel = 'Are you sure you want to delete the record?'
+export const RemoveSelectedMedicineConfirmLabel = 'Are you sure you want to remove selected medicine?'
 
 export const searchMessage = () => {
   return {
@@ -533,7 +535,7 @@ export const testUtils = {
   distributorPaymentInvoiceColumn: ['Invoice', 'Date', 'Total ₹', 'Pending ₹', 'Remark'],
   substitutesColumns: ['Product', 'Manufacturer', 'Pack', 'Category', 'Rack', 'MRP ₹', 'Expiry', 'Stock', 'Product'],
   transactionColumns: ['Distributor', 'Landing Price ₹', 'MRP ₹', 'Invoice'],
-  setDetailsColumns: ['Product','Manufacturer','Category','CP ₹','Eff. CP ₹','MRP','Disc %','Selling Rate','Force SR','Markup %','Rack 1','Rack 2'],
+  setDetailsColumns: ['Product', 'Manufacturer', 'Category', 'CP ₹', 'Eff. CP ₹', 'MRP', 'Disc %', 'Selling Rate', 'Force SR', 'Markup %', 'Rack 1', 'Rack 2'],
 }
 
 
@@ -722,7 +724,7 @@ export enum constantData {
   INVALID_PRESCRIPTION_TOAST_MSG = 'Filename cannot contain more than one dot',
   SHORT_BOOK_SUCCESS_TOAST_MSG = 'Product added to short book',
   SET_DETAILS_HEADER_TEXT = 'Set Details',
-   SET_DETAILS_TOAST_MSG = 'Product details saved successfully',
+  SET_DETAILS_TOAST_MSG = 'Product details saved successfully',
 }
 
 export const salesReturnOrdersReportColumns = {
