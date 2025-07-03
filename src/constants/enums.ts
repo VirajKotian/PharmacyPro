@@ -18,7 +18,8 @@ export enum DISTRIBUTOR_NAME {
 }
 
 export const testData = {
-  EDIT_PASSWORD: 'pro'
+  EDIT_PASSWORD: 'pro',
+  CONFIGURATION_PASSWORD: 'PharmacyPr0@1'
 }
 
 

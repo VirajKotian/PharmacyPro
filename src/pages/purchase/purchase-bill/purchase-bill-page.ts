@@ -12,6 +12,9 @@ import {
   creditNoteSelectors,
   invoiceInfoDrawerSelectors,
   billSummarySelectors,
+  purchaseLocators,
+  challanBillLocators,
+  challanBillMessages,
 } from './locator'
 import {
   cleanValue,
@@ -20,11 +23,11 @@ import {
   scrollHorizontally,
 } from '../../../utils/user-data'
 import { fakerUtils } from '../../../utils/faker'
-import { columns, purchaseBillSummary, successMessageList } from '../../../constants/test-constant'
+import { columns, purchaseBillSummary, searchConstants, successMessageList } from '../../../constants/test-constant'
 import { PurchaseBillDistributorPage } from './purchase-distributor-page'
-import { getRandomAvailableMedicine } from '../../../utils/medicine-api'
+import { getDistributorDetails, getRandomAvailableMedicine } from '../../../utils/medicine-api'
 import { CommonFieldPage } from '../../common/common-page'
-import { PaymentMode } from '../../../constants/enums'
+import { PaymentMode, testData } from '../../../constants/enums'
 import { APiEndpoints } from "../../../constants/api-endpoints";
 
 export class PurchaseBill {
@@ -36,7 +39,7 @@ export class PurchaseBill {
     this.page = page
     this.commonFieldPage = new CommonFieldPage(page)
   }
-
+  fakerData = fakerUtils();
   getSearchAndAddMedicineLocator = () => {
     return {
       search_product: this.page
@@ -187,7 +190,8 @@ export class PurchaseBill {
         .nth(1),
       set_details_button: this.page.locator(footerSelectors.SET_DETAILS_BUTTON),
       editDistributorIcon: this.page.locator(footerSelectors.EDIT_DISTRIBUTOR_ICON),
-      creditNotePlusIcon: this.page.locator(footerSelectors.CREDIT_NOTE_PLUS_ICON)
+      creditNotePlusIcon: this.page.locator(footerSelectors.CREDIT_NOTE_PLUS_ICON),
+      invoiceNoInput: this.page.getByTestId(footerSelectors.INVOICE_NO_INPUT),
     }
   }
 
@@ -257,6 +261,123 @@ export class PurchaseBill {
       billSummaryFieldsAndValues: this.page.locator(BillSummarySelector.BILL_SUMMARY_FIELDS_AND_VALUES),
     };
   };
+
+  getChallanBillLocators = () => {
+    return {
+      distributorNotSelectedError: this.page.getByTestId(
+        challanBillLocators.DISTRIBUTOR_NOT_SELECTED_ERROR
+      ),
+      createChallanShortcut: this.page.getByTestId(
+        challanBillLocators.CREATE_CHALLAN_SHORTCUT
+      ),
+      useChallanShortcut: this.page.getByTestId(
+        challanBillLocators.USE_CHALLAN_SHORTCUT
+      ),
+      challanBillModeToast: this.page.getByTestId(
+        challanBillLocators.CHALLAN_BILL_MODE_TOAST
+      ),
+      useChallanAutocomplete: this.page.getByTestId(
+        challanBillLocators.USE_CHALLAN_AUTOCOMPLETE
+      ),
+      challanAutocompleteTitle: this.page.getByTestId(
+        challanBillLocators.CHALLAN_AUTOCOMPLETE_TITLE
+      ),
+      challanPurchaseSuccessToast: this.page.getByTestId(
+        challanBillLocators.CHALLAN_PURCHASE_SUCCESS_TOAST
+      ).first(),
+      purchaseActorsContainer: this.page.getByTestId(
+        challanBillLocators.PURCHASE_ACTORS_CONTAINER
+      ),
+      useChallanErrorToast: this.page.getByTestId(
+        challanBillLocators.USE_CHALLAN_ERROR_TOAST
+      ),
+      challanMedicineApplyButton: this.page.getByTestId(
+        challanBillLocators.CHALLAN_MEDICINE_APPLY_BUTTON
+      ),
+      challanMedicineApplyErrorToast: this.page.getByTestId(
+        challanBillLocators.CHALLAN_MEDICINE_APPLY_ERROR_TOAST
+      ),
+      extraDiscountInput: this.page.getByTestId(
+        challanBillLocators.EXTRA_DISCOUNT_INPUT
+      ),
+      cdPercentInput: this.page.getByTestId(
+        challanBillLocators.CD_PERCENT_INPUT
+      ),
+      creditNoteInput: this.page.getByTestId(
+        challanBillLocators.CREDIT_NOTE_INPUT
+      ),
+      paymentModesContainer: this.page.getByTestId(
+        challanBillLocators.PAYMENT_MODES_CONTAINER
+      ),
+      orderIdInput: this.page.getByTestId(challanBillLocators.ORDER_ID_INPUT),
+      challanModeOnErrorToast: this.page.getByTestId(
+        challanBillLocators.CHALLAN_MODE_ON_ERROR_TOAST
+      ),
+      challanAutocompleteHeaderTitle: this.page.getByTestId(
+        challanBillLocators.CHALLAN_AUTOCOMPLETE_TITLE
+      ),
+      configurationIconButton: this.page.getByTestId(
+        challanBillLocators.CONFIGURATION_ICON_BUTTON
+      ),
+      configurationPasswordModelTextinput: this.page.getByTestId(
+        challanBillLocators.CONFIGURATION_PASSWORD_MODEL_TEXTINPUT
+      ),
+      modalOkButton: this.page.getByTestId(challanBillLocators.MODAL_OK_BUTTON),
+      purchaseConfigEnableChallanBillCheckbox: this.page.getByTestId(
+        challanBillLocators.PURCHASE_CONFIG_ENABLE_CHALLAN_BILL_CHECKBOX
+      ),
+      challanListCell: this.page.locator(challanBillLocators.CHALLAN_LIST_CELL),
+    };
+  };
+
+  getPurchaseLocators = () => {
+    return {
+      purchaseProductAutocompleteProductName: this.page.getByTestId(
+        purchaseLocators.PURCHASE_PRODUCT_AUTOCOMPLETE_PRODUCT_NAME
+      ),
+      purchaseProductGridMedicineCell: this.page.getByTestId(
+        purchaseLocators.PURCHASE_PRODUCT_GRID_MEDICINE_CELL
+      ),
+      purchaseDistributorInput: this.page.getByTestId(
+        purchaseLocators.PURCHASE_DISTRIBUTOR_INPUT
+      ),
+      purchaseDistributorNameCell: this.page.locator(
+        purchaseLocators.PURCHASE_DISTRIBUTOR_NAME_CELL
+      ),
+    };
+  };
+
+  async closeTab(tab: number) {
+    await this.page.waitForLoadState("networkidle");
+    await this.getFooterLocators().close_tab.nth(tab).click();
+    await this.page.getByText("Discard", { exact: true }).click();
+  }
+
+  async enableChallanBill() {
+    await this.page.waitForLoadState("networkidle");
+    await this.getChallanBillLocators().configurationIconButton.click();
+    await expect(
+      this.getChallanBillLocators().configurationPasswordModelTextinput
+    ).toBeVisible();
+    await this.getChallanBillLocators()
+      .configurationPasswordModelTextinput.locator("input")
+      .fill(testData.CONFIGURATION_PASSWORD);
+
+    await this.getChallanBillLocators().modalOkButton.click();
+    await this.page.waitForLoadState("networkidle");
+    await this.page.keyboard.press("Alt+3");
+
+    const checkbox =
+      this.getChallanBillLocators().purchaseConfigEnableChallanBillCheckbox;
+    await checkbox.waitFor({ state: "visible" });
+    const isChecked = await checkbox.isChecked();
+    if (!isChecked) {
+      await checkbox.click();
+      await expect(checkbox).toBeChecked();
+    }
+    await this.page.waitForLoadState("networkidle");
+    await this.closeTab(1);
+  }
 
   getCreditNoteLocators = () => {
     return {
@@ -1774,5 +1895,281 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
     const secondTotalAmt = totalAmountTwo!.replace(/[₹,]/g, '').trim();
     const exactTotalAmt = parseFloat(firstTotalAmt) + parseFloat(secondTotalAmt);
     await expect(secondTotalAmt).toEqual(exactTotalAmt.toFixed(2));
+  }
+
+  async getAndFillDistributor(request: APIRequestContext, token: string) {
+    const distributorDetailsResponse = await getDistributorDetails(
+      request,
+      token
+    );
+    await this.page.waitForLoadState("networkidle");
+    await this.page.locator("body").press("Alt+d");
+    const distributorInput =
+      this.getPurchaseLocators().purchaseDistributorInput.locator("input");
+    await distributorInput.fill(distributorDetailsResponse.distributorName);
+    await this.getPurchaseLocators().purchaseDistributorNameCell.nth(2).click();
+    await this.page.waitForLoadState("networkidle");
+    await this.page.keyboard.press("Enter");
+    return distributorDetailsResponse;
+  }
+
+  async enableChallanBillMode() {
+    await this.page.locator("body").press("Control+h");
+    await expect(this.getChallanBillLocators().challanBillModeToast).toHaveText(
+      challanBillMessages.CHALLAN_ENABLE_MODE_TOAST
+    );
+  }
+
+  async addMedicineToChallanBill(medicineName: string) {
+    await this.page.waitForLoadState("networkidle");
+    await this.page.keyboard.press("Control+h");
+    await this.page.waitForLoadState("networkidle");
+    const searchField = this.page.getByPlaceholder(
+      searchConstants().PURCHASE_BILL_SEARCH_FIELD
+    );
+    await searchField.fill(medicineName);
+    await this.page.waitForLoadState("networkidle");
+    const productName =
+      this.getPurchaseLocators().purchaseProductAutocompleteProductName.first();
+    await expect(productName).toBeVisible();
+    await productName.click();
+    await this.page.keyboard.press("Enter");
+    await expect(
+      this.getPurchaseLocators().purchaseProductGridMedicineCell.nth(1)
+    ).toHaveText(medicineName);
+  }
+
+  async fillBatchDetailsAndQuantity(
+    batchNumber: string,
+    quantity: number,
+    batchExpiry: string
+  ) {
+    try {
+      const batchNumberField = this.page
+        .locator(`[col-id="batchNumber"] input`)
+        .last();
+      await batchNumberField.fill(batchNumber);
+      const batchExpiryField = this.page
+        .locator(`[col-id="batchExpiry"] .ag-editable-cell`)
+        .last();
+      await batchExpiryField.click();
+      await this.page
+        .locator(`[col-id="batchExpiry"] input`)
+        .last()
+        .fill(batchExpiry);
+      const quantityField = this.page
+        .locator('[col-id="quantity"] .ag-editable-cell')
+        .last();
+      await quantityField.click();
+      await this.page
+        .locator('[col-id="quantity"] input')
+        .last()
+        .fill(quantity.toString());
+      await this.page
+        .locator('[col-id="quantity"] input')
+        .last()
+        .press("Enter");
+    } catch (error) {
+      console.error("Error filling batch details:", error);
+      throw error;
+    }
+  }
+
+  async createChallanBill(request: APIRequestContext, token: string) {
+    const medicine = await getRandomAvailableMedicine(request, token);
+    if (parseFloat(medicine.costPrice) > parseFloat(medicine.mrp)) {
+      return;
+    }
+    await this.addMedicineToChallanBill(medicine.medicineNameDetailed);
+    await this.fillBatchDetailsAndQuantity(
+      this.fakerData.batch,
+      this.fakerData.quantity,
+      this.fakerData.batchExpiry
+    );
+    await this.page.waitForLoadState("networkidle");
+    const distributorDetailsResponse = await this.getAndFillDistributor(
+      request,
+      token
+    );
+    await this.getFooterLocators()
+      .invoiceNoInput.locator("input")
+      .fill(this.fakerData.invoiceNo);
+    await this.page.waitForLoadState("networkidle");
+    await this.page.keyboard.press("Control+s");
+    await this.page.waitForLoadState("networkidle");
+    await expect(
+      this.getChallanBillLocators().challanPurchaseSuccessToast
+    ).toHaveText(successMessageList().getPurchasedMessage);
+    return distributorDetailsResponse;
+  }
+
+  async useChallanBill(
+    request: APIRequestContext,
+    token: string,
+    isApply: boolean = false
+  ) {
+    const response = await this.createChallanBill(request, token);
+    const distributorInput =
+      this.getPurchaseLocators().purchaseDistributorInput.locator("input");
+    await distributorInput.fill(response.distributorName);
+    await this.page.waitForLoadState("networkidle");
+    await this.getPurchaseLocators().purchaseDistributorNameCell.nth(2).click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+    await this.selectChallan(1);
+    if (isApply) {
+      await this.applyChallanMedicines();
+    }
+
+    return response;
+  }
+
+  async verifyAllFieldsDisabledInChallanMode() {
+    await this.page.keyboard.press("Control+h");
+    
+    await expect(
+      this.page.getByTestId(challanBillLocators.PAYMENT_MODES_CONTAINER).locator("input")
+    ).toBeDisabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.EXTRA_DISCOUNT_INPUT).locator("input")
+    ).toBeDisabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.CD_PERCENT_INPUT).locator("input")
+    ).toBeDisabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.CREDIT_NOTE_INPUT).locator("input")
+    ).toBeDisabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.ORDER_ID_INPUT).locator("input")
+    ).toBeDisabled();
+  }
+
+  async selectChallan(challanIndex: number = 1) {
+    await this.page.locator("body").press("Control+j");
+    await this.page.waitForLoadState("networkidle");
+    const invoiceCell =
+      this.getChallanBillLocators().challanListCell.nth(challanIndex);
+    await invoiceCell.waitFor({ state: "visible" });
+    await expect(invoiceCell).toBeVisible();
+    await invoiceCell.click();
+    await this.page.waitForLoadState("networkidle");
+
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+  }
+
+  async applyChallanMedicines() {
+    await this.page.locator("body").press("Control+a");
+    await this.page.waitForLoadState("networkidle");
+    await this.page.keyboard.press("Escape");
+    await this.page.waitForLoadState("networkidle");
+    await this.getChallanBillLocators().challanMedicineApplyButton.click();
+    await this.page.waitForLoadState("networkidle");
+  }
+
+  async verifyChallanNumberInChallanAutocomplete(
+    request: APIRequestContext,
+    token: string
+  ) {
+    await this.getAndFillDistributor(request, token);
+    await this.page.waitForLoadState("networkidle");
+    await this.page.locator("body").press("Control+j");
+    const invoiceCell = this.getChallanBillLocators().challanListCell.nth(1);
+    const challanInvoice = await invoiceCell.textContent();
+    await invoiceCell.waitFor({ state: "visible" });
+    await expect(invoiceCell).toBeVisible();
+    await invoiceCell.press("Enter");
+    const headerTitle =
+      await this.getChallanBillLocators().challanAutocompleteHeaderTitle.textContent();
+    expect(headerTitle?.trim()).toBe("Challan Details");
+    expect(challanInvoice?.trim()).toBeTruthy();
+    await expect(invoiceCell).toHaveText(challanInvoice?.trim() || "");
+    await this.page.keyboard.press("Escape");
+    await this.page.keyboard.press("Escape");
+  }
+
+  async verifyChallanBillMedicineNotSelected(request: APIRequestContext, token: string) {
+    const responce = await this.createChallanBill(request, token);
+    const distributorInput = this
+      .getPurchaseLocators()
+      .purchaseDistributorInput.locator("input");
+    await distributorInput.fill(responce.distributorName);
+    await this.page.waitForLoadState("networkidle");
+    await this
+      .getPurchaseLocators()
+      .purchaseDistributorNameCell.nth(2)
+      .click();
+    await this.page.keyboard.press("Enter");
+    await this.page.waitForLoadState("networkidle");
+    await this.page.locator("body").press("Control+j");
+    await this
+      .getChallanBillLocators()
+      .challanMedicineApplyButton.click();
+      await this.page.waitForLoadState("networkidle");
+    await expect(
+      this.getChallanBillLocators().challanMedicineApplyErrorToast
+    ).toHaveText(
+      challanBillMessages.CHALLAN_MEDICINE_APPLY_ERROR_TOAST_MESSAGE
+    );
+    await this.page.keyboard.press("Escape");
+  }
+
+  async verifyChangePurchaseActorBackgroundColor() {
+    const purchaseActorsPaper = this
+    .getChallanBillLocators()
+    .purchaseActorsContainer.locator("xpath=..");
+    await expect(purchaseActorsPaper).toHaveCSS(
+    "background-color",
+    "rgb(224, 224, 224)" 
+     );
+    await this.enableChallanBillMode();
+    await this.page.waitForLoadState("networkidle");
+    await expect(purchaseActorsPaper).toHaveCSS(
+    "background-color",
+    "rgb(226, 187, 242)"
+    );
+  }
+
+  async verifyInvoiceNoLabelChange() {
+    await expect(
+      this.getFooterLocators().invoiceNoInput.locator("label")
+    ).toHaveText(challanBillMessages.INVOICE_NO_LABEL_MESSAGE);
+  
+  await this.page.keyboard.press("Control+h");
+  await expect(
+      this.getFooterLocators().invoiceNoInput.locator("label")
+    ).toHaveText(challanBillMessages.CHALLAN_NO_LABEL_MESSAGE);
+  }
+
+  async verifyInvoiceNoPlaceholderChange() {
+    await expect(
+      this.getFooterLocators().invoiceNoInput.locator("label")
+    ).toHaveText(challanBillMessages.INVOICE_NO_LABEL_MESSAGE);
+    await this.page.keyboard.press("Control+h");
+    await expect(
+      this.getFooterLocators().invoiceNoInput.locator("input")
+    ).toHaveAttribute(
+      "placeholder",
+      challanBillMessages.CHALLAN_NO_PLACEHOLDER_MESSAGE
+    );
+  }
+
+  async verifyAllFieldsEnabledInChallanMode(request: APIRequestContext, token: string) {
+    await this.useChallanBill(request, token, true);
+    await expect(
+      this.page.getByTestId(challanBillLocators.PAYMENT_MODES_CONTAINER).locator("input")
+    ).toBeEnabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.EXTRA_DISCOUNT_INPUT).locator("input")
+    ).toBeEnabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.CD_PERCENT_INPUT).locator("input")
+    ).toBeEnabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.CREDIT_NOTE_INPUT).locator("input")
+    ).toBeEnabled();
+    await expect(
+      this.page.getByTestId(challanBillLocators.ORDER_ID_INPUT).locator("input")
+    ).toBeEnabled();
   }
 }

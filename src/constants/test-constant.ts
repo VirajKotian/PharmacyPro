@@ -339,7 +339,8 @@ export const searchConstants = () => {
   return {
     SALES_BILL_SEARCH_FIELD: 'Search products you want to sell',
     SALES_RETURN_SEARCH_FIELD: 'Search product the customer wants to return or type # to search invoice',
-    PURCHASE_RETURN_SEARCH_FIELD: 'Search product you want to return'
+    PURCHASE_RETURN_SEARCH_FIELD: 'Search product you want to return',
+    PURCHASE_BILL_SEARCH_FIELD: 'Search products you want to buy'
   }
 }
 
