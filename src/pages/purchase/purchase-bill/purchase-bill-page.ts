@@ -266,7 +266,7 @@ export class PurchaseBill {
     return {
       distributorNotSelectedError: this.page.getByTestId(
         challanBillLocators.DISTRIBUTOR_NOT_SELECTED_ERROR
-      ),
+      ).first(),
       createChallanShortcut: this.page.getByTestId(
         challanBillLocators.CREATE_CHALLAN_SHORTCUT
       ),
@@ -275,7 +275,7 @@ export class PurchaseBill {
       ),
       challanBillModeToast: this.page.getByTestId(
         challanBillLocators.CHALLAN_BILL_MODE_TOAST
-      ),
+      ).first(),
       useChallanAutocomplete: this.page.getByTestId(
         challanBillLocators.USE_CHALLAN_AUTOCOMPLETE
       ),
@@ -290,7 +290,7 @@ export class PurchaseBill {
       ),
       useChallanErrorToast: this.page.getByTestId(
         challanBillLocators.USE_CHALLAN_ERROR_TOAST
-      ),
+      ).first(),
       challanMedicineApplyButton: this.page.getByTestId(
         challanBillLocators.CHALLAN_MEDICINE_APPLY_BUTTON
       ),
