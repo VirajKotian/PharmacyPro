@@ -126,5 +126,12 @@ export const fakerUtils = () => {
     rack: faker.string.alphanumeric(5).toUpperCase(),
     sincePastDays: faker.number.int({ min: 1, max: 180 }),
     currentStock: faker.number.int({ min: 50, max: 100 }),
+    batchExpiry: faker.date
+    .future()
+    .toLocaleDateString("en-IN", {
+      month: "2-digit",
+      year: "2-digit",
+    })
+    .replace("/", "/"),
   }
 }

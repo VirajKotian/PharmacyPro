@@ -91,6 +91,7 @@ export const footerSelectors = {
   SET_DETAILS_BUTTON: '//button[@id="save_set_rack"]',
   EDIT_DISTRIBUTOR_ICON: '[alt="edit distributor"]',
   CREDIT_NOTE_PLUS_ICON: '[alt="credit note"]',
+  INVOICE_NO_INPUT: "purchase_invoiceno-text-input",
 }
 
 export const salesTabSelectors = {
@@ -126,6 +127,60 @@ export const billSummarySelectors = {
   LESS_DETAILS_BUTTON: 'Alt F Less Details'
 
 }
+
+export const challanBillLocators = {
+  DISTRIBUTOR_NOT_SELECTED_ERROR: "distributor-not-selected-error",
+  CREATE_CHALLAN_SHORTCUT: "purchase-footer-create-challan-shortcut",
+  USE_CHALLAN_SHORTCUT: "purchase-footer-use-challan-shortcut",
+  CHALLAN_BILL_MODE_TOAST: "challan-bill-mode-toast",
+  USE_CHALLAN_AUTOCOMPLETE: "challan-autocomplete-container",
+  CHALLAN_AUTOCOMPLETE_TITLE: "challan-autocomplete-title",
+  CHALLAN_PURCHASE_SUCCESS_TOAST: "challan-purchase-success-toast",
+  PURCHASE_ACTORS_CONTAINER: "purchase-actors-container",
+  USE_CHALLAN_ERROR_TOAST: "use-challan-error-toast",
+  CHALLAN_MEDICINE_APPLY_BUTTON: "challan-medicine-apply-button",
+  CHALLAN_MEDICINE_APPLY_ERROR_TOAST: "challan-medicine-apply-error-toast",
+  EXTRA_DISCOUNT_INPUT: "purchase_extradiscount-number-input",
+  CD_PERCENT_INPUT: "purchase_cdPercent-number-input",
+  CREDIT_NOTE_INPUT: "purchase_creditnote-text-input",
+  PAYMENT_MODES_CONTAINER: "purchase_payment_modes-container",
+  ORDER_ID_INPUT: "purchase_orderid-text-input",
+  CHALLAN_MODE_ON_ERROR_TOAST: "challan-mode-on-error-toast",
+  CONFIGURATION_ICON_BUTTON: "configuration-icon-button",
+  CONFIGURATION_PASSWORD_MODEL_TEXTINPUT:
+    "configuration-password-model-textinput",
+  MODAL_OK_BUTTON: "modal_ok_button",
+  PURCHASE_CONFIG_ENABLE_CHALLAN_BILL_CHECKBOX:
+    "purchase_config_enable_challan_bill-checkbox",
+  CHALLAN_LIST_CELL: '[role="gridcell"][col-id="invoice"]',
+};
+export const challanBillMessages = {
+  DISTRIBUTOR_NOT_SELECTED_ERROR_MESSAGE: "Please select distributor first.",
+  CREATE_CHALLAN_SHORTCUT_MESSAGE: "CtrlHCreate Challan",
+  USE_CHALLAN_SHORTCUT_MESSAGE: "CtrlJUse Challan",
+  CHALLAN_ENABLE_MODE_TOAST: "Challan Mode is ON",
+  CHALLAN_AUTOCOMPLETE_TITLE_MESSAGE: "Challan Details",
+  INVOICE_NO_LABEL_MESSAGE: "Invoice No",
+  CHALLAN_NO_LABEL_MESSAGE: "Challan No",
+  INVOICE_NO_PLACEHOLDER_MESSAGE: "Enter Invoice No",
+  CHALLAN_NO_PLACEHOLDER_MESSAGE: "Enter Challan No",
+  USE_CHALLAN_ERROR_TOAST_MESSAGE:
+    "Please turn off Challan mode to use Challan.",
+  CHALLAN_MEDICINE_APPLY_ERROR_TOAST_MESSAGE:
+    "Please select atleast one product to apply.",
+  CHALLAN_MODE_ON_ERROR_TOAST_MESSAGE:
+    "Cannot enable Challan Mode. Products from a previous challan already exist.",
+};
+
+export const purchaseLocators = {
+  PURCHASE_PRODUCT_AUTOCOMPLETE_PRODUCT_NAME:
+    "product-search-table-product-name",
+  PURCHASE_PRODUCT_GRID_MEDICINE_CELL: "purchase-product-grid-editable-cell",
+  PURCHASE_DISTRIBUTOR_INPUT: "purchase_distributor-text-input",
+  PURCHASE_DISTRIBUTOR_NAME_CELL: '[col-id="distributorName"]',
+  PURCHASE_EXTRA_DISCOUNT_INPUT: "purchase_extradiscount-number-input",
+  PURCHASE_BILL_CDPURCENT_INPUT: "purchase_cdPercent-number-input",
+};
 
 export const distributorSelectors = {
   SEARCH_HERE: 'Search here...',
