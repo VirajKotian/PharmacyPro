@@ -6,7 +6,23 @@ export const distributorPaymentSelector = {
     TOTAL_VALUE: '[class*="DistributorPaymentGrid_product-grid-total-value"]',
     MORE_DETAILS_BUTTON: 'More Details',
     LESS_DETAILS_BUTTON: 'Less Details',
-
+    ALL_COLUMNS: '[class*="MuiFormControlLabel-root Mui-"]',
+    INVOICE_COLUMN: '[role="columnheader"][col-id=invoice]',
+    DATE_COLUMN: '[role="columnheader"][col-id=businessDate]',
+    TOTAL_COLUMN: '[role="columnheader"][col-id=amount]',
+    PENDING_COLUMN: '[role="columnheader"][col-id=pending]',
+    REMARK_COLUMN: '[role="columnheader"][col-id=remarks]',
+    PAYMENT_COLUMN: '[role="columnheader"][col-id=payAmt]',
+    DISCOUNT_COLUMN: '[role="columnheader"][col-id=discount]',
+    FINE_COLUMN: '[role="columnheader"][col-id=fine]',
+    TOTAL_PAYABLE_COLUMN: '[role="columnheader"][col-id=totalPayable]',
+    FULL_PAYMENT_COLUMN: '[role="columnheader"][col-id=full]',
+    PAYMENT_ROW: '[role="gridcell"][col-id=payAmt]',
+    DISCOUNT_ROW: '[role="gridcell"][col-id=discount]',
+    FINE_ROW: '[role="gridcell"][col-id=fine]',
+    TOTAL_PAYABLE_ROW: '[role="gridcell"][col-id=totalPayable]',
+    FULL_PAYMENT_CHECKBOX: '[class*="PrivateSwitchBase-i"]',
+    INFO_BUTTON: '//button[text()="Info"]',
 }
 
 export const footerSelectors = {
@@ -44,6 +60,32 @@ export const invoiceDrawerSelectors = {
 
 export const billSummarySelectors = {
     BILL_SUMMARY_CONTAINER: '[class="react-swipeable-view-container"]',
+    BILL_SUMMARY_KEYS_VALUES: '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css"]',
+}
 
+export const purchaseInfoSelectors = {
+    FIELDS: '[class*="InvoiceDetails_summary-label"]',
+    PRODUCT_COLUMN: '[role="columnheader"][col-id="medicine.medicineNameDetailed"]',
+    BATCH_COLUMN: '[role="columnheader"][col-id="batch.batchNumber"]',
+    EXPIRY_COLUMN: '[role="columnheader"][col-id="batch.batchExpiry"]',
+    MRP_COLUMN: '[role="columnheader"][col-id="mrp"]',
+    CP_COLUMN: '[role="columnheader"][col-id="costPrice"]',
+    DISC_COLUMN: '[role="columnheader"][col-id="cashDiscountValue"]',
+    QUANTITY_COLUMN: '[role="columnheader"][col-id="quantity"]',
+    SCHEMERUPEES_COLUMN: '[role="columnheader"][col-id="schemeValueInr"]',
+    SCHEMEPERCENT_COLUMN: '[role="columnheader"][col-id="schemePer"]',
+    FREE_COLUMN: '[role="columnheader"][col-id="free"]',
+    NETGST_COLUMN: '[role="columnheader"][col-id="netGstValue"]',
+    PRODUCT_ROW: '[role="gridcell"][col-id="medicine.medicineNameDetailed"]',
+    BATCH_ROW: '[role="gridcell"][col-id="batch.batchNumber"]',
+    EXPIRY_ROW: '[role="gridcell"][col-id="batch.batchExpiry"]',
+    MRP_ROW: '[role="gridcell"][col-id="mrp"]',
+    CP_ROW: '[role="gridcell"][col-id="costPrice"]',
+    DISC_ROW: '[role="gridcell"][col-id="cashDiscountValue"]',
+    QUANTITY_ROW: '[role="gridcell"][col-id="quantity"]',
+    SCHEMERUPEES_ROW: '[role="gridcell"][col-id="schemeValueInr"]',
+    SCHEMEPERCENT_ROW: '[role="gridcell"][col-id="schemePer"]',
+    FREE_ROW: '[role="gridcell"][col-id="free"]',
+    NETGST_ROW: '[role="gridcell"][col-id="netGstValue"]',
 }
 

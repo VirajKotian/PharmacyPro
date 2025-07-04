@@ -1,13 +1,13 @@
 import test, { expect, Page, request } from "@playwright/test"
 import { cleanValue, getCurrentDate, getUserData, setUserSessionData } from "../utils/user-data"
 import { CommonFieldPage } from "../pages/common/common-page"
-import { DISTRIBUTOR_NAME, MODULE_NAME } from "../constants/enums"
+import { DEFAULTVALUE, DISTRIBUTOR_NAME, MODULE_NAME } from "../constants/enums"
 import { DistributorPaymentPage } from "../pages/payments/distributor-payment/distributor-payment-page"
 import { PurchaseBill } from "../pages/purchase/purchase-bill/purchase-bill-page"
 import { addBankAccount, getDistributorDetailsById, getDistributorId, getRandomAvailableMedicine } from "../utils/medicine-api"
 import { fakerUtils } from "../utils/faker"
 import { PurchaseBillDistributorPage } from "../pages/purchase/purchase-bill/purchase-distributor-page"
-import { successMessageList, testUtils } from "../constants/test-constant"
+import { constantData, successMessageList, testUtils } from "../constants/test-constant"
 import { PurchaseReturnPage } from "../pages/purchase/purchase-return/purchase-return-page"
 
 test.describe('Verify purchase bill', () => {
@@ -46,7 +46,6 @@ test.describe('Verify purchase bill', () => {
     })
 
     test.beforeEach(async () => {
-        await page.waitForTimeout(1000);
         await page.keyboard.press('F6')
         await page.waitForLoadState('networkidle');
 
@@ -93,7 +92,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment in Cash', async () => {
-        await page.waitForLoadState('networkidle');
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -144,6 +143,7 @@ test.describe('Verify purchase bill', () => {
 
     test('verify user is able to make distributor payment in UPI', async () => {
         await page.waitForLoadState('networkidle');
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -153,6 +153,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from PAYTM', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -162,6 +163,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from PHONEPAY', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -171,6 +173,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from GPAY', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -180,6 +183,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from MOBIKWIK', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -189,6 +193,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from NEFT', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -200,6 +205,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from RTGS', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -210,6 +216,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from IMPS', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -220,6 +227,7 @@ test.describe('Verify purchase bill', () => {
     })
 
     test('verify user is able to make distributor payment from Cheque', async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
         await page.keyboard.press('F2');
         await purchaseBill.search_and_getmedicine(randomMedicineName);
         await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
@@ -617,4 +625,361 @@ test.describe('Verify purchase bill', () => {
         expect(distributorPaymentPage.getInvoiceDrawerLocators().remarkRows.nth(0)).toHaveText(remark);
         await page.keyboard.press('Escape');
     })
+
+    test("Verify all columns on column container", async () => {
+        await distributorPaymentPage.verifyAllColumns(testUtils.distributorPaymentColumns);
+        await page.keyboard.press('Escape');
+    })
+
+    test("Verify all columns are disabled", async () => {
+        await distributorPaymentPage.verifyAllColumnsAreDisabled();
+        await page.keyboard.press('Escape');
+    })
+
+    test("Verify all columns on distributor payment screen", async () => {
+        await page.waitForLoadState('networkidle');
+        expect(distributorPaymentPage.getDistributorPaymentLocators().invoiceColumn).toHaveText(testUtils.distributorPaymentColumns[0]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().dateColumn).toHaveText(testUtils.distributorPaymentColumns[1]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().totalColumn).toHaveText(testUtils.distributorPaymentColumns[2]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().pendingColumn).toHaveText(testUtils.distributorPaymentColumns[3]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().remarkColumn).toHaveText(testUtils.distributorPaymentColumns[4]);
+        await distributorPaymentPage.getDistributorPaymentLocators().paymentColumn.waitFor({ state: 'visible' });
+        expect(distributorPaymentPage.getDistributorPaymentLocators().paymentColumn).toHaveText(testUtils.distributorPaymentColumns[5]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().discountColumn).toHaveText(testUtils.distributorPaymentColumns[6]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().fineColumn).toHaveText(testUtils.distributorPaymentColumns[7]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().totalPayableColumn).toHaveText(testUtils.distributorPaymentColumns[8]);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().fullPaymentColumn).toHaveText(testUtils.distributorPaymentColumns[9]);
+    })
+
+    test("Verify columns values on distributor payment screen", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const { resultData } = await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        const invoiceId = resultData.invoice;
+        const total = resultData.amount;
+        const pending = resultData.pending;
+        const remark = resultData.remarks;
+        const apiDate = resultData.businessDate;
+        const date = new Date(apiDate);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+        const year = date.getFullYear();
+        const formatted = `${day}/${month}/${year}`;
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyColumnsValueOnDistributorPayment(distributorName, invoiceId, formatted, total, pending, remark);
+    })
+
+
+    test("Verify by defult full payment checbox is checked on distributor payment screen", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyFullPaymentCheckboxIsChecked(distributorName);
+    })
+
+    test("Verify user is able to make partial payment", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const amount = fakerData.saleDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyUserCanMakePartialPayment(distributorName, amount);
+        await page.keyboard.press('Control+S');
+        await commonFieldPage.getCommonLocators().toastMsg.waitFor({ state: 'visible' });
+        expect(commonFieldPage.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_PAYMENT_SUCCESS_MSG);
+    })
+
+
+    test("Verify when user press Alt + A ,focused should be on Payment column", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyFocusOnPaymentColumnOnAltA(distributorName);
+    })
+
+    test("Verify when user click on full payment button ,focused should be on Payment column", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyFocusOnPaymentColumnOnFullPayment(distributorName);
+    })
+
+
+    test("Verify when user press Control +I,purchase info drawer is open", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifypurchaseInfoDrawerOpenOnControlI(distributorName);
+    })
+
+
+    test("Verify when user click info button,purchase info drawer is open", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifypurchaseInfoDrawerOpenOnControlI(distributorName);
+    })
+
+    test("Verify when user press delete key ,invoice should be deleted", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyInvoiceIsDeletedOnDel(distributorName);
+    })
+
+
+    test("Verify when user click delete button ,invoice should be deleted", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyInvoiceIsDeletedOnDeleteClick(distributorName);
+    })
+
+    test("Verify when user press escape ,purchase invoice drawer should be closed", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifypurchaseInfoDrawerOpenOnControlI(distributorName);
+        await page.keyboard.press('Escape');
+        expect(distributorPaymentPage.getPurchaseInfoLocators().distributorText.first()).not.toBeVisible();
+    })
+
+    test("Verify when user click on cross icon ,purchase invoice drawer should be closed", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifypurchaseInfoDrawerOpenOnControlI(distributorName);
+        await commonFieldPage.getCommonLocators().autocompleteCloseIcon.click();
+        expect(distributorPaymentPage.getPurchaseInfoLocators().distributorText.first()).not.toBeVisible();
+    })
+
+    test("Verify user is able to make a payment by entering disc and fine on invoice", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const discount = fakerData.extraDiscount;
+        const fine = fakerData.extraDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.AddMedicineByAddingRemarkAndExtraDiscount(distributorName, fakerData.invoiceNo, fakerData.extraDiscount, fakerData.remark);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyPaymentWithDiscountAndFine(distributorName, discount, fine);
+    })
+
+    test("Verify bill summary on distributor payment", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const discount = fakerData.extraDiscount;
+        const fine = fakerData.extraDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const rounded_total = await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyBillSummaryOnDistributorPayment(distributorName, discount, fine);
+    })
+
+    test("Verify default values of bill summary on distributor payment", async () => {
+        await distributorPaymentPage.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
+        page.keyboard.press('Alt+F');
+        distributorPaymentPage.getBillSummaryLocators().billSummaryContainer.waitFor({ state: 'visible' });
+        expect(distributorPaymentPage.getBillSummaryLocators().billSummaryKeysAndValues.nth(1)).toHaveText('0');
+        expect(distributorPaymentPage.getBillSummaryLocators().billSummaryKeysAndValues.nth(3)).toHaveText(`₹${DEFAULTVALUE.DEFAULT_VALUE}`);
+        expect(distributorPaymentPage.getBillSummaryLocators().billSummaryKeysAndValues.nth(5)).toHaveText(`₹${DEFAULTVALUE.DEFAULT_VALUE}`);
+        expect(distributorPaymentPage.getDistributorPaymentLocators().totalValue).toHaveText(`₹${DEFAULTVALUE.DEFAULT_VALUE}`)
+
+    })
+
+    test("Verify total amount by applying discount on invoice", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const discount = fakerData.extraDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const roundedTotalText = await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        const roundedTotal = parseFloat(roundedTotalText!.replace(/[^\d.]/g, ''));
+        const finalTotalAmount = roundedTotal - discount;
+        await distributorPaymentPage.verifyTotalAmountAfterDiscount(distributorName, discount, finalTotalAmount);
+    })
+
+    test("Verify total amount by applying fine on invoice", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const fine = fakerData.extraDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const roundedTotalText = await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        const roundedTotal = parseFloat(roundedTotalText!.replace(/[^\d.]/g, ''));
+        const finalTotalAmount = roundedTotal + fine;
+        await distributorPaymentPage.verifyTotalAmountAfterFine(distributorName, fine, finalTotalAmount);
+    })
+
+    test("Verify total amount by applying discount and fine on invoice", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const discount = fakerData.extraDiscount;
+        const fine = fakerData.discount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const roundedTotalText = await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        const roundedTotal = parseFloat(roundedTotalText!.replace(/[^\d.]/g, ''));
+        const totalAfterDiscount = roundedTotal - discount;
+        const finalTotalAmount = totalAfterDiscount + fine;
+        await distributorPaymentPage.verifyTotalAmountAfterDiscountAndFine(distributorName, discount, fine, finalTotalAmount);
+    })
+
+    test("Verify total payable amount is same as total amount on distributor payment", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const discount = fakerData.extraDiscount;
+        const fine = fakerData.discount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        const roundedTotalText = await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        const roundedTotal = parseFloat(roundedTotalText!.replace(/[^\d.]/g, ''));
+        const totalAfterDiscount = roundedTotal - discount;
+        const finalTotalAmount = totalAfterDiscount + fine;
+        await distributorPaymentPage.verifyTotalPayableEqualsBillSummaryTotal(distributorName, discount, fine, finalTotalAmount);
+    })
+
+    test("Verify if user make a partial payment ,full payment checkbox should be unchecked", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const amount = fakerData.saleDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyFullPaymentCheckboxIsUncheckedOnPartialPayment(distributorName, amount);
+    })
+
+    test("Verify after user enter a partial amount on payment and checked full payment checkbox ,full payment should be autofilled in payment", async () => {
+        await expect(commonFieldPage.getCommonLocators().tabName.nth(1)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
+        const distributorName = fakerData.distributor;
+        const amount = fakerData.saleDiscount;
+        await page.keyboard.press('F2');
+        await page.waitForLoadState('networkidle');
+        await purchaseBill.search_and_getmedicine(randomMedicineName);
+        await purchaseBill.verify_batch_expiry_rate_mrp_quantity(fakerData.batch, nextYear, fakerData.rate, fakerData.mrp, fakerData.quantity);
+        await purchaseBill.verify_save_medicine(purchaseBill, purchaseDistributor, distributorName, fakerData.invoiceNo, testUtils.paymentType[1], successMessageList().getPurchasedMessage, successMessageList().getFileDownloadedMessage);
+        await commonFieldPage.closeByTabName(MODULE_NAME.PURCHASE);
+        await distributorPaymentPage.verifyFullPaymentAutofillOnCheckboxClick(distributorName, amount);
+    })
+
+    test("Verify error msg if user enter a zero amount in payment and click on save button ", async () => {
+        await distributorPaymentPage.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
+        const invoice = await distributorPaymentPage.addInvoice();
+        await distributorPaymentPage.getDistributorPaymentLocators().paymentRow.nth(0).click();
+        await distributorPaymentPage.getDistributorPaymentLocators().paymentRow.locator('input').nth(0).fill('0');
+        await page.keyboard.press('Control+S');
+        await commonFieldPage.getCommonLocators().toastMsg.waitFor({ state: 'visible' });
+        expect(commonFieldPage.getCommonLocators().toastMsg).toHaveText(`${constantData.INVALID_DISTRIBUTOR_PAYMENT_TOAST_MSG} ${invoice}`);
+    })
+
+    test("Verify when user select invoice, invoice color change to blue ", async () => {
+        await distributorPaymentPage.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
+        await distributorPaymentPage.verifyInvoiceSelectionChangesColor();
+        page.keyboard.press('Escape');
+    })
+
+    test("Verify bill summary should be cleared when distributor is removed  ", async () => {
+        await distributorPaymentPage.verifyBillSummaryClearsOnDistributorRemoval();
+    })
+
+    test("Verify columns on purchase invoice details ", async () => {
+        await distributorPaymentPage.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
+        await distributorPaymentPage.addInvoice();
+        const locators = distributorPaymentPage.getPurchaseInfoLocators();
+        const columnLocators = [
+            locators.pruductColumn,
+            locators.quantityColumn,
+            locators.mrpColumn,
+            locators.cpColumn,
+            locators.discColumn,
+            locators.schemeRupeesColumn,
+            locators.schemePercentColumn,
+            locators.freeColumn,
+            locators.netGstColumn,
+            locators.batchColumn,
+            locators.expiryColumn,
+        ];
+
+        const actualTexts: string[] = [];
+
+        for (const locator of columnLocators) {
+            const text = await locator.textContent();
+            actualTexts.push(text?.trim() || '');
+        }
+        expect(actualTexts).toEqual(testUtils.purchaseInvoiceColumns);
+    });
+
 })
