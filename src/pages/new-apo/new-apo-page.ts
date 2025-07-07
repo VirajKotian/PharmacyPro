@@ -2,9 +2,10 @@ import { expect, Page, APIRequestContext } from '@playwright/test'
 import { fakerUtils } from '../../utils/faker'
 import { APiEndpoints } from '../../constants/api-endpoints'
 import { commonLocator } from '../common/locator'
-import { modalSelectors, filterModalSelector, filterTransactionQtySelector, filterProductCriteria, filterSetOrderQty, toastMessageSelector, searchAndAddProductSelectors, appliedFilterProductsSelectors, footerSelectors, orderSummarySelectors, distributorSelectors, homeSelectors, editMedicineDetailsSelectors } from './locators'
-import { constantData } from '../../constants/test-constant'
+import { modalSelectors, filterModalSelector, filterTransactionQtySelector, filterProductCriteria, filterSetOrderQty, toastMessageSelector, searchAndAddProductSelectors, appliedFilterProductsSelectors, footerSelectors, orderSummarySelectors, distributorSelectors, homeSelectors, editMedicineDetailsSelectors, salesSelectors, columnSelectors } from './locators'
+import { constantData, successMessageList } from '../../constants/test-constant'
 import { ScheduleType, GstPercent } from '../../constants/enums'
+import { scrollHorizontally } from '../../utils/user-data'
 
 
 export class ApoPage {
@@ -117,6 +118,9 @@ export class ApoPage {
             placeOrderButton: this.page.getByTestId(orderSummarySelectors.ORDER_SUMMARY_MODAL).
                 getByRole('button', { name: orderSummarySelectors.PLACE_ORDER_BUTTON }),
             orderQty: (i) => this.page.getByTestId(orderSummarySelectors.ORDER_SUMMARY_MODAL).locator(orderSummarySelectors.ORDER_QTY).nth(i),
+            remark: this.page.getByTestId(orderSummarySelectors.ORDER_SUMMARY_MODAL).getByRole('textbox', { name: orderSummarySelectors.REMARK }),
+            productRemark: (i) => this.page.getByTestId(orderSummarySelectors.ORDER_SUMMARY_MODAL).locator(orderSummarySelectors.PRODUCT_REMARK).nth(i),
+            email: this.page.getByTestId(orderSummarySelectors.ORDER_SUMMARY_MODAL).getByRole('textbox', { name: orderSummarySelectors.EMAIL }),
         }
     }
 
@@ -135,11 +139,24 @@ export class ApoPage {
     appliedFilterProductsLocators = () => {
         return {
             filteredMedicine: (i) => this.page.locator(appliedFilterProductsSelectors.MEDICINES).nth(i + 1),
+            medicine: this.page.locator(appliedFilterProductsSelectors.MEDICINES),
             highlightedMedicine: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_MEDICINE),
+            highlightedProductTag: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_PRODUCT_TAG),
             rowCheckbox: (i) => this.page.locator(appliedFilterProductsSelectors.CHECKBOX).nth(i + 1),
+            highlightedRowCheckbox: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_MEDICINE_CHECKBOX),
             orderQtyField: (i) => this.page.locator(appliedFilterProductsSelectors.ORDER_QTY).nth(i),
+            salesQtyField: (i) => this.page.locator(appliedFilterProductsSelectors.SALES_QTY).nth(i),
             orderQtyInput: this.page.locator(appliedFilterProductsSelectors.ORDER_QTY).locator('input').nth(1),
+            maxStock: (i) => this.page.locator(appliedFilterProductsSelectors.MAX_STOCK).nth(i),
+            minStock: (i) => this.page.locator(appliedFilterProductsSelectors.MIN_STOCK).nth(i),
+            currQty: (i) => this.page.locator(appliedFilterProductsSelectors.CURR_QTY).nth(i),
             distributorName: (i) => this.page.locator(appliedFilterProductsSelectors.DISTRIBUTOR_NAME).nth(i),
+            manufacturerName: (i) => this.page.locator(appliedFilterProductsSelectors.MANUFACTURER_NAME).nth(i),
+            categoryName: (i) => this.page.locator(appliedFilterProductsSelectors.CATEGORY_NAME).nth(i),
+            remarksField: (i) => this.page.locator(appliedFilterProductsSelectors.REMARKS_FIELD).nth(i),
+            remarksInput: (i) => this.page.locator(appliedFilterProductsSelectors.REMARKS_FIELD).nth(i).locator('input'),
+            categoryCheckbox: this.page.getByRole('checkbox', { name: appliedFilterProductsSelectors.CATEGORY_CHECKBOX }),
+            salesQuantityCheckbox: this.page.getByRole('checkbox', { name: appliedFilterProductsSelectors.SALES_QUANTITY_CHECKBOX }),
             distributorNameInput: (i) => this.page.locator(appliedFilterProductsSelectors.DISTRIBUTOR_NAME).nth(i).locator('input'),
             row: (i: number) => this.page.locator(appliedFilterProductsSelectors.ROW(i)).nth(i),
             currentQty: this.page.locator(appliedFilterProductsSelectors.CURRENT_QTY),
@@ -155,6 +172,16 @@ export class ApoPage {
             exportButton: this.page.getByRole('button', { name: footerSelectors.EXPORT_BUTTON }),
             placeOrderButton: this.page.getByRole('button', { name: footerSelectors.PLACE_ORDER_BUTTON }),
             moreFilterButton: this.page.getByRole('button', { name: footerSelectors.MORE_FILTER_BUTTON }),
+            columnsButton: this.page.getByRole('button', { name: footerSelectors.COLUMNS_BUTTON }),
+        }
+    }
+
+    columnLocators = () => {
+        return {
+            columncheckboxdrawer: this.page.getByTestId(columnSelectors.COLUMN_CHECKBOX_DRAWER),
+            columncheckboxes: this.page.getByTestId(columnSelectors.COLUMN_CHECKBOX_DRAWER).locator(columnSelectors.CHECKBOX),
+            columnHeader: this.page.locator(columnSelectors.COLUMN_HEADER),
+            selectAllCheckbox: this.page.getByRole('checkbox', { name: columnSelectors.SELECT_ALL_CHECKBOX }),
         }
     }
 
@@ -171,10 +198,27 @@ export class ApoPage {
             stockPricesTab: this.page.getByTitle(editMedicineDetailsSelectors.STOCK_PRICES_TAB),
             currentStock: this.page.getByRole('textbox', { name: editMedicineDetailsSelectors.CURRENT_STOCK }),
             minStockTextbox: this.page.getByRole('textbox', { name: editMedicineDetailsSelectors.MIN_STOCK_TEXTBOX }),
+            maxStockTextbox: this.page.getByRole('textbox', { name: editMedicineDetailsSelectors.MAX_STOCK_TEXTBOX }),
             generalTab: this.page.getByTitle(editMedicineDetailsSelectors.GENERAL_TAB),
             scheduleTypeCombobox: this.page.getByRole('combobox', { name: editMedicineDetailsSelectors.SCHEDULE_TYPE_COMBOBOX }),
             gstCombobox: this.page.getByRole('combobox', { name: editMedicineDetailsSelectors.GST_COMBOBOX }),
             saveProductButton: this.page.getByRole('button', { name: editMedicineDetailsSelectors.SAVE_PRODUCT_BUTTON }),
+        }
+    }
+
+    salesLocators = () => {
+        return {
+            patientInput: () => this.page.getByTestId(salesSelectors.PATIENT_INPUT),
+            patientNameGridCell: (patientName: string) => this.page.getByRole('gridcell', { name: patientName }),
+            medicineGridContainer: () => this.page.getByTestId(salesSelectors.MEDICINE_GRID_CONTAINER),
+            promiseOrderAddButton: () => this.page.getByTestId(salesSelectors.PROMISE_ORDER_ADD_BUTTON),
+            promiseOrderSaveButton: () => this.page.getByTestId(salesSelectors.PROMISE_ORDER_SAVE_BUTTON),
+            productTextbox: () => this.page.getByRole('textbox', { name: salesSelectors.PRODUCT_TEXTBOX }),
+            promiseOrderQuantity: () => this.page.locator(salesSelectors.PROMISE_ORDER_QUANTITY),
+            medicineTooltipGridCell: (medicineName: string) => this.page.getByRole('tooltip').getByRole('gridcell', { name: medicineName }),
+            medicineGridCell: (medicineName: string) => this.page.getByRole('gridcell', { name: medicineName }),
+            modalOkButton: () => this.page.getByTestId(salesSelectors.MODAL_OK_BUTTON),
+            autocompleteCloseIcon: () => this.page.getByTestId(salesSelectors.AUTOCOMPLETE_CLOSE_ICON)
         }
     }
 
@@ -411,9 +455,6 @@ export class ApoPage {
         await this.filterProductCriteriaLocators().categoryCombobox.click();
         await this.page.getByRole('option', { name: categoryOption }).click();
         await expect(this.page.getByRole('button', { name: categoryOption })).toBeVisible();
-        // await this.filterProductCriteriaLocators().manufacturerCombobox.click();
-        // await this.filterProductCriteriaLocators().manufacturerCombobox.fill('Test');
-        // await this.filterProductCriteriaLocators().manufacturerCombobox.press('Enter');
         await this.getfilterModalLocators().resetButton.click();
         await this.getfilterModalLocators().nextButton.click();
         await expect(this.filterProductCriteriaLocators().setDistributorTextbox).not.toHaveValue(distributorName);
@@ -429,7 +470,7 @@ export class ApoPage {
         while (optionCount > 0) {
             const optionText = await categoryOptions.nth(0).innerText();
             await categoryOptions.nth(0).click();
-            await expect(this.page.getByRole('button', { name: optionText })).toBeVisible();
+            await expect(this.page.getByRole('button', { name: optionText }).nth(0)).toBeVisible();
             optionCount = await categoryOptions.count();
         }
 
@@ -452,16 +493,18 @@ export class ApoPage {
 
     }
 
-    async editMedicineWithMinimumStock(medicineName: string, minStockValue?: string) {
+    async editMedicineWithMinimumStock(medicineName: string) {
         await this.page.locator('body').press('Control+m');
         await this.editMedicineDetailsLocators().productNameCombobox.click();
         await this.editMedicineDetailsLocators().productNameCombobox.fill(medicineName);
         await this.page.getByRole('option', { name: medicineName, exact: true }).click();
         await this.editMedicineDetailsLocators().stockPricesTab.click();
         const currentStock = await this.editMedicineDetailsLocators().currentStock.inputValue();
-        const calculatedMinStock = Math.floor(Number(currentStock) / 2).toString();
+        const calculatedMinStock = Math.floor(Number(currentStock) + 50).toString();
+        const calculatedMaxStock = Math.floor(Number(currentStock) + 100).toString();
         await this.editMedicineDetailsLocators().minStockTextbox.click();
         await this.editMedicineDetailsLocators().minStockTextbox.fill(calculatedMinStock);
+        await this.editMedicineDetailsLocators().maxStockTextbox.fill(calculatedMaxStock);
         await this.editMedicineDetailsLocators().generalTab.click();
         await this.editMedicineDetailsLocators().scheduleTypeCombobox.click();
         await this.page.getByRole('option', { name: ScheduleType.NON_SCHEDULED }).click();
@@ -470,4 +513,172 @@ export class ApoPage {
         await this.editMedicineDetailsLocators().saveProductButton.click();
         await expect(this.getToastMessageLocators().successToastMessage).toHaveText(constantData.PRODUCT_UPDATE_SUCCESS_TOAST_MSG);
     }
+
+    // Sales page methods
+    async selectPatient(patientName: string) {
+        const locators = this.salesLocators();
+        await locators.patientInput().click();
+        await locators.patientInput().fill(patientName);
+        await locators.patientNameGridCell(patientName).nth(1).click();
+        await locators.patientNameGridCell(patientName).nth(1).press('Enter');
+    }
+
+    async openPromiseOrderModal() {
+        const locators = this.salesLocators();
+        await locators.medicineGridContainer().click();
+        await locators.medicineGridContainer().press('Alt+m');
+        await locators.promiseOrderAddButton().click();
+    }
+
+    async addMedicineToPromiseOrder(medicineName: string) {
+        const locators = this.salesLocators();
+        await locators.productTextbox().fill(medicineName);
+        await locators.medicineTooltipGridCell(medicineName).click();
+        await locators.medicineGridCell(medicineName).click();
+
+    }
+
+    async savePromiseOrder() {
+        const locators = this.salesLocators();
+        await locators.promiseOrderSaveButton().click();
+        await expect(this.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getPromiseOrderSavedMessage);
+    }
+
+    async closeSalesTab() {
+        await this.closeTab(2);
+    }
+
+    async createPromiseOrder(patientName: string, medicineName: string, qty?: number, setQuantity: boolean = false) {
+        await this.selectPatient(patientName);
+        await this.openPromiseOrderModal();
+        await this.addMedicineToPromiseOrder(medicineName);
+        if (setQuantity) {
+            await this.salesLocators().promiseOrderQuantity().nth(1).click();
+            await this.salesLocators().promiseOrderQuantity().nth(1).locator('input').fill(qty!.toString());
+        }
+        await this.savePromiseOrder();
+        await this.closeSalesTab();
+    }
+
+    // Promise order filter function
+    async applyPromiseOrderFilter(medicineName: string) {
+        await this.getfilterModalLocators().enterManuallyButton.click();
+        await this.cancelTransactionType(true, false, false);
+        await this.selectTransactionTypeOptions(false, false, true);
+        await this.applyFilter(false, false, true);
+        await expect(this.page.getByRole('gridcell', { name: medicineName! })).toBeVisible();
+        await this.page.getByRole('gridcell', { name: medicineName! }).click();
+        await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName!);
+
+    }
+
+    async applyShortBookFilter(medicineName: string) {
+        await this.getfilterModalLocators().enterManuallyButton.click();
+        await this.cancelTransactionType(true, false, false);
+        await this.selectTransactionTypeOptions(false, true, false);
+        await this.applyFilter(false, false, true);
+        await expect(this.page.getByRole('gridcell', { name: medicineName })).toBeVisible();
+        await this.page.getByRole('gridcell', { name: medicineName }).click();
+        await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName);
+    }
+
+    async applyFilterforSkipOrderedProducts(sincePastDays: string, orderCoverageDays: string) {
+        await this.applySincePastAndOrderCoverageDaysFilter(sincePastDays, orderCoverageDays);
+        const medicineName = await this.appliedFilterProductsLocators().filteredMedicine(1).textContent();
+        await this.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await this.footerLocators().placeOrderButton.click();
+        await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await this.orderSummaryLocators().placeOrderButton.click();
+        await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
+        await this.footerLocators().moreFilterButton.click();
+        return { medicineName };
+    }
+
+    async applyFilterforDeductOrderedQty(sincePastDays: string, orderCoverageDays: string, checkDeductOrderedQty?: boolean, modifyOrderQty: boolean = false) {
+        await this.applySincePastAndOrderCoverageDaysFilter(sincePastDays, orderCoverageDays, checkDeductOrderedQty);
+        const medicineCount = await this.appliedFilterProductsLocators().medicine.count();
+        const randomIndex = Math.floor(Math.random() * (medicineCount - 1)) + 1;
+        const medicineName = await this.appliedFilterProductsLocators().filteredMedicine(randomIndex).textContent();
+        const orderQty = await this.appliedFilterProductsLocators().orderQtyField(randomIndex).textContent();
+        if (modifyOrderQty && orderQty) {
+            await this.appliedFilterProductsLocators().orderQtyField(randomIndex).click();
+            await this.appliedFilterProductsLocators().orderQtyInput.fill('1');
+            await this.appliedFilterProductsLocators().orderQtyInput.press('Enter');
+        }
+        await this.footerLocators().placeOrderButton.click();
+        await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await this.orderSummaryLocators().placeOrderButton.click();
+        await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
+        await this.footerLocators().moreFilterButton.click();
+        return { medicineName, randomIndex, orderQty };
+    }
+
+    async applySincePastAndOrderCoverageDaysFilter(sincePastDays: string, orderCoverageDays?: string, checkDeductOrderedQty?: boolean, checkSkipOrderedProducts?: boolean) {
+        await this.getfilterModalLocators().enterManuallyButton.click();
+        await this.filterTransactionQtyLocators().sincePastDays.click();
+        await this.filterTransactionQtyLocators().sincePastDays.fill(sincePastDays);
+        if (checkDeductOrderedQty) {
+            await this.filterTransactionQtyLocators().deductOrderedQty.check();
+        }
+        if (checkSkipOrderedProducts) {
+            await this.filterTransactionQtyLocators().skipOrderedProducts.check();
+        }
+        if (orderCoverageDays) {
+            await this.doubleClickNext();
+            await this.filterSetOrderQtyLocators().orderCoverageDays.click();
+            await this.filterSetOrderQtyLocators().orderCoverageDays.fill(orderCoverageDays);
+            await this.applyFilter(false, false, false);
+        } else {
+            await this.applyFilter(false, false, true);
+        }
+    }
+
+    async applyManufacturerFilter(manufacturerName: string) {
+        await this.openProductCriteriaModal();
+        await this.filterProductCriteriaLocators().manufacturerCombobox.click();
+        await this.filterProductCriteriaLocators().manufacturerCombobox.fill(manufacturerName);
+        await this.page.getByRole('option', { name: manufacturerName }).click();
+        await expect(this.page.getByRole('button', { name: manufacturerName })).toBeVisible();
+        await this.filterProductCriteriaLocators().manufacturerCombobox.click();
+        await this.applyFilter(false, true, false);
+    }
+
+    async applyCategoryFilter(categoryName: string) {
+        await this.openProductCriteriaModal();
+        await this.filterProductCriteriaLocators().categoryCombobox.click();
+        await this.filterProductCriteriaLocators().categoryCombobox.fill(categoryName);
+        await this.page.getByRole('option', { name: categoryName }).click();
+        await expect(this.page.getByRole('button', { name: categoryName })).toBeVisible();
+        await this.applyFilter(false, true, false);
+    }
+
+    async verifyColumns(columnsToVerify: string[]) {
+        const initialColumns = await this.columnLocators().columnHeader.allInnerTexts();
+        await this.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await scrollHorizontally(this.page, 2000);
+        await this.page.waitForLoadState("domcontentloaded");
+        const columnsAfterScroll = await this.columnLocators().columnHeader.allInnerTexts();
+        const allColumns = [...initialColumns, ...columnsAfterScroll];
+        console.log(allColumns);
+        const clean = (arr) =>
+            arr
+                .filter(Boolean)
+                .map((col) => col.trim())
+                .filter(Boolean);
+        expect(new Set(clean(allColumns))).toEqual(
+            new Set(clean(columnsToVerify))
+        );
+    }
+
+    async verifyByDefaultEnabledColumns(columnsToVerify: string[]) {
+        await this.footerLocators().columnsButton.click();
+        await this.columnLocators().columncheckboxdrawer.press('Alt+b');
+        await this.columnLocators().columncheckboxdrawer.press('Alt+b');
+        await this.page.keyboard.press("Escape");
+        await this.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await this.appliedFilterProductsLocators().highlightedProductTag.waitFor({ state: 'visible' });
+        await this.verifyColumns(columnsToVerify);
+    }
+
+
 }

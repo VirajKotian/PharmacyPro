@@ -1,15 +1,13 @@
 import { expect, Page, test } from '@playwright/test'
-import { getFormattedDate, scrollHorizontally } from '../utils/user-data'
+import {scrollHorizontally } from '../utils/user-data'
 import { getUserData, setUserSessionData } from '../utils/user-data'
 import { fakerUtils } from '../utils/faker'
 import { SalesOrderPage } from '../pages/sales/sales-order/sales-order-page'
 import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine, saveDoctor, savePatient, saveSalesBill, stageOrder } from '../utils/medicine-api'
-import { errorMessageList, infoMessageList, successMessageList, warnMessageList, RemoveSelectedMedicineConfirmLabel } from '../constants/test-constant'
+import { errorMessageList, successMessageList, warnMessageList, RemoveSelectedMedicineConfirmLabel, apoDefaultEnabledColumns } from '../constants/test-constant'
 import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
-import { ApoPage } from '../pages/newApo/newApo-page'
-import { filterProductCriteria } from '../pages/newApo/locators'
+import { ApoPage } from '../pages/new-apo/new-apo-page'
 import { SetOrderQtyBy, OrderSummaryText, Category } from '../constants/enums'
-
 
 test.describe('Verify New APO data', () => {
     let page: Page
@@ -478,12 +476,79 @@ test.describe('Verify New APO data', () => {
         await expect(Number(orderQty)).toBeLessThan(Number(currentStock));
     });
 
+    test('Verify since past days cannot accept 0 as value its becomes 1 by default', async () => {
+        await apoPage.getfilterModalLocators().enterManuallyButton.click();
+        await apoPage.filterTransactionQtyLocators().sincePastDays.click();
+        await apoPage.filterTransactionQtyLocators().sincePastDays.fill('0');
+        await apoPage.filterTransactionQtyLocators().sincePastDays.press('Tab');
+        await expect(apoPage.filterTransactionQtyLocators().sincePastDays).toHaveValue('1');
+    });
+
     test('Verify user can select all the transaction type and apply filter', async () => {
         await apoPage.getfilterModalLocators().enterManuallyButton.click();
         await apoPage.selectTransactionTypeOptions(false, true, true);
         await apoPage.applyFilter(false, false, true);
         await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
     });
+
+    test('Verify user is getting shortbook medicine for minimum stock when filter is applied', async () => {
+        await apoPage.applyDefaultFilter();
+        const medicineName = await apoPage.appliedFilterProductsLocators().filteredMedicine(1).textContent();
+        await apoPage.editMedicineWithMinimumStock(medicineName!);
+        await apoPage.footerLocators().moreFilterButton.click();
+        await apoPage.applyShortBookFilter(medicineName!);
+        await scrollHorizontally(page, 2000);
+        await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toHaveText('SHORT BOOK(1)');
+    });
+
+    test('Verify user is getting shortbook ctrl + O added medicine when filter is applied', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await page.locator('body').press('F1');
+        await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+        await expect(salesBillPage.getSearchAndAddMedicineLocator().qtyInput).toBeFocused();
+        await page.locator('body').press('Control+O');
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getProductAddedToShortBookMessage)
+        await apoPage.closeTab(2);
+        await apoPage.applyShortBookFilter(getMedicineResponse.medicineNameDetailed);
+        await scrollHorizontally(page, 2000);
+        await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText('SHORT BOOK');
+    });
+
+    test('Verify user is getting exact short book Quantity added with ctrl+O when filter is applied', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await page.locator('body').press('F1');
+        await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
+        await salesBillPage.getSearchAndAddMedicineLocator().qtyInput.fill('2');
+        await salesBillPage.getSearchAndAddMedicineLocator().added_product.click();
+        await salesBillPage.getSearchAndAddMedicineLocator().product_name.click();
+        await salesBillPage.getSearchAndAddMedicineLocator().product_name.press('Control+O');
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getProductAddedToShortBookMessage)
+        await apoPage.closeTab(2);
+        await apoPage.applyShortBookFilter(getMedicineResponse.medicineNameDetailed);
+        await scrollHorizontally(page, 2000);
+        await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toHaveText('SHORT BOOK(2)');
+    });
+
+
+    test('Verify user is getting promise order medicine added from sales when filter is applied', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await page.locator('body').press('F1');
+        await apoPage.createPromiseOrder(salesBillResponse.patient.patientName, getMedicineResponse.medicineNameDetailed);
+        await apoPage.applyPromiseOrderFilter(getMedicineResponse.medicineNameDetailed);
+        await scrollHorizontally(page, 2000);
+        await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText('PROMISE ORDER');
+    });
+
+    test('Verify user is getting promise order medicine quantity added from sales when promise order filter is applied', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await page.locator('body').press('F1');
+        const qty = fakerData.loose
+        await apoPage.createPromiseOrder(salesBillResponse.patient.patientName, getMedicineResponse.medicineNameDetailed, qty, true);
+        await apoPage.applyPromiseOrderFilter(getMedicineResponse.medicineNameDetailed);
+        await scrollHorizontally(page, 2000);
+        await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText(`PROMISE ORDER(${qty})`);
+    });
+
 
     test('Verify user is getting filter response for 180 past days with 180 Order coverage days when filter is applied', async () => {
         await apoPage.getfilterModalLocators().enterManuallyButton.click();
@@ -523,46 +588,126 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
     });
 
-    test('Verify user is getting filter response for 180 past days with 180 Order coverage days when Skip Ordered Products is checked', async () => {
-        await apoPage.getfilterModalLocators().enterManuallyButton.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.fill('180');
-        await apoPage.filterTransactionQtyLocators().skipOrderedProducts.check();
-        await apoPage.applyFilter(false, false, true);
-        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
-    });
-
-    test('Verify user is getting filter response for 60 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
-        await apoPage.getfilterModalLocators().enterManuallyButton.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.fill('60');
-        await apoPage.filterTransactionQtyLocators().skipOrderedProducts.check();
-        await apoPage.doubleClickNext();
-        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.click();
-        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.fill('30');
-        await apoPage.applyFilter(false, false, false);
-        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
-    });
-
-    test('Verify user is getting filter response for 30 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
-        await apoPage.getfilterModalLocators().enterManuallyButton.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.click();
-        await apoPage.filterTransactionQtyLocators().sincePastDays.fill('30');
-        await apoPage.filterTransactionQtyLocators().skipOrderedProducts.check();
-        await apoPage.applyFilter(false, false, true);
-        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
-    });
-
-    test('Verify user is getting filter response for 5 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
+    test('Verify user is getting filter response for 5 past days with 60 Order coverage days when filter is applied', async () => {
         await apoPage.getfilterModalLocators().enterManuallyButton.click();
         await apoPage.filterTransactionQtyLocators().sincePastDays.click();
         await apoPage.filterTransactionQtyLocators().sincePastDays.fill('5');
-        await apoPage.filterTransactionQtyLocators().skipOrderedProducts.check();
         await apoPage.doubleClickNext();
         await apoPage.filterSetOrderQtyLocators().orderCoverageDays.click();
-        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.fill('30');
+        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.fill('60');
         await apoPage.applyFilter(false, false, false);
         await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
+    });
+
+    test('Verify user is getting filter response for 180 past days with 180 Order coverage days when Skip Ordered Products is checked', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('180', '180');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('180', '180', false, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify user is getting filter response for 60 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('60', '30');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('60', '30', false, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify user is getting filter response for 30 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('30', '30');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('30', '30', false, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify user is getting filter response for 5 past days with 30 Order coverage days when Skip Ordered Products is checked', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('5', '30');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('5', '30', false, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify user is getting filter response for 5 past days with 60 Order coverage days when Skip Ordered Products is checked', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('5', '60');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('5', '60', false, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify when user clicks backspace the transaction type selected should be removed', async () => {
+        await apoPage.getfilterModalLocators().enterManuallyButton.click();
+        await apoPage.selectTransactionTypeOptions(false, true, true);
+        await apoPage.filterTransactionQtyLocators().transactionTypeInput.click();
+        await apoPage.filterTransactionQtyLocators().transactionTypeInput.press('Backspace');
+        await expect(apoPage.filterTransactionQtyLocators().promiseOrderTag).not.toBeVisible();
+        await apoPage.filterTransactionQtyLocators().transactionTypeInput.press('Backspace');
+        await expect(apoPage.filterTransactionQtyLocators().shortBookTag).not.toBeVisible();
+        await apoPage.filterTransactionQtyLocators().transactionTypeInput.press('Backspace');
+        await expect(apoPage.filterTransactionQtyLocators().salesTag).not.toBeVisible();
+    });
+
+    test('Verify order Coverage days cannot accept 0 as value its becomes 1 by default', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.click();
+        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.fill('0');
+        await apoPage.filterSetOrderQtyLocators().orderCoverageDays.press('Tab');
+        await expect(apoPage.filterSetOrderQtyLocators().orderCoverageDays).toHaveValue('1');
+    });
+
+
+    test('Verify user is getting filter response for 180 past days with 180 Order coverage days when Deduct Ordered Qty is checked', async () => {
+        const { randomIndex, orderQty } = await apoPage.applyFilterforDeductOrderedQty('180', '180', true, true);
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('180', '180', true);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(randomIndex)).toHaveText((Number(orderQty!) - 1).toString());
+    });
+
+    test('Verify user is getting filter response for 60 past days with 30 Order coverage days when Deduct Ordered Qty is checked', async () => {
+        const { randomIndex, orderQty } = await apoPage.applyFilterforDeductOrderedQty('60', '30', true, true);
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('60', '30', true);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(randomIndex)).toHaveText((Number(orderQty!) - 1).toString());
+
+    });
+
+    test('Verify user is getting filter response for 30 past days with 30 Order coverage days when Deduct Ordered Qty is checked', async () => {
+        const { randomIndex, orderQty } = await apoPage.applyFilterforDeductOrderedQty('30', '30', true, true);
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('30', '30', true);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(randomIndex)).toHaveText((Number(orderQty!) - 1).toString());
+
+    });
+
+    test('Verify user is getting filter response for 5 past days with 30 Order coverage days when Deduct Ordered Qty is checked', async () => {
+        const { randomIndex, orderQty } = await apoPage.applyFilterforDeductOrderedQty('5', '30', true, true);
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('5', '30', true);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(randomIndex)).toHaveText((Number(orderQty!) - 1).toString());
+    });
+
+    test('Verify user is getting filter response for 5 past days with 60 Order coverage days when Deduct Ordered Qty is checked', async () => {
+        const { randomIndex, orderQty } = await apoPage.applyFilterforDeductOrderedQty('5', '60', true, true);
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('5', '60', true);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(randomIndex)).toHaveText((Number(orderQty!) - 1).toString());
+    });
+
+    test('Verify user is getting filter response when both the checkbox is checked in Transaction/Stock Filters', async () => {
+        const { medicineName } = await apoPage.applyFilterforSkipOrderedProducts('180', '180');
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('180', '180', true, true);
+        await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).not.toHaveText(medicineName!);
+    });
+
+    test('Verify the sales qty should be equal to order qty when since past days is equal to order coverage days', async () => {
+        await apoPage.applySincePastAndOrderCoverageDaysFilter('10', '10', false, false);
+        await scrollHorizontally(page, 2000);
+        if (!(await apoPage.appliedFilterProductsLocators().salesQtyField(1).isVisible())) {
+            await apoPage.footerLocators().columnsButton.click();
+            await apoPage.appliedFilterProductsLocators().salesQuantityCheckbox.check();
+            await apoPage.footerLocators().columnsButton.click();
+        }
+        const salesQty = await apoPage.appliedFilterProductsLocators().salesQtyField(1).textContent();
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(salesQty!);
+    });
+
+    test('Verify user is able to view the options in Category combobox of Product criteria filter', async () => {
+        await apoPage.openProductCriteriaModal();
+        await apoPage.verifyCategoryComboboxOptions();
+    });
+
+    test('Verify user is able to view the options in Category combobox of Product criteria filter and apply it', async () => {
+        await apoPage.openProductCriteriaModal();
+        await apoPage.verifyCategoryComboboxOptions(true);
     });
 
     test('Verify user is able to select the purchase Distributor and apply filter', async () => {
@@ -589,6 +734,25 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.appliedFilterProductsLocators().distributorName(1)).toHaveText(distributorName);
     });
 
+    test('Verify user is able to apply filter based on Manufacturer in product criteria filter', async () => {
+        await apoPage.applyDefaultFilter();
+        const manufacturerName = await apoPage.appliedFilterProductsLocators().manufacturerName(1).textContent();
+        await apoPage.footerLocators().moreFilterButton.click();
+        await apoPage.applyManufacturerFilter(manufacturerName!);
+        await expect(apoPage.appliedFilterProductsLocators().manufacturerName(1)).toHaveText(manufacturerName!);
+    });
+
+    test('Verify user is able to apply any one category and filter it', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.footerLocators().columnsButton.click();
+        await apoPage.appliedFilterProductsLocators().categoryCheckbox.check();
+        await apoPage.footerLocators().columnsButton.click();
+        await scrollHorizontally(page, 2000);
+        const categoryName = await apoPage.appliedFilterProductsLocators().categoryName(1).textContent();
+        await apoPage.footerLocators().moreFilterButton.click();
+        await apoPage.applyCategoryFilter(categoryName!);
+        await expect(apoPage.appliedFilterProductsLocators().categoryName(1)).toHaveText(categoryName!);
+    });
 
     test('Verify user is getting Order Quantity exactly what is set manually using filter for all medicine', async () => {
         await apoPage.openSetOrderQtyModal();
@@ -600,6 +764,84 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.appliedFilterProductsLocators().lastOrderQty).toContainText(fakerData.quantity.toString());
     });
 
+    test('Verify user is getting Order Quantity exactly what is set manually when Ignore Zero Order Qty Products is unchecked', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyBy.click();
+        await apoPage.filterSetOrderQtyLocators().manualOption.click();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyTo.click();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyTo.fill(fakerData.quantity.toString());
+        await apoPage.filterSetOrderQtyLocators().ignoredZeroOrderQty.uncheck();
+        await apoPage.applyFilter(false, false, false);
+        await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(fakerData.quantity.toString());
+        await expect(apoPage.appliedFilterProductsLocators().lastOrderQty).toContainText(fakerData.quantity.toString());
+    });
+
+    test('Verify when user clicks backspace the selected option in category should be removed', async () => {
+        await apoPage.openProductCriteriaModal();
+        const categoryOptions = apoPage.filterProductCriteriaLocators().categoryOptions;
+        const optionText = await categoryOptions.nth(0).innerText();
+        await apoPage.filterProductCriteriaLocators().categoryCombobox.click();
+        await categoryOptions.nth(0).click();
+        await expect(page.getByRole('button', { name: optionText })).toBeVisible();
+        await apoPage.filterProductCriteriaLocators().categoryCombobox.press('Backspace');
+        await expect(page.getByRole('button', { name: optionText })).toBeVisible();
+    });
+
+    test('Verify user is getting Exact max-curr Filter response in set order Quantity filter with Ignore Zero Order Qty Products checked', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyBy.click();
+        await apoPage.filterSetOrderQtyLocators().maxCurrOption.click();
+        await apoPage.filterSetOrderQtyLocators().ignoredZeroOrderQty.check();
+        await apoPage.applyFilter(false, false, false);
+        if (await apoPage.appliedFilterProductsLocators().filteredMedicine(1).isVisible()) {
+            const maxStock = await apoPage.appliedFilterProductsLocators().maxStock(1).textContent();
+            const currQty = await apoPage.appliedFilterProductsLocators().currQty(1).textContent();
+            const expectedOrderQty = (Number(maxStock) - Number(currQty)).toString();
+            await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(expectedOrderQty);
+        }
+    });
+
+    test('Verify user is getting Exact min-max filter response in set order Quantity filter with Ignore Zero Order Qty Products checked', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyBy.click();
+        await apoPage.filterSetOrderQtyLocators().minCurrOption.click();
+        await apoPage.filterSetOrderQtyLocators().ignoredZeroOrderQty.check();
+        await apoPage.applyFilter(false, false, false);
+        if (await apoPage.appliedFilterProductsLocators().filteredMedicine(1).isVisible()) {
+            const minStock = await apoPage.appliedFilterProductsLocators().minStock(1).textContent();
+            const currQty = await apoPage.appliedFilterProductsLocators().currQty(1).textContent();
+            const expectedOrderQty = (Number(minStock) - Number(currQty)).toString();
+            await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(expectedOrderQty);
+        }
+    });
+
+    test('Verify user is getting Exact max-curr Filter response in set order Quantity filter with Ignore Zero Order Qty Products unchecked', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyBy.click();
+        await apoPage.filterSetOrderQtyLocators().maxCurrOption.click();
+        await apoPage.filterSetOrderQtyLocators().ignoredZeroOrderQty.uncheck();
+        await apoPage.applyFilter(false, false, false);
+        if (await apoPage.appliedFilterProductsLocators().filteredMedicine(1).isVisible()) {
+            const maxStock = await apoPage.appliedFilterProductsLocators().maxStock(1).textContent();
+            const currQty = await apoPage.appliedFilterProductsLocators().currQty(1).textContent();
+            const expectedOrderQty = (Number(maxStock) - Number(currQty)).toString();
+            await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(expectedOrderQty);
+        }
+    });
+
+    test('Verify user is getting Exact min-max filter response in set order Quantity filter with Ignore Zero Order Qty Products unchecked', async () => {
+        await apoPage.openSetOrderQtyModal();
+        await apoPage.filterSetOrderQtyLocators().setOrderQtyBy.click();
+        await apoPage.filterSetOrderQtyLocators().minCurrOption.click();
+        await apoPage.filterSetOrderQtyLocators().ignoredZeroOrderQty.uncheck();
+        await apoPage.applyFilter(false, false, false);
+        if (await apoPage.appliedFilterProductsLocators().filteredMedicine(1).isVisible()) {
+            const minStock = await apoPage.appliedFilterProductsLocators().minStock(1).textContent();
+            const currQty = await apoPage.appliedFilterProductsLocators().currQty(1).textContent();
+            const expectedOrderQty = (Number(minStock) - Number(currQty)).toString();
+            await expect(apoPage.appliedFilterProductsLocators().orderQtyField(1)).toHaveText(expectedOrderQty);
+        }
+    });
 
     test('Verify user is getting filter response when ignore zero ordered qty is unchecked', async () => {
         await apoPage.openSetOrderQtyModal();
@@ -630,8 +872,44 @@ test.describe('Verify New APO data', () => {
         await apoPage.applyDefaultFilter();
         await apoPage.footerLocators().placeOrderButton.click();
         await expect(apoPage.orderSummaryLocators().orderSummaryModal).not.toBeVisible();
-        await expect(apoPage.getToastMessageLocators().warnToastMessage).toHaveText('Please select at least one product to save the order.');
+        await expect(apoPage.getToastMessageLocators().warnToastMessage).toHaveText(warnMessageList().getSelectAtLeastOneProductMessage);
     });
+
+    test('Verify user should be able to modify remarks of Selected Product and it should be reflected in order summary modal to place order', async () => {
+        await apoPage.applyDefaultFilter();
+        await scrollHorizontally(page, 2000);
+        await apoPage.appliedFilterProductsLocators().remarksField(1).click();
+        await apoPage.appliedFilterProductsLocators().remarksInput(1).fill(fakerData.remark);
+        await scrollHorizontally(page, -2000);
+        await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await apoPage.footerLocators().placeOrderButton.click();
+        await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await expect(apoPage.orderSummaryLocators().productRemark(1)).toHaveText(fakerData.remark);
+        await apoPage.orderSummaryLocators().placeOrderButton.click();
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toBeVisible();
+    });
+
+    test('Verify user should be able to edit Remark Field in order summary modal and place Order ', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await apoPage.footerLocators().placeOrderButton.click();
+        await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await apoPage.orderSummaryLocators().remark.fill(fakerData.remark);
+        await apoPage.orderSummaryLocators().placeOrderButton.click();
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toBeVisible();
+    });
+
+
+    test('Verify user should be able to edit Email Field in order summary modal and place Order ', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await apoPage.footerLocators().placeOrderButton.click();
+        await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await apoPage.orderSummaryLocators().email.fill(fakerData.emailValid);
+        await apoPage.orderSummaryLocators().placeOrderButton.click();
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toBeVisible();
+    });
+
 
     test('Verify user can modify order Quantity and it should be editable', async () => {
         await apoPage.applyDefaultFilter();
@@ -699,8 +977,9 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
         await apoPage.footerLocators().placeOrderButton.click();
         await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        const distributorName = await apoPage.orderSummaryLocators().distributorName(1).textContent();
         await apoPage.orderSummaryLocators().placeOrderButton.click();
-        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage);
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage(distributorName!));
     });
 
     test('Verify user can place order by pressing Ctrl + S on Order Summary modal to place an order', async () => {
@@ -708,9 +987,9 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
         await apoPage.footerLocators().placeOrderButton.click();
         await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
-        await expect(apoPage.orderSummaryLocators().distributorName(1)).toBeVisible();
+        const distributorName = await apoPage.orderSummaryLocators().distributorName(1).textContent();
         await apoPage.orderSummaryLocators().orderSummaryModal.press('Control+s');
-        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage);
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage(distributorName!));
     });
 
     test('Verify user can place order by clicking Place Order button on Order Summary modal to place an order', async () => {
@@ -718,8 +997,9 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
         await apoPage.footerLocators().placeOrderButton.click();
         await expect(apoPage.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        const distributorName = await apoPage.orderSummaryLocators().distributorName(1).textContent();
         await apoPage.orderSummaryLocators().placeOrderButton.click();
-        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage);
+        await expect(apoPage.getToastMessageLocators().successToastMessage).toContainText(successMessageList().getPOSuccessfullyPlacedMessage(distributorName!));
     });
 
     test('Verify when user places an order for a specific medicine the medicine should be removed from the list of filtered medicine', async () => {
@@ -885,6 +1165,21 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.appliedFilterProductsLocators().distributorName(1)).toHaveText(distributorName!);
     });
 
+    test('Verify when user cancel the confirmation model it should not apply the same distributor where there is no distributor', async () => {
+        let distributorName = await apoPage.applyFilterAndOpenDistributor();
+        await apoPage.distributorLocators().distributorModal.press('Delete');
+        await apoPage.verifyConfirmationModalAndConfirm();
+        await expect(apoPage.appliedFilterProductsLocators().distributorName(1)).toHaveText('');
+        await apoPage.distributorLocators().distributorName(1).click();
+        await apoPage.distributorLocators().distributorName(1).press('ArrowDown');
+        await expect(apoPage.distributorLocators().distributorModal).toBeVisible();
+        await expect(apoPage.appliedFilterProductsLocators().distributorName(1)).toHaveText(distributorName!);
+        await apoPage.distributorLocators().applyWhereNoDistributor.click();
+        await apoPage.verifyConfirmationModalAndCancel();
+        await expect(apoPage.appliedFilterProductsLocators().distributorName(1)).toHaveText('');
+
+    });
+
     test('Verify user is getting "Please assign a distributor for placing the order" when user check the product with no distributor', async () => {
         let distributorName = await apoPage.applyFilterAndOpenDistributor();
         await apoPage.distributorLocators().distributorModal.press('Delete');
@@ -894,6 +1189,7 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
         await expect(apoPage.getToastMessageLocators().errorToastMessage(0)).toHaveText(errorMessageList().getAssignDistributorErrorMessage);
     });
+
 
     test('Verify when user check any row then the row must be Highlighted Blue when checked and unfocused', async () => {
         await apoPage.applyDefaultFilter();
@@ -908,6 +1204,15 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.appliedFilterProductsLocators().row(1)).toHaveCSS('background-color', 'rgb(253, 206, 87)');
     });
 
+    test('Verify user is getting Delete Selected button when user checks(select) any product vice versa', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.appliedFilterProductsLocators().rowCheckbox(1).click();
+        await expect(apoPage.footerLocators().deleteSelectedButton).toBeVisible();
+        await apoPage.appliedFilterProductsLocators().highlightedRowCheckbox.uncheck();
+        await expect(apoPage.footerLocators().deleteSelectedButton).not.toBeVisible();
+
+    });
+
     test('Verify user should not be able to view any data if invalid format file is uploaded', async () => {
         const fileInput = apoPage.filterTransactionQtyLocators().uploadCsvFileInput;
         await fileInput.setInputFiles('src/test-data/test.txt.txt');
@@ -918,6 +1223,112 @@ test.describe('Verify New APO data', () => {
         const fileInput = apoPage.filterTransactionQtyLocators().uploadCsvFileInput;
         await fileInput.setInputFiles('src/test-data/APO Csv test upload.CSV');
         await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
+    });
+
+
+    test('Verify user is getting the list of column checkbox when user press Alt + O', async () => {
+        await apoPage.applyDefaultFilter();
+        await page.locator('body').press('Alt+O');
+        await expect(apoPage.columnLocators().columncheckboxdrawer).toBeVisible();
+        await apoPage.columnLocators().columncheckboxdrawer.press('Escape');
+    });
+
+    test('Verify the column checkbox drawer is closed when user again press Alt + O', async () => {
+        await apoPage.applyDefaultFilter();
+        await page.locator('body').press('Alt+O');
+        await expect(apoPage.columnLocators().columncheckboxdrawer).toBeVisible();
+        await apoPage.columnLocators().columncheckboxdrawer.press('Alt+O');
+        await expect(apoPage.columnLocators().columncheckboxdrawer).not.toBeVisible();
+    });
+
+    test('Verify user is getting the list of column checkbox when user clicks on column button', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.footerLocators().columnsButton.click();
+        await expect(apoPage.columnLocators().columncheckboxdrawer).toBeVisible();
+        await apoPage.columnLocators().columncheckboxdrawer.press('Escape');
+
+    });
+
+    test('Verify the column checkbox drawer is closed when user clicks again on column button', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.footerLocators().columnsButton.click();
+        await expect(apoPage.columnLocators().columncheckboxdrawer).toBeVisible();
+        await apoPage.footerLocators().columnsButton.click();
+        await expect(apoPage.columnLocators().columncheckboxdrawer).not.toBeVisible();
+    });
+
+    test('Verify user is able to select all the columns by checking the select all checkbox', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.footerLocators().columnsButton.click();
+        await apoPage.columnLocators().selectAllCheckbox.check();
+        const checkboxes = apoPage.columnLocators().columncheckboxes;
+        const checkboxCount = await checkboxes.count();
+        for (let i = 0; i < checkboxCount; i++) {
+            await expect(checkboxes.nth(i)).toBeChecked();
+        }
+        await apoPage.columnLocators().columncheckboxdrawer.press('Escape');
+    });
+
+
+    test('Verify user is able to select all the column option by pressing Alt + B', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.footerLocators().columnsButton.click();
+        await page.locator('body').press('Alt+B');
+        const checkboxes = apoPage.columnLocators().columncheckboxes;
+        const checkboxCount = await checkboxes.count();
+        for (let i = 0; i < checkboxCount; i++) {
+            await expect(checkboxes.nth(i)).toBeChecked();
+        }
+        await apoPage.columnLocators().columncheckboxdrawer.press('Escape');
+
+    });
+
+    test('Verify user is getting default enabled columns when user unchecks select all checkbox', async () => {
+        await apoPage.applyDefaultFilter();
+        await apoPage.verifyByDefaultEnabledColumns(apoDefaultEnabledColumns);
+    });
+
+
+    test('Verify the label for columns button should be Alt + O and should be highlighted white when hover', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await expect(apoPage.footerLocators().columnsButton).toHaveText('AltOColumns');
+        await apoPage.footerLocators().columnsButton.hover();
+        await expect(apoPage.footerLocators().columnsButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
+    test('Verify the label for Add button should be + and should be highlighted as white when hover', async () => {
+        await apoPage.applyDefaultFilter();
+        await expect(apoPage.footerLocators().addButton).toHaveText('+ADD');
+        await apoPage.footerLocators().addButton.hover();
+        await expect(apoPage.footerLocators().addButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
+    test('Verify the label for Delete button should be Ctrl+Del and should be highlighted as white when hover', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await expect(apoPage.footerLocators().deleteButton).toHaveText('CtrlDelDelete');
+        await apoPage.footerLocators().deleteButton.hover();
+        await expect(apoPage.footerLocators().deleteButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
+    test('Verify the label for Export button should be Alt + E and should be highlighted when hover', async () => {
+        await apoPage.applyDefaultFilter();
+        await expect(apoPage.footerLocators().exportButton).toHaveText('ExportAltE');
+        await apoPage.footerLocators().exportButton.hover();
+        await expect(apoPage.footerLocators().exportButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
+    test('Verify the label for More Filter button should be Alt + F and should be highlighted when hover', async () => {
+        await apoPage.getfilterModalLocators().closeFilterIcon.click();
+        await expect(apoPage.footerLocators().moreFilterButton).toHaveText('More FilterAltF');
+        await apoPage.footerLocators().moreFilterButton.hover();
+        await expect(apoPage.footerLocators().moreFilterButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
+    test('Verify the label for Place Order button should be Ctrl + S and should be highlighted when hover', async () => {
+        await apoPage.applyDefaultFilter();
+        await expect(apoPage.footerLocators().placeOrderButton).toHaveText('Place OrderCtrlS');
+        await apoPage.footerLocators().placeOrderButton.hover();
+        await expect(apoPage.footerLocators().placeOrderButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     });
 
 });   
