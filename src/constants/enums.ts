@@ -9,7 +9,8 @@ export enum MODULE_NAME {
   PURCHASE_ORDER="GRN (Purchase) Orders",
   SALES_RETURN_ORDER = 'Sales Return Orders',
   SALES_RETURN_GST = 'GST SALES RETURN',
-  GST_SALES = 'GST SALES'
+  GST_SALES = 'GST SALES',
+  STOCK_AUDIT = 'Stock Audit',
 }
 
 export enum DISTRIBUTOR_NAME {
@@ -118,4 +119,9 @@ export enum ScheduleType {
 
 export enum GstPercent {
   ZERO_PERCENT = '0%'
+}
+
+export enum SCANNEDITEMSQUANTITYVALUE{
+  VALUE=`1/1`,
+  DEFAULT_VALUE=`0/0`
 }
