@@ -538,6 +538,7 @@ export const testUtils = {
   setDetailsColumns: ['Product', 'Manufacturer', 'Category', 'CP ₹', 'Eff. CP ₹', 'MRP', 'Disc %', 'Selling Rate', 'Force SR', 'Markup %', 'Rack 1', 'Rack 2'],
   distributorPaymentColumns: ['Invoice', 'Date', 'Invoice Amt', 'Pending Amt', 'Remarks','Payment ₹','Disc ₹','Fine ₹','Total Payable','Full Payment'],
   purchaseInvoiceColumns: ['Product','Batch','Exp','MRP ₹','CP ₹','Disc ₹','Qty','Scheme ₹','Scheme %','Free','Net GST ₹'],
+  stockAuditColumnHeaders: ['Sr.','Product','Batch','Barcode','Expiry','Rate','Rack 1','Rack 2','Pack Qty.','Scanned Qty','Scanned Loose','Remarks'],
 }
 
 
@@ -728,6 +729,9 @@ export enum constantData {
   SET_DETAILS_HEADER_TEXT = 'Set Details',
   SET_DETAILS_TOAST_MSG = 'Product details saved successfully',
   INVALID_DISTRIBUTOR_PAYMENT_TOAST_MSG = 'Please Enter a valid payment amount for invoice :',
+  STOCK_AUDIT_PLACEHOLDER_TEXT ='Scan or search products you want to audit',
+  STOCK_AUDIT_DELETE_WARNING_MSG = 'Please select a product to delete',
+  STOCK_AUDIT_ADD_PRODUCT_WARNING_MSG = 'Please add a product.',
 }
 
 export const salesReturnOrdersReportColumns = {
