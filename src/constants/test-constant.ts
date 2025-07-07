@@ -278,7 +278,9 @@ export const warnMessageList = () => {
     getPurchaseReturnFutureDateErrorMessage: 'Future date is not allowed',
     getPurchaseReturnMaxReturnableQuantityErrorMessage: 'Quantity cannot be greater than 10',
     getPurchaseReturnDistributorValidationMessage: (distributorName: string) => `This batch was not purchased from ${distributorName}`,
-    getPleaseSelectProductsMessage: 'Please select products.'
+    getPleaseSelectProductsMessage: 'Please select products.',
+    getSelectAtLeastOneProductMessage: 'Please select at least one product to save the order.'
+
   }
 }
 
@@ -294,8 +296,9 @@ export const successMessageList = () => {
     getPatientUpdatedMessage: "Patient updated successfully",
     getPurchaseReturnBillSavedSuccessfullyMessage: 'Bill Saved Successfully',
     getSalesReturnSuccessMessage: 'Product(s) returned successfully',
-    // New APO success messages
-    getPOSuccessfullyPlacedMessage: 'PO successfully placed to Test distributor',
+    getPOSuccessfullyPlacedMessage: (distributorName: string) => `PO successfully placed to ${distributorName}`,
+    getProductAddedToShortBookMessage: 'Product added to short book',
+    getPromiseOrderSavedMessage: 'Promise Order Saved.',
   };
 };
 
@@ -1001,7 +1004,7 @@ export const gstSalesColumns = {
     '12 GST ₹',
     '12 AMT ₹',
     '18 GST ₹',
-    '18 AMT ₹', 
+    '18 AMT ₹',
     '28 GST ₹',
     '28 AMT ₹',
     'OTH GST ₹',
@@ -1031,3 +1034,16 @@ export const gstSalesColumns = {
     'Shift Id'
   ]
 }
+
+
+export const apoDefaultEnabledColumns = [
+  "Curr Loose",
+  "Curr Stk",
+  "Distributor",
+  "Max Stk",
+  "Min Stk",
+  "Order Qty",
+  "Product",
+  "Sr. No.",
+  "Tags",
+]

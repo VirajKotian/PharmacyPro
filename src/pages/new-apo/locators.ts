@@ -1,5 +1,8 @@
 export const columnSelectors = {
     COLUMN_HEADER: ".ag-header-cell-label",
+    COLUMN_CHECKBOX_DRAWER: "undefined-column-filters",
+    CHECKBOX: '[type="checkbox"]',
+    SELECT_ALL_CHECKBOX: 'Select All',
 }
 
 export const filterModalSelector = {
@@ -83,9 +86,20 @@ export const searchAndAddProductSelectors = {
 export const appliedFilterProductsSelectors = {
     MEDICINES: '[col-id="medicine_name_detailed"]',
     HIGHLIGHTED_MEDICINE: '[aria-selected="true"] [col-id="medicine_name_detailed"]',
+    HIGHLIGHTED_PRODUCT_TAG: '[aria-selected="true"] [col-id="tags"]',
     CHECKBOX: '[col-id="checked"] [type="checkbox"]',
+    HIGHLIGHTED_MEDICINE_CHECKBOX: '[aria-selected="true"] [type="checkbox"]',
     ORDER_QTY: '[col-id="order_qty"]',
+    SALES_QTY: '[col-id="sales_quantity"]',
+    MAX_STOCK: '[col-id="max_stock"]',
+    MIN_STOCK: '[col-id="min_stock"]',
+    CURR_QTY: '[col-id="quantity"]',
     DISTRIBUTOR_NAME: '[col-id="distributor_name"]',
+    MANUFACTURER_NAME: '[col-id="manufacturer_name"]',
+    CATEGORY_NAME: '[col-id="category_name"]',
+    REMARKS_FIELD: '[col-id="remarks"]',
+    CATEGORY_CHECKBOX: 'Category',
+    SALES_QUANTITY_CHECKBOX: 'Sales Quantity',
     ROW: (rowId: number) => `[row-id="${rowId}"]`,
     CURRENT_QTY: '[id="apo_current_qty"]',
 }
@@ -97,6 +111,7 @@ export const footerSelectors = {
     EXPORT_BUTTON: 'Export Alt E',
     PLACE_ORDER_BUTTON: 'Place Order Ctrl S',
     MORE_FILTER_BUTTON: 'More Filter Alt F',
+    COLUMNS_BUTTON: 'Alt O Columns',
 }
 
 export const orderSummarySelectors = {
@@ -104,6 +119,9 @@ export const orderSummarySelectors = {
     SELECTED_MEDICINE: '[col-id="medicine_name_detailed"]',
     PLACE_ORDER_BUTTON: 'Place Order Ctrl S',
     ORDER_QTY: '[col-id="order_qty"]',
+    REMARK: 'Remark',
+    PRODUCT_REMARK: '[col-id="remarks"]',
+    EMAIL: 'Email',
 }
 
 export const distributorSelectors = {
@@ -125,8 +143,21 @@ export const editMedicineDetailsSelectors = {
     STOCK_PRICES_TAB: 'STOCK / PRICES',
     CURRENT_STOCK: 'Current Stock',
     MIN_STOCK_TEXTBOX: 'Min Stock',
+    MAX_STOCK_TEXTBOX: 'Max Stock',
     GENERAL_TAB: 'GENERAL',
     SCHEDULE_TYPE_COMBOBOX: 'Schedule Type',
     GST_COMBOBOX: 'GST',
     SAVE_PRODUCT_BUTTON: 'Save Product Ctrl S'
+}
+
+export const salesSelectors = {
+
+    PATIENT_INPUT: 'sales-patient-input',
+    MEDICINE_GRID_CONTAINER: 'sales-medicine-grid-sales-bill-container',
+    PROMISE_ORDER_ADD_BUTTON: 'sales-promise-order-add-button',
+    PROMISE_ORDER_SAVE_BUTTON: 'sales-promise-order-save-button',
+    PRODUCT_TEXTBOX: 'Product',
+    PROMISE_ORDER_QUANTITY: '[col-id="enteredQty"]',
+    MODAL_OK_BUTTON: 'modal_ok_button',
+    AUTOCOMPLETE_CLOSE_ICON: 'autocomplete-close-icon'
 }
