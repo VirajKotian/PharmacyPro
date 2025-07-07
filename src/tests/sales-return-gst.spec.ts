@@ -285,5 +285,11 @@ test.describe('Verify Sales Retrun Gst data', () => {
      await page.keyboard.press('Escape');
   })
 
+  test('Sales Return Gst Report- Export as CSV and validate file', async () => {
+    await salesReturnGstPage.downloadAndValidateCsvFile();
+  })
 
+  test('Sales Return Gst Report- Export as CSV and validate file using keyboard shortcut', async () => {
+    await salesReturnGstPage.downloadAndValidateCsvFileusingKeyboardShortcut();
+  })
 })

@@ -2,6 +2,8 @@ import { expect,  Page } from '@playwright/test'
 import { CommonFieldPage } from '../common/common-page'
 import { footerLocators, columnLocators, filterLocators, } from './locator'
 import { salesReturnGstList , getUsers } from '../../utils/medicine-api'
+import path from 'path';
+import { existsSync, unlinkSync } from 'fs';
 export class SalesReturnGstPage {
   readonly page: Page
   readonly commonFieldPage: CommonFieldPage
@@ -84,6 +86,7 @@ export class SalesReturnGstPage {
     const createdDateOption = this.page.getByRole('option', { name: 'Created Date' });
     await expect(transactionDateOption).toHaveText('Transaction Date');
     await expect(createdDateOption).toHaveText('Created Date');
+    await this.page.keyboard.press('Escape');
    }
 
    async verifyDefaultLimitValue() {
@@ -342,5 +345,50 @@ export class SalesReturnGstPage {
       expect(row.saved_by.toLowerCase()).toBe(savedBy.toLowerCase());
     });
   }
+
+   async downloadAndValidateCsvFile() {
+      const exportDropdownLocator = this.getFooterLocators().quickExportButton;
+      const expectedExtension = '.csv';
+      const downloadPromise = this.page.waitForEvent('download');
+      await exportDropdownLocator.click();
+      const download = await downloadPromise;
+      const fileName = download.suggestedFilename();
+      if (!fileName.toLowerCase().endsWith(expectedExtension)) {
+        throw new Error(`Expected a ${expectedExtension} file, but got: ${fileName}`);
+      }
+      const filePath = path.resolve(`./src/test-data/downloads/${fileName}`);
+      await download.saveAs(filePath);
+      if (!existsSync(filePath)) {
+        throw new Error(`File was not saved: ${filePath}`);
+      }
+      try {
+        unlinkSync(filePath);
+        console.log(`Deleted file: ${filePath}`);
+      } catch (err) {
+        console.error(`Failed to delete file: ${filePath}`, err);
+      }
+    }
+
+    async downloadAndValidateCsvFileusingKeyboardShortcut() {
+      const expectedExtension = '.csv';
+      const downloadPromise = this.page.waitForEvent('download');
+      await this.page.keyboard.press('Alt+E');
+      const download = await downloadPromise;
+      const fileName = download.suggestedFilename();
+      if (!fileName.toLowerCase().endsWith(expectedExtension)) {
+        throw new Error(`Expected a ${expectedExtension} file, but got: ${fileName}`);
+      }
+      const filePath = path.resolve(`./src/test-data/downloads/${fileName}`);
+      await download.saveAs(filePath);
+      if (!existsSync(filePath)) {
+        throw new Error(`File was not saved: ${filePath}`);
+      }
+      try {
+        unlinkSync(filePath);
+        console.log(`Deleted file: ${filePath}`);
+      } catch (err) {
+        console.error(`Failed to delete file: ${filePath}`, err);
+      }
+    }
 
 }
