@@ -3,6 +3,8 @@ import { CommonFieldPage } from "../../common/common-page"
 import { footerLocators , commonLocators , autocompleteLocators , filterLocators , columnLocators } from "./locator"
 import { expect } from "@playwright/test"
 import { salesReturnOrderList, getUsers } from "../../../utils/medicine-api"
+import path from 'path';
+import { existsSync, unlinkSync } from 'fs';
 
 export class SalesReturnOrderPage {
   readonly page: Page
@@ -62,6 +64,14 @@ export class SalesReturnOrderPage {
     return {
       columnButton: this.page.getByTestId(columnLocators.columnButton),
       columnDrawer: this.page.getByTestId(columnLocators.columnDrawer),
+      cgstColumn: this.page.getByTestId(columnLocators.cgstColumn),
+      sgstColumn: this.page.getByTestId(columnLocators.sgstColumn),
+      igstColumn: this.page.getByTestId(columnLocators.igstColumn),
+      discountColumn: this.page.getByTestId(columnLocators.discountColumn),
+      taxableColumn: this.page.getByTestId(columnLocators.taxableColumn),
+      totalColumn: this.page.getByTestId(columnLocators.totalColumn),
+      netGstColumn: this.page.getByTestId(columnLocators.netGstColumn),
+
     };
   }
 
@@ -427,5 +437,80 @@ export class SalesReturnOrderPage {
     });
 }
 
-  
+
+  async downloadAndValidatePdfFile() {
+    const exportDropdownLocator = this.getFooterLocators().exportDropdown;
+    const expectedExtension = '.pdf';
+    await exportDropdownLocator.click();
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.page.getByRole('option', { name: 'PDF' }).click();
+    const download = await downloadPromise;
+    const fileName = download.suggestedFilename();
+    if (!fileName.toLowerCase().endsWith(expectedExtension)) {
+      throw new Error(`Expected a ${expectedExtension} file, but got: ${fileName}`);
+    }
+    const filePath = path.resolve(`./src/test-data/downloads/${fileName}`);
+    await download.saveAs(filePath);
+    if (!existsSync(filePath)) {
+      throw new Error(`File was not saved: ${filePath}`);
+    }
+    try {
+      unlinkSync(filePath);
+      console.log(`Deleted file: ${filePath}`);
+    } catch (err) {
+      console.error(`Failed to delete file: ${filePath}`, err);
+    }
+  }
+
+  async downloadAndValidateCsvFile() {
+    const exportDropdownLocator = this.getFooterLocators().exportDropdown;
+    const expectedExtension = '.csv';
+    await exportDropdownLocator.click();
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.page.getByRole('option', { name: 'CSV' }).click();
+    const download = await downloadPromise;
+    const fileName = download.suggestedFilename();
+    if (!fileName.toLowerCase().endsWith(expectedExtension)) {
+      throw new Error(`Expected a ${expectedExtension} file, but got: ${fileName}`);
+    }
+    const filePath = path.resolve(`./src/test-data/downloads/${fileName}`);
+    await download.saveAs(filePath);
+    if (!existsSync(filePath)) {
+      throw new Error(`File was not saved: ${filePath}`);
+    }
+    try {
+      unlinkSync(filePath);
+      console.log(`Deleted file: ${filePath}`);
+    } catch (err) {
+      console.error(`Failed to delete file: ${filePath}`, err);
+    }
+  }
+
+  async verifyTotalAmountWithFooterValue() {
+    const totalAmountLocator = this.getColumnLocators().totalColumn;
+    const totalAmount = await totalAmountLocator.textContent();
+    if (!totalAmount) {
+      throw new Error('Total amount not found');
+    }
+    const footerTotalAmountLocator = this.getFooterLocators().totalAmountValue;
+    const footerTotalAmount = await footerTotalAmountLocator.textContent();
+    if (!footerTotalAmount) {
+      throw new Error('Total amount not found');
+    }
+    expect(parseFloat(totalAmount.replace(/[^\d\.]/g, ''))).toEqual(parseFloat(footerTotalAmount.replace(/[^\d\.]/g, '')));
+  }
+
+   async verifyTotalDiscountWithFooterValue() {
+    const totalDiscountLocator = this.getColumnLocators().discountColumn;
+    const totalDiscount = await totalDiscountLocator.textContent();
+    if (!totalDiscount) {
+      throw new Error('Total amount not found');
+    }
+    const footerTotalDiscountLocator = this.getFooterLocators().discountValue;
+    const footerTotalDiscount = await footerTotalDiscountLocator.textContent();
+    if (!footerTotalDiscount) {
+      throw new Error('Total amount not found');
+    }
+    expect(parseFloat(totalDiscount.replace(/[^\d\.]/g, ''))).toEqual(parseFloat(footerTotalDiscount.replace(/[^\d\.]/g, '')));
+  }
 }

@@ -39,4 +39,44 @@ export const filterLocators = {
 export const columnLocators = {
   columnButton: 'report-grid-column-cta',
   columnDrawer: 'report-grid-column-filter-drawer',
+  cgstColumn: 'cgst-amount-cell',
+  sgstColumn: 'sgst-amount-cell',
+  igstColumn: 'igst-amount-cell',
+  discountColumn: 'discount-amount-cell',
+  totalColumn: 'total-amount-cell',
+  taxableColumn: 'taxable-amount-cell',
+  netGstColumn: 'net-gst-amount-cell',
 };
+
+export const apiAggregateTests = [
+  {
+    label: 'CGST amount',
+    field: 'cgst_value',
+    testId: columnLocators.cgstColumn,
+  },
+  {
+    label: 'SGST amount',
+    field: 'sgst_value',
+    testId: columnLocators.sgstColumn,
+  },
+  {
+    label: 'IGST amount',
+    field: 'igst_value',
+    testId: columnLocators.igstColumn,
+  },
+  {
+    label: 'Net GST amount',
+    field: 'net_gst_value',
+    testId: columnLocators.netGstColumn,
+  },
+  {
+    label: 'Discount amount',
+    field: 'discount',
+    testId: columnLocators.discountColumn,
+  },
+  {
+    label: 'Taxable amount',
+    field: 'taxable_amount',
+    testId: columnLocators.taxableColumn,
+  },
+];

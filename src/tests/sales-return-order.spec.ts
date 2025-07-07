@@ -1,13 +1,13 @@
 import test, { expect, Page, request } from "@playwright/test"
 import { CommonFieldPage } from "../pages/common/common-page"
 import { getUserData,  setUserSessionData } from "../utils/user-data"
-import { saveDoctor , salesReturnOrderList } from "../utils/medicine-api"
+import { saveDoctor , salesReturnOrderList ,savePatient,stageOrder, saveSalesBill , saveSalesReturnBill } from "../utils/medicine-api"
 import { getRandomAvailableMedicine, purchaseMedicine } from "../utils/medicine-api"
 import { getDistributorDetails } from "../utils/medicine-api"
 import { salesReturnOrdersReportColumns } from "../constants/test-constant"
 import { SalesReturnOrderPage } from "../pages/sales/sales-return-order/sales-return-order-page"
 import { MODULE_NAME } from "../constants/enums"
-import { columnLocators , filterLocators , footerLocators , autocompleteLocators } from "../pages/sales/sales-return-order/locator"
+import { columnLocators , filterLocators , footerLocators , autocompleteLocators , apiAggregateTests  } from "../pages/sales/sales-return-order/locator"
 test.describe.parallel('Verify Sales Return Order data', () => {
   let page: Page
   let commonFieldPage: CommonFieldPage
@@ -16,6 +16,10 @@ test.describe.parallel('Verify Sales Return Order data', () => {
   let purchaseMedicineResponse: any
   let saveDoctorResponse: any
   let salesReturnOrderListResponse: any
+  let savePatientResponse: any
+  let stageOrderResponse: any
+  let salesBillResponse: any
+  let salesReturnBillResponse: any
   let SalesReturnOrder: SalesReturnOrderPage
   const { token, _u, _z } = getUserData(['token', '_u', '_z'])
 
@@ -35,6 +39,7 @@ test.describe.parallel('Verify Sales Return Order data', () => {
   test.beforeEach(async ({ request }) => {
     getMedicineResponse = await getRandomAvailableMedicine(request, token)
     saveDoctorResponse = await saveDoctor(request, token)
+    savePatientResponse = await savePatient(request, token)
     distributorDetailsResponse = await getDistributorDetails(request, token)
     purchaseMedicineResponse = await purchaseMedicine(
       request,
@@ -42,6 +47,9 @@ test.describe.parallel('Verify Sales Return Order data', () => {
       getMedicineResponse.medicineId,
       distributorDetailsResponse.distributorId
     )
+    stageOrderResponse = await stageOrder(request, token, purchaseMedicineResponse, getMedicineResponse, savePatientResponse.patientId)
+    salesBillResponse = await saveSalesBill(request, token, stageOrderResponse, savePatientResponse, saveDoctorResponse)
+    salesReturnBillResponse = await saveSalesReturnBill(request , token, salesBillResponse);
     salesReturnOrderListResponse = await salesReturnOrderList(request, token)
     await page.keyboard.press('Escape')
     await page.keyboard.press('Control+F3');
@@ -389,4 +397,35 @@ test.describe.parallel('Verify Sales Return Order data', () => {
      await SalesReturnOrder.verifyRowsDisplayedInDescendingOrderByDefault(rows);
      await page.keyboard.press('Escape');
    })
+
+  test('Sales Return Order Report - Export as PDF and validate file', async () => {
+    await SalesReturnOrder.downloadAndValidatePdfFile();
+  });
+
+  test('Sales Return Order Report - Export as CSV and validate file', async () => {
+    await SalesReturnOrder.downloadAndValidateCsvFile();
+  });
+
+  test('Sales Return Order test verify total amount of columns with footer value', async () => {
+    await SalesReturnOrder.verifyTotalAmountWithFooterValue();
+  })
+
+  test('Sales Return Order test verify total discount of columns with footer discount value', async () => {
+    await SalesReturnOrder.verifyTotalDiscountWithFooterValue()
+  })
+
+  test.describe.serial('Sales Return Order - UI vs API total validations', () => {
+  for (const { label, testId, field } of apiAggregateTests) {
+    test(`Verify ${label} matches API`, async () => {
+      const uiValue = await page.getByTestId(testId).textContent();
+      if (!uiValue) throw new Error(`UI value for ${label} not found`);
+
+      const rows = salesReturnOrderListResponse?.result?.rows ?? [];
+      const apiSum = rows.reduce((sum, row) => sum + (row[field] ?? 0), 0);
+
+      expect(parseFloat(uiValue.replace(/[^\d.]/g, ''))).toBeCloseTo(parseFloat(apiSum.toFixed(2)), 2);
+    });
+  }
+});
+
 })
