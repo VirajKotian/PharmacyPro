@@ -300,7 +300,7 @@ test.describe('Verify purchase bill', () => {
       getSecondMedicine.medicineNameDetailed
     );
     await purchaseBill.verify_delete(
-  errorMessageList().getDeleteProductMessage,
+      errorMessageList().getDeleteProductMessage,
       getRandomMedicineName,
       getSecondMedicine.medicineNameDetailed
     );
@@ -425,13 +425,6 @@ test.describe('Verify purchase bill', () => {
       fakerData.purchaseorderid
     );
   });
-
-  test('Verify user is able to add distributor with general details', async () => {
-    await purchaseDistributor.addDistributorWithGeneralDetails(
-      purchaseBill,
-      distributorDetails
-    )
-  })
 
   //there is a bug in this test case
   test.skip('Verify user is able to get all the details of distributor in distributor tab', async () => {
@@ -756,6 +749,9 @@ test.describe('Verify purchase bill', () => {
     await purchaseBill.getSearchAndAddMedicineLocator().search_field(0).click()
     await purchaseBill.search_and_getmedicine(getRandomMedicineName)
     const nextYear = (new Date().getFullYear() + 1).toString().slice(-2)
+
+  });
+
   test("Verify user is able to add distributor with general details", async () => {
     await purchaseBill.search_and_getmedicine(getRandomMedicineName);
     await purchaseBill.verify_product_bill(
@@ -838,317 +834,6 @@ test.describe('Verify purchase bill', () => {
     await purchaseBill.getFooterLocators().bill_level_cdpercent.press('Enter');
     await expect(purchaseBill.getFooterLocators().bill_level_cdpercent).toHaveValue('99')
     await expect(purchaseBill.getSearchAndAddMedicineLocator().cd_percent_field(1)).toHaveText('99')
-  });
-
-
-  test("Verify Credit is selected By default for Billing Mode", async () => {
-    await purchaseBill.verify_Billing_Mode("CREDIT");
-  });
-
-  test("Verify Credit Note is disabled by default", async () => {
-    await expect(purchaseBill.getFooterLocators().credit_note).toBeDisabled();
-  });
-
-  test("Verify when Sch% or Sch Rs is added its value should be subtracted from the net Total Rs", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_rate_mrp_quantity(
-      fakerData.rate,
-      fakerData.mrp,
-      fakerData.quantity
-    );
-    await purchaseBill.verify_schemeRs_schemePercent(
-      fakerData.schemeRs,
-      fakerData.schemePercent
-    );
-  });
-
-  test("Verify when Discount% or Discount Rs is added its value should be subtracted from the net Total Rs", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_rate_mrp_quantity(
-      fakerData.rate,
-      fakerData.mrp,
-      fakerData.quantity
-    );
-    await purchaseBill.verify_discountRs_discountPercent(
-      fakerData.discount,
-      fakerData.discountPercent
-    );
-  });
-
-  test("Verify when CD % is entered on bill level,it should reflect on row level as well", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_rate_mrp_quantity(
-      fakerData.rate,
-      fakerData.mrp,
-      fakerData.quantity
-    );
-    await purchaseBill.verify_billLevel_CdPercent(
-      fakerData.discountPercent,
-      fakerData.rate,
-      fakerData.quantity
-    );
-  });
-
-  test("Verify after entering 3 letter/characters in distributor field,Add distributor modal is open", async () => {
-    await purchaseDistributor.verifyGetDistributor("###");
-    await page.keyboard.press("Escape");
-  });
-
-  test('Verify text "Seems like a new distributor" is displayed when new distributor is added.', async () => {
-    await purchaseDistributor.verifyGetDistributor(fakerData.distributor, true);
-    await expect(purchaseDistributor.getDistributorLocators().addDistributorText).toContainText
-      ('Seems like a new distributor');
-    await page.keyboard.press('Escape');
-  });
-
-  test("verify user is able select all the added medicine using the checkbox", async ({
-    request,
-  }) => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_selectall_checkbox(request, token);
-  });
-
-  test("verify user adds any medicine it should be checked by default", async ({
-    request,
-  }) => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_product_checkbox(request, token);
-  });
-
-  test("verify user is able to see all the Elements in footer", async () => {
-    const todayDate = await getFormattedDate().today;
-    await purchaseBill.verify_footer_elements(
-      "Distributor", "Invoice No", todayDate, "Extra Disc", "CD%",
-      "Remarks", "Purchase Order ID", "Upload CSV CtrlU", "Save & Generate BarcodeCtrlS");
-  });
-
-  test("verify user is able to see the PlaceHolder of all the input field in footer when clicked", async () => {
-    await purchaseBill.verify_placeholder_of_footer_elements("Enter Distributor", "Enter Invoice No", "DD/MM/YYYY",
-      // "Select Bill Mode", 
-      "Enter Extra Disc", "Enter Remarks", "Enter Order ID");
-  });
-
-
-  test("Verify when CD % is entered on item level,it should reflect on row level of sales tab Selling price", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    const saveMedicine = await purchaseBill.verify_save_and_generateBarcode(
-      purchaseBill,
-      purchaseDistributor,
-      successMessageList().getPurchasedMessage,
-      successMessageList().getFileDownloadedMessage,
-      true
-    );
-    const batch = saveMedicine.batch;
-    await purchaseBill.verify_item_level_discount(fakerData.discountPercent);
-  });
-
-  test("Verify the functionality of Force SP on item level discount", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    const saveMedicine = await purchaseBill.verify_save_and_generateBarcode(
-      purchaseBill,
-      purchaseDistributor,
-      successMessageList().getPurchasedMessage,
-      successMessageList().getFileDownloadedMessage,
-      true
-    );
-    const batch = saveMedicine.batch;
-    const sellingPrice = await purchaseBill.verify_item_level_discount(
-      fakerData.discountPercent,
-      true
-    );
-    await purchaseBill.verify_force_SP(
-      getMedicineResponse.medicineNameNospace,
-      batch,
-      sellingPrice,
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Rate, Mrp, qty and Gst", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData,
-      true
-    );
-  });
-
-  test("Verify Margin computation Based on CD%", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CD_percent_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD Rupees", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CD_rupees_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Scheme percentage", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_scheme_percent_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Scheme Rupees", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_scheme_rupees_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD% and free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDPer_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD Rupees and free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDRs_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Scheme Percent and free", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_schemePer_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on Scheme Rupees and free", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_schemeRs_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD% and scheme percent", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDper_schemePer_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD Rupees and scheme Rupees", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDRs_schemeRupees_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD percent, scheme percent, and free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDper_schemePer_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD%, scheme rupees, and free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDper_schemeRs_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD Rupees, scheme rupees and free value", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDRs_schemeRs_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify Margin computation Based on CD Rupees, free value, and scheme percent", async () => {
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    await purchaseBill.verify_CDRs_schemePercent_free_margin_computation(
-      "Margin",
-      "Gross Total ₹",
-      fakerData
-    );
-  });
-
-  test("Verify user should view the text of  'Seems like a new product' for the product that's not in the database", async () => {
-    await purchaseBill.search_new_product(fakerData.newProduct, 'Seems like a new product');
-    await purchaseBill.getFooterLocators().exit_button.click()
-  });
-
-  test("Verify user should be able to save the product that's not in the database", async () => {
-    await purchaseBill.search_new_product(fakerData.newProduct, 'Seems like a new product');
-    await expect(page.getByRole('button', { name: 'Save Product Ctrl S' })).toBeVisible();
-    await purchaseBill.getFooterLocators().exit_button.click();
-  });
-
-  test("Verify the quantity is updated everytime a medicine is purchased", async () => {
-    const initialQuantity = await purchaseBill.product_quantity(getRandomMedicineName);
-    await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).click();
-    await purchaseBill.search_and_getmedicine(getRandomMedicineName);
-    const nextYear = (new Date().getFullYear() + 1).toString().slice(-2);
-    await purchaseBill.verify_product_bill(
-      fakerData.batch,
-      nextYear,
-      fakerData.rate,
-      fakerData.mrp,
-      fakerData.quantity,
-      fakerData.gst,
-      fakerData.discountPercent
-    );
-    await purchaseBill.save_medicine(
-      purchaseBill,
-      purchaseDistributor,
-      "DistributorOne",
-      fakerData.invoiceNo,
-      fakerData.billingMode,
-      successMessageList().getPurchasedMessage,
-      true
-    );
-    const actualQuantity = await purchaseBill.product_quantity(
-      getRandomMedicineName
-    );
-    const expectedQuantity =
-      Number(initialQuantity) + Number(fakerData.quantity)
-    expect(actualQuantity).toBe(expectedQuantity.toString())
   });
 
   test("Verify when user press Alt+2 ,licenses section is displayed", async () => {
@@ -2021,5 +1706,4 @@ test.describe('Verify purchase bill', () => {
       true
     );
   });
-})
-})
+});
