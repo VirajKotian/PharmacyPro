@@ -125,3 +125,14 @@ export enum SCANNEDITEMSQUANTITYVALUE{
   VALUE=`1/1`,
   DEFAULT_VALUE=`0/0`
 }
+
+export enum TooltipFormulas {
+  TOTAL_SALES_VALUE = 'Total Sales Value = Sales from Products (MRP) + Sales from Service Items - Total Returns in Sales Bill (H)',
+  NET_SALES = 'Total Sales Value = Sales from Products (MRP) + Sales from Service Items - Total Returns in Sales Bill (H)',
+  NET_SALES_RETURN = 'Total Returns in Sales Bill (H) + Total Sales Return (I)',
+  NET_SALES_INCLUSIVE_OF_RETURNS = 'Net Sales (B) - Total Sales Return (I)',
+  AVERAGE_SALES_VALUE = 'Net Sales (B) / No. of Sales Bill (J)',
+  MARGIN = '[Net Sales(Inclusive of returns)] (D) - Net Cost Price (P)',
+  MARGIN_PERCENTAGE = '[Margin Rs. (M) / [Net Sales(Inclusive of returns) ](D)]*100',
+  CASH = 'Cash received from sales-Cash return from returns(F3)'
+}
