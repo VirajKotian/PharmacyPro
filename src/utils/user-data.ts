@@ -219,6 +219,13 @@ export function addScheduleDaysToCurrentDate(
   return `${dd}/${mm}/${yyyy}`
 }
 
+export function formatDateForAPI(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export const doctorDetails = {
   name: faker.person.fullName(),
   speciality: faker.helpers.arrayElement([
@@ -378,7 +385,7 @@ const extraDiscount = faker.number.int({ min: 0, max: 100 });
 
 export function createStageOrderItems(purchaseMedicineResponse: any, medicineResponse: any) {
   const multiplier = 1
-  const discPer = faker.number.int({ min: 0, max: 99});
+  const discPer = faker.number.int({ min: 0, max: 99 });
   const orderItems = [{
     timestamp: new Date().toISOString(),
     orderItemId: medicineResponse?.orderItemId || undefined,
@@ -386,17 +393,17 @@ export function createStageOrderItems(purchaseMedicineResponse: any, medicineRes
     isScan: false,
     batchId: purchaseMedicineResponse.inventoryMedicines[0].batch.batchId,
     isReturn: medicineResponse?.isReturn || false,
-    quantity: 1, 
-    loose: 0, 
-    isDiscPer: true, 
-    discPer: discPer, 
-    perSKU: (medicineResponse?.mrp)-(medicineResponse?.mrp*discPer/100), 
-    discPrice:medicineResponse?.mrp*(discPer/100), 
-    totalPrice:((medicineResponse?.mrp)-(medicineResponse?.mrp*discPer/100)-extraDiscount)*1, 
+    quantity: 1,
+    loose: 0,
+    isDiscPer: true,
+    discPer: discPer,
+    perSKU: (medicineResponse?.mrp) - (medicineResponse?.mrp * discPer / 100),
+    discPrice: medicineResponse?.mrp * (discPer / 100),
+    totalPrice: ((medicineResponse?.mrp) - (medicineResponse?.mrp * discPer / 100) - extraDiscount) * 1,
     igstValue: 0,
     cgstValue: ((+medicineResponse?.netGstValue * multiplier) / 2).toFixed(2) || 0,
     sgstValue: ((+medicineResponse?.netGstValue * multiplier) / 2).toFixed(2) || 0,
-    gccessValue: +medicineResponse?.gccessValue * multiplier, 
+    gccessValue: +medicineResponse?.gccessValue * multiplier,
     netGstValue: medicineResponse?.netGstValue * multiplier || 0,
   }]
   return orderItems;
@@ -470,65 +477,94 @@ export const patientDetails = {
 
 export const gstSalesFilters = (startDate: string, endDate: string) => {
   return {
-  identifier: "gst_sales",
-  filters: [
-    {
-      fieldName: "business_date",
-      fieldType: {
-        type: "date",
-        operation: "between"
+    identifier: "gst_sales",
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between"
+        },
+        start: startDate,
+        end: endDate
       },
-      start: startDate,
-      end: endDate
-    },
-  //   {
-  //     fieldName: "order_status",
-  //     fieldType: {
-  //       type: "string",
-  //       operation: "similar_to"
-  //     },
-  //     fieldValue: "BILL"
-  //   },
-  //   {
-  //     fieldName: "saved_by",
-  //     fieldType: {
-  //       type: "string",
-  //       operation: "similar_to"
-  //     },
-  //     fieldValue: "admin"
-  //   },
-  //   {
-  //     fieldName: "patient_name",
-  //     fieldType: {
-  //       type: "string",
-  //       operation: "like"
-  //     },
-  //     fieldValue: "%AASTHA AGARWAL%"
-  //   },
-  //   {
-  //     fieldName: "payment_medium",
-  //     fieldType: {
-  //       type: "string",
-  //       operation: "eq"
-  //     },
-  //     fieldValue: "CASH"
-  //   },
-  //   {
-  //     fieldName: "terminal",
-  //     fieldType: {
-  //       type: "string",
-  //       operation: "like"
-  //     },
-  //     fieldValue: "%mayur%"
-  //   }
-  ],
-  isFilterChanged: true,
-  orderBy: [
-    {
-      fieldName: "created_time",
-      orderType: "desc"
-    }
-  ],
-  limit: 100
+      //   {
+      //     fieldName: "order_status",
+      //     fieldType: {
+      //       type: "string",
+      //       operation: "similar_to"
+      //     },
+      //     fieldValue: "BILL"
+      //   },
+      //   {
+      //     fieldName: "saved_by",
+      //     fieldType: {
+      //       type: "string",
+      //       operation: "similar_to"
+      //     },
+      //     fieldValue: "admin"
+      //   },
+      //   {
+      //     fieldName: "patient_name",
+      //     fieldType: {
+      //       type: "string",
+      //       operation: "like"
+      //     },
+      //     fieldValue: "%AASTHA AGARWAL%"
+      //   },
+      //   {
+      //     fieldName: "payment_medium",
+      //     fieldType: {
+      //       type: "string",
+      //       operation: "eq"
+      //     },
+      //     fieldValue: "CASH"
+      //   },
+      //   {
+      //     fieldName: "terminal",
+      //     fieldType: {
+      //       type: "string",
+      //       operation: "like"
+      //     },
+      //     fieldValue: "%mayur%"
+      //   }
+    ],
+    isFilterChanged: true,
+    orderBy: [
+      {
+        fieldName: "created_time",
+        orderType: "desc"
+      }
+    ],
+    limit: 100
   }
+}
+
+export function formatDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${day}/${month}/${year}`;
+}
+
+export function getDateRangeForAPI(daysBack: number){
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - daysBack);
+
+  return {
+    startDateApi: formatDateForAPI(startDate),
+    endDateApi: formatDateForAPI(endDate)
+  };
+}
+
+export function getDateRangeForTesting(daysBack: number){
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - daysBack);
+
+  return {
+    startDate: formatDate(startDate),
+    endDate: formatDate(endDate)
+  };
 }

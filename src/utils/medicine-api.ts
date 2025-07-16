@@ -304,17 +304,17 @@ export const addServiceitem = async (
   token: string,
 ) => {
   const getResponse = await request.post(
-    `${ APiEndpoints.BASE_URL }${ APiEndpoints.ADD_SERVICE_ITEM }`,
+    `${APiEndpoints.BASE_URL}${APiEndpoints.ADD_SERVICE_ITEM}`,
     {
       data: addServiceRequestBody,
       headers: {
         ...headers,
-        token: `${ token }`,
+        token: `${token}`,
       },
     }
   );
-const addServiceItemResponse = await getResponse.json();
-return addServiceItemResponse.result;
+  const addServiceItemResponse = await getResponse.json();
+  return addServiceItemResponse.result;
 };
 
 export const savePatient = async (request: APIRequestContext, token: string) => {
@@ -369,7 +369,7 @@ export const getMedicineDetailsById = async (
 };
 export const getUsers = async (
   request: APIRequestContext,
-  token: string,  
+  token: string,
 ) => {
   const getResponse = await request.get(
     `${APiEndpoints.BASE_URL}${APiEndpoints.GET_USERS}`,
@@ -400,7 +400,7 @@ export const salesReturnOrderList = async (
   endDate?: string,
   orderBy: string = "desc"
 ) => {
-   const payload = {
+  const payload = {
     identifier: "sales_return",
     orderBy: [
       {
@@ -430,7 +430,7 @@ export const salesReturnOrderList = async (
       headers: {
         ...headers,
         token: `${token}`,
-        'Content-Type': 'application/json', 
+        'Content-Type': 'application/json',
       },
       data: JSON.stringify(payload),
 
@@ -455,7 +455,7 @@ export const salesReturnGstList = async (
   startDate?: string,
   endDate?: string,
 ) => {
-   const payload = {
+  const payload = {
     identifier: "gst_sales_return",
     filters: [
       {
@@ -479,7 +479,7 @@ export const salesReturnGstList = async (
       headers: {
         ...headers,
         token: `${token}`,
-        'Content-Type': 'application/json', 
+        'Content-Type': 'application/json',
       },
       data: JSON.stringify(payload),
 
@@ -524,17 +524,54 @@ export const getReportList = async (request: APIRequestContext, token: string, s
         },
       }
     );
-        
+
     if (getResponse.status() !== 200) {
       console.error("API returned non-200 status:", getResponse.status());
       const responseText = await getResponse.text();
       console.error("Response text:", responseText);
       throw new Error(`API request failed with status ${getResponse.status()}`);
-    } 
+    }
     const reportListResponse = await getResponse.json();
     return reportListResponse.result;
   } catch (error) {
     console.error("Error in getReportList:", error);
+    throw error;
+  }
+};
+
+export const getDashboardSalesSummary = async (
+  request: APIRequestContext,
+  token: string,
+  //users: string,
+  startDate: string,
+  endDate: string
+) => {
+  try {
+    const getResponse = await request.get(
+      `${APiEndpoints.BASE_URL}${APiEndpoints.DASHBOARD_SALES_SUMMARY}`,
+      {
+        params: {
+          //users: users,
+          start: startDate,
+          end: endDate
+        },
+        headers: {
+          ...headers,
+          token: `${token}`,
+        },
+      }
+    );
+
+    if (getResponse.status() !== 200) {
+      console.error("Dashboard sales summary API returned non-200 status:", getResponse.status());
+      const responseText = await getResponse.text();
+      console.error("Response text:", responseText);
+      throw new Error(`Dashboard sales summary API request failed with status ${getResponse.status()}`);
+    }
+    const salesSummaryResponse = await getResponse.json();
+    return salesSummaryResponse.result;
+  } catch (error) {
+    console.error("Error in getDashboardSalesSummary:", error);
     throw error;
   }
 };
