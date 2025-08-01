@@ -1,7 +1,7 @@
 import { expect, Page } from "@playwright/test";
 import { CommonFieldPage } from "../../common/common-page";
 import { billSummarySelectors, distributorPaymentSelector, footerSelectors, invoiceDrawerSelectors, purchaseInfoSelectors } from "./locator";
-import { DISTRIBUTOR_NAME } from "../../../constants/enums";
+import { DISTRIBUTOR_NAME, MODULE_NAME } from "../../../constants/enums";
 import { PurchaseBillDistributorPage } from "../../purchase/purchase-bill/purchase-distributor-page";
 import { PurchaseBill } from "../../purchase/purchase-bill/purchase-bill-page";
 import { constantData, errorMessageList, testUtils } from "../../../constants/test-constant";
@@ -94,7 +94,7 @@ export class DistributorPaymentPage {
   getBillSummaryLocators = () => {
     return {
       billSummaryContainer: this.page.locator(billSummarySelectors.BILL_SUMMARY_CONTAINER),
-    billSummaryKeysAndValues: this.page.locator(billSummarySelectors.BILL_SUMMARY_KEYS_VALUES),
+      billSummaryKeysAndValues: this.page.locator(billSummarySelectors.BILL_SUMMARY_KEYS_VALUES),
     }
   }
 
@@ -103,6 +103,7 @@ export class DistributorPaymentPage {
       distributorDetailsHeader: this.page.locator(distributorDetailsSelectors.DISTRIBUTOR_DETAILS_HEADER),
       distributorDetailsFields: this.page.locator(distributorDetailsSelectors.DISTRIBUTOR_DETAILS_FIELDS),
       distributorDetailsValues: this.page.locator(distributorDetailsSelectors.DISTRIBUTOR_DETAILS_VALUES),
+      bill_details: this.page.locator(distributorDetailsSelectors.BILLDETAILS),
     }
   }
 
@@ -165,7 +166,7 @@ export class DistributorPaymentPage {
       schemePercentRow: this.page.locator(purchaseInfoSelectors.SCHEMEPERCENT_ROW),
       freeRow: this.page.locator(purchaseInfoSelectors.FREE_ROW),
       netGstRow: this.page.locator(purchaseInfoSelectors.NETGST_ROW),
-      
+
     };
   }
 
@@ -269,6 +270,7 @@ export class DistributorPaymentPage {
   ) {
     //please add distributor without space eg: DistributorOne
     await this.page.waitForLoadState('load')
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
     await this.getFooterLocators().distributorName.click()
     await this.getFooterLocators().distributorName.fill(distributorName)
     const DistributorResponse = await this.page.waitForResponse(
@@ -380,6 +382,7 @@ export class DistributorPaymentPage {
   // Verify distributor payment by selecting payment type as UPI.
   async verifyDistributorPaymentTypeAsUPI(paymentModeIndex: number) {
     await this.page.waitForLoadState('networkidle');
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
     await this.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
     await this.addInvoice();
     await this.getFooterLocators().paymentMode.click();
@@ -403,6 +406,7 @@ export class DistributorPaymentPage {
   // Verify distributor payment by selecting payment type as Cheque.
   async verifyDistributorPaymentTypeAsCheque(bankName: string) {
     await this.page.waitForLoadState('networkidle');
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
     await this.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
     await this.addInvoice();
     await this.getFooterLocators().paymentMode.click();
@@ -413,6 +417,8 @@ export class DistributorPaymentPage {
     await this.getFooterLocators().payeeName.pressSequentially(payeeName, { delay: 100 });
     await this.getFooterLocators().bankName.click();
     await this.getFooterLocators().bankName.fill(bankName);
+    await this.getFooterLocators().bankName.press('Enter');
+    await this.getFooterLocators().bankName.click();
     await this.commonFieldPage.getCommonLocators().dropdownOptions.nth(0).waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
     const chequeDate = getCurrentDate();
@@ -424,7 +430,13 @@ export class DistributorPaymentPage {
     const cleanedValue = rawValue?.replace(/[₹,]/g, '') || '0.00';
     await this.getFooterLocators().paymentRemark.click();
     await this.page.keyboard.press('Control+S');
-    await expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_PAYMENT_SUCCESS_MSG);
+    const modal = this.page.locator('#common-modal');
+    try {
+      await modal.waitFor({ state: 'visible', timeout: 3000 });
+      await this.commonFieldPage.getCommonLocators().modalOKButton.click();
+    } catch (error) {
+    }
+    await expect(this.purchaseBill.getToastMessageLocators().success_toast_message).toHaveText(constantData.DISTRIBUTOR_PAYMENT_SUCCESS_MSG);
     return {
       paymentMode,
       paymentDate,
@@ -436,6 +448,7 @@ export class DistributorPaymentPage {
   // Verify distributor payment by selecting payment type as NEFT.
   async verifyDistributorPaymentTypeAsNEFT(bankName: string, paymentModeIndex: number) {
     await this.page.waitForLoadState('networkidle');
+    await expect(this.commonFieldPage.getCommonLocators().tabName.nth(2)).toHaveText(MODULE_NAME.DISTRIBUTOR_PAYMENT);
     await this.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
     await this.addInvoice();
     await this.getFooterLocators().paymentMode.click();
@@ -448,6 +461,8 @@ export class DistributorPaymentPage {
     await this.getFooterLocators().ifscCode.pressSequentially(ifscCode, { delay: 100 });
     await this.getFooterLocators().bankName.click();
     await this.getFooterLocators().bankName.fill(bankName);
+    await this.getFooterLocators().bankName.press('Enter');
+    await this.getFooterLocators().bankName.click();
     await this.commonFieldPage.getCommonLocators().dropdownOptions.nth(0).waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
     const paymentMode = await this.getFooterLocators().paymentMode.getAttribute('value') ?? '';;
@@ -690,9 +705,7 @@ export class DistributorPaymentPage {
     await this.getFooterLocators().distributorName.click();
     await this.getFooterLocators().distributorName.fill(distributorName);
     const lastInvoiceAmount = await this.getDistributorDetailsLocators().distributorDetailsValues.nth(4).textContent();
-    console.log('Last Invoice Amount:', lastInvoiceAmount);
     const cleanedValue = lastInvoiceAmount?.replace(/[₹,]/g, '') || '0.00';
-    console.log('Cleaned Value:', cleanedValue);
     expect(cleanedValue).toBe(invoiceAmount);
   }
 
@@ -826,13 +839,14 @@ export class DistributorPaymentPage {
   }
 
   async addInvoice() {
+    await expect(this.getFooterLocators().paymentInvoice).toBeEnabled();
     await this.getFooterLocators().paymentInvoice.click();
     await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'visible' });
-    await this.getInvoiceDrawerLocators().checkboxList.nth(0).waitFor({ state: 'visible' }); 
-    const invoice =await this.getInvoiceDrawerLocators().invoiceRows.nth(0).textContent();
+    await this.getInvoiceDrawerLocators().checkboxList.nth(0).waitFor({ state: 'visible' });
+    const invoice = await this.getInvoiceDrawerLocators().invoiceRows.nth(0).textContent();
     await this.getInvoiceDrawerLocators().checkboxList.nth(1).click();
     this.page.keyboard.press('Enter');
-    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'hidden' }); 
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'hidden' });
     return invoice;
   }
 
@@ -860,7 +874,7 @@ export class DistributorPaymentPage {
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const checkbox = columnCheckboxes.nth(i);
-      await expect(checkbox).toBeDisabled(); 
+      await expect(checkbox).toBeDisabled();
     }
   }
 
@@ -1210,24 +1224,23 @@ export class DistributorPaymentPage {
   async verifyInvoiceSelectionChangesColor() {
     await this.getFooterLocators().paymentInvoice.click();
     await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'visible' });
-    await this.getInvoiceDrawerLocators().checkboxList.nth(0).waitFor({ state: 'visible' }); 
+    await this.getInvoiceDrawerLocators().checkboxList.nth(0).waitFor({ state: 'visible' });
     await this.page.keyboard.press('Control+ArrowDown');
     await expect(this.page.locator('//div[@row-id="0"]').nth(1)).toHaveCSS('background-color', 'rgb(89, 216, 216)');
   }
 
-  async verifyBillSummaryClearsOnDistributorRemoval()
- {
-  await this.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
-  await this.addInvoice();
-  const totalValueText = await this.getDistributorPaymentLocators().totalValue.textContent();
-  const totalValue = parseFloat(totalValueText?.replace(/[₹,]/g, '') || '0');
-  expect(totalValue).toBeGreaterThan(0);
-  await this.getFooterLocators().distributorName.click();
-  await this.page.keyboard.press('Backspace');
-  await this.commonFieldPage.getCommonLocators().modalOKButton.click();
-  const finalTotalValueText = await this.getDistributorPaymentLocators().totalValue.textContent();
-  const finalTotalValue = parseFloat(finalTotalValueText?.replace(/[₹,]/g, '') || '0');
-  expect(finalTotalValue).toBe(0);
- }
+  async verifyBillSummaryClearsOnDistributorRemoval() {
+    await this.addDistributor(DISTRIBUTOR_NAME.DISTRIBUTOR);
+    await this.addInvoice();
+    const totalValueText = await this.getDistributorPaymentLocators().totalValue.textContent();
+    const totalValue = parseFloat(totalValueText?.replace(/[₹,]/g, '') || '0');
+    expect(totalValue).toBeGreaterThan(0);
+    await this.getFooterLocators().distributorName.click();
+    await this.page.keyboard.press('Backspace');
+    await this.commonFieldPage.getCommonLocators().modalOKButton.click();
+    const finalTotalValueText = await this.getDistributorPaymentLocators().totalValue.textContent();
+    const finalTotalValue = parseFloat(finalTotalValueText?.replace(/[₹,]/g, '') || '0');
+    expect(finalTotalValue).toBe(0);
+  }
 
 }

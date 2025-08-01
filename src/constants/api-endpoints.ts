@@ -34,5 +34,6 @@ export const APiEndpoints = {
   APO_FILTER_RESPONSE: '/service/protected/v0/purchase/order/predict/data',
   REPORT_LIST_ENDPOINT: '/service/protected/v0/report/list',
   DASHBOARD_SALES_SUMMARY: '/service/protected/v0/dashboard/sales/summary',
-  DASHBOARD_PAYMENT_SUMMARY: '/service/protected/v0/dashboard/payment/summary'
+  DASHBOARD_PAYMENT_SUMMARY: '/service/protected/v0/dashboard/payment/summary',
+  GET_INVENTORY_ID: '/protected/v0/inventory/get/id',
 };

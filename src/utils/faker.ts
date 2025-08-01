@@ -17,7 +17,7 @@ export const fakerUtils = () => {
     invoiceNo: faker.string.alphanumeric(8).toUpperCase(),
     billingMode: faker.helpers.arrayElement(["CASH", "CREDIT", "CHEQUE"]),
     extraDiscount: faker.number.int({ min: 50, max: 100 }),
-    distributor: 'AA' + faker.string.alphanumeric(8).toUpperCase(),
+    distributor: faker.string.alphanumeric(10).toUpperCase(),
     remark: faker.string.alphanumeric(20).toUpperCase(),
     barcode: faker.string.numeric(8),
     purchaseorderid: faker.string.alphanumeric(8).toUpperCase(),

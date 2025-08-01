@@ -136,3 +136,7 @@ export enum TooltipFormulas {
   MARGIN_PERCENTAGE = '[Margin Rs. (M) / [Net Sales(Inclusive of returns) ](D)]*100',
   CASH = 'Cash received from sales-Cash return from returns(F3)'
 }
+
+export enum BANKNAME{
+  AXIS_BANK = 'Axis Bank',
+}

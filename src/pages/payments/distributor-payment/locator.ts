@@ -41,6 +41,7 @@ export const footerSelectors = {
     CHEQUE_DATE: '#pp_date_picker_payment-date',
     ACCOUNT_NUMBER: '#account-number',
     IFSC_CODE: '#ifsc-code',
+    
 }
 
 export const invoiceDrawerSelectors = {

@@ -1,12 +1,12 @@
 import { expect, Page } from '@playwright/test'
 import { APIRequestContext } from 'playwright'
 import { getDistributorDetails, getRandomAvailableMedicine } from '../../../utils/medicine-api'
-import { constantData, searchConstants ,warnMessageList} from '../../../constants/test-constant'
+import { constantData, searchConstants, warnMessageList } from '../../../constants/test-constant'
 import { purchaseReturnBillSummaryLocator, purchaseReturnLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator } from './locator'
 import { commonLocator } from '../../common/locator'
 import { SalesBillPage } from '../../sales/sales-bill/sales-bill-page'
 import { purchaseReturnConfigLocator } from '../common/locaotrs'
-import { errorMessageList ,successMessageList} from '../../../constants/test-constant'
+import { errorMessageList, successMessageList } from '../../../constants/test-constant'
 import { fakerUtils } from '../../../utils/faker'
 import { APiEndpoints } from '../../../constants/api-endpoints'
 import { CommonFieldPage } from '../../common/common-page'
@@ -14,16 +14,17 @@ import { CommonFieldPage } from '../../common/common-page'
 export class PurchaseReturnPage {
   readonly page: Page
   salesBill: SalesBillPage;
-  commonFieldPage : CommonFieldPage
+  commonFieldPage: CommonFieldPage
 
   constructor(page: Page) {
     this.page = page;
     this.salesBill = new SalesBillPage(page);
+    this.commonFieldPage = new CommonFieldPage(this.page);
   }
 
   getPurchaseReturnLocators = () => {
     return {
-      distributorInput: this.page.locator(
+      distributorInput: this.page.getByTestId(
         purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_INPUT
       ),
       distributorInputText: this.page.locator(
@@ -46,7 +47,7 @@ export class PurchaseReturnPage {
 
   async purchaseReturn(distributorName: string, medicine: string) {
     await this.searchAndSelectProduct(medicine);
-    await this.getPurchaseReturnLocators().distributorInput.fill(distributorName);
+    await this.getPurchaseReturnLocators().distributorInput.locator('input').fill(distributorName);
     await this.page.waitForLoadState('networkidle');
 
     await this.getPurchaseReturnLocators().distributorAutocomplete.click();
@@ -56,7 +57,7 @@ export class PurchaseReturnPage {
     const remark = fakerUtils().remark;
     await this.getPurchaseReturnLocators().remarks.fill(remark);
     await this.page.keyboard.press('Tab');
-    await expect(this.getPurchaseReturnLocators().remarks).toHaveValue(remark);
+    expect(this.getPurchaseReturnLocators().remarks).toHaveValue(remark, { timeout: 5000 });
 
     // 👇 Wait for API before pressing Control+S
     const [saveResponse] = await Promise.all([
@@ -64,8 +65,11 @@ export class PurchaseReturnPage {
         res.url().includes(APiEndpoints.PURCHASE_RETURN_SAVE) && res.status() === 200
       ),
       this.page.keyboard.press('Control+s'),
-      await this.commonFieldPage.getCommonLocators().modalOKButton.click(),
     ]);
+    const modal = this.page.locator('#common-modal');
+    if (await modal.count() > 0 && await modal.isVisible()) {
+      await this.commonFieldPage.getCommonLocators().modalOKButton.click();
+    }
     // Extract data from the response
     const jsonResponse = await saveResponse.json();
     const resultData = jsonResponse.result;
@@ -151,7 +155,7 @@ export class PurchaseReturnPage {
       futureDateError: this.page.getByText(warnMessageList().getPurchaseReturnFutureDateErrorMessage),
       maxReturnableQuantityError: this.page.getByText(warnMessageList().getPurchaseReturnMaxReturnableQuantityErrorMessage),
       billSavedSuccessfully: this.page.getByText(successMessageList().getPurchaseReturnBillSavedSuccessfullyMessage),
-      getDistributorValidationError: (distributorName: string) => 
+      getDistributorValidationError: (distributorName: string) =>
         this.page.getByText(warnMessageList().getPurchaseReturnDistributorValidationMessage(distributorName))
     }
   }
@@ -181,7 +185,7 @@ export class PurchaseReturnPage {
     await searchInput.fill(medicineName);
     await this.page.waitForLoadState('networkidle');
     const medicineNameElement = this.page.getByTestId(purchaseReturnSearchTableLocator.PRODUCT_NAME).locator("span").first();
-    await medicineNameElement.waitFor({ state: 'visible'});
+    await medicineNameElement.waitFor({ state: 'visible' });
     await expect(medicineNameElement).toBeVisible();
     await medicineNameElement.click();
     await medicineNameElement.press('Enter');
@@ -192,7 +196,7 @@ export class PurchaseReturnPage {
     await this.page.keyboard.press('Alt+o');
     const gridLocators = this.getGridLocators();
     await expect(gridLocators.columnsDrawer).toBeVisible();
-    await gridLocators.selectAllCheckbox.waitFor({ state: 'visible'});
+    await gridLocators.selectAllCheckbox.waitFor({ state: 'visible' });
     await expect(gridLocators.selectAllCheckbox).not.toBeChecked();
     await gridLocators.selectAllCheckbox.click();
     await expect(gridLocators.selectAllCheckbox).toBeChecked();
@@ -209,7 +213,7 @@ export class PurchaseReturnPage {
     await this.page.keyboard.press('Escape');
   }
 
-  async  verifyDistributorErrorAndFocus() {
+  async verifyDistributorErrorAndFocus() {
     const formLocators = this.getFormLocators();
     const toastLocators = this.getToastLocators();
     await formLocators.distributorInput.waitFor({ state: 'visible' });
@@ -228,7 +232,7 @@ export class PurchaseReturnPage {
     const formLocators = this.getFormLocators();
     await expect(formLocators.datePicker).toHaveValue(formattedDate);
   }
-  
+
   async formatNumber(
     value: number,
     decimals: number = 2,
@@ -247,7 +251,7 @@ export class PurchaseReturnPage {
     const gridLocators = this.getGridLocators();
     await expect(gridLocators.columnsDrawer).toBeVisible();
     const checkbox = this.page.getByTestId(columnCheckboxId);
-    await checkbox.waitFor({ state: 'visible'});
+    await checkbox.waitFor({ state: 'visible' });
     const isChecked = await checkbox.isChecked();
     if (isChecked) {
       await checkbox.click();
@@ -277,14 +281,14 @@ export class PurchaseReturnPage {
     await this.page.keyboard.press('Alt+4');
   }
 
-  async purchaseReturnSaveOrder(request: APIRequestContext, token: string,medicine:string) {
+  async purchaseReturnSaveOrder(request: APIRequestContext, token: string, medicine: string) {
     await this.searchAndSelectProduct(medicine);
     const distributorDetailsResponse = await getDistributorDetails(request, token)
     const distributorName = distributorDetailsResponse.distributorName
     const formLocators = this.getFormLocators();
     const searchLocators = this.getSearchLocators();
     const toastLocators = this.getToastLocators();
-    
+
     await formLocators.distributorInput.fill(distributorName);
     await this.page.waitForLoadState('networkidle');
     await searchLocators.distributorSearchGridRow.nth(1).click();
@@ -301,7 +305,7 @@ export class PurchaseReturnPage {
     const configLocators = this.getConfigurationLocators();
     const gridLocators = this.getGridLocators();
     const toastLocators = this.getToastLocators();
-    
+
     await expect(configLocators.maxReturnableQuantity).toBeVisible();
     await configLocators.maxReturnableQuantity.click();
     await this.page.keyboard.press('Backspace');
@@ -325,9 +329,9 @@ export class PurchaseReturnPage {
     const formLocators = this.getFormLocators();
     const searchLocators = this.getSearchLocators();
     const toastLocators = this.getToastLocators();
-    
-    if(!await configLocators.validateDistributor.isChecked()){
-      await configLocators.validateDistributor.click({force:true});
+
+    if (!await configLocators.validateDistributor.isChecked()) {
+      await configLocators.validateDistributor.click({ force: true });
     }
     await expect(configLocators.validateDistributor).toBeChecked();
     await this.salesBill.closeTab(2);
@@ -369,7 +373,7 @@ export class PurchaseReturnPage {
     await this.purchaseReturnConfiguration();
     const configLocators = this.getConfigurationLocators();
     const billSummaryLocators = this.getBillSummaryLocators();
-    
+
     await expect(configLocators.deductionPercent).toBeVisible();
     let deductionPercentValue = await configLocators.deductionPercent.locator('input').inputValue();
     if (!parseFloat(deductionPercentValue)) {

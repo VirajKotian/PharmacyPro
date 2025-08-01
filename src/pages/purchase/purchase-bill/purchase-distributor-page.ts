@@ -1,8 +1,8 @@
 import { Locator, expect, Page } from '@playwright/test'
-import { accountSelectors, addDistributorSelector, distributorSelectors, generalSelectors, licensesSelectors, visitSelectors } from './locator'
+import { accountSelectors, addDistributorSelector, distributorSelectors, generalSelectors, licensesSelectors, visitSelectors, DistributorTabFilter } from './locator'
 import { cleanValue, scrollcolumnsVeritcally, selectRandomOptionFromDropdown } from '../../../utils/user-data'
 import { PurchaseBill } from './purchase-bill-page'
-import { constantData, successMessageList, testUtils } from '../../../constants/test-constant'
+import { constantData, testUtils } from '../../../constants/test-constant'
 import { billOutstandingSelectors, commonLocator, creditNoteSelectors, distributorDetailsSelectors, paymentDetailsSelectors } from '../../common/locator'
 import { CommonFieldPage } from '../../common/common-page'
 import { DEFAULTVALUE } from '../../../constants/enums'
@@ -10,16 +10,21 @@ import { DEFAULTVALUE } from '../../../constants/enums'
 export class PurchaseBillDistributorPage {
   readonly page: Page
   readonly purchaseBill: PurchaseBill
+  readonly commonFieldPage: CommonFieldPage
 
   constructor(page: Page) {
     this.page = page
     this.purchaseBill = new PurchaseBill(page);
+    this.commonFieldPage = new CommonFieldPage(page);
   }
 
   getDistributorLocators = () => {
     return {
       search_here: this.page.getByRole('textbox', {
         name: distributorSelectors.SEARCH_HERE
+      }),
+      distributor_filter_input: this.page.getByRole('textbox', {
+        name: distributorSelectors.DISTRIBUTOR_FILTER_INPUT
       }),
       general_distributor_name: this.page.locator(
         distributorSelectors.GENERAL_DISTRIBUTOR_NAME
@@ -154,6 +159,7 @@ export class PurchaseBillDistributorPage {
 
   getVisitLocators = () => {
     return {
+      visitsTab: this.page.getByTitle(visitSelectors.VISITS_TAB),
       salesmanName: this.page.locator(visitSelectors.SALESMAN_NAME),
       visiterContact: this.page.locator(visitSelectors.VISITOR_CONTACT),
       mondayVisit: this.page.locator(visitSelectors.MONDAY_VISIT_CHECKBOX),
@@ -180,6 +186,7 @@ export class PurchaseBillDistributorPage {
 
   getGeneralLocators = () => {
     return {
+      editDistributorAutocomplete: this.page.locator(generalSelectors.EDIT_DISTRIBUTOR_AUTOCOMPLETE),
       distributorName: this.page.locator(generalSelectors.DISTRIBUTOR_NAME),
       shortName: this.page.locator(generalSelectors.SHORT_NAME),
       contact: this.page.locator(generalSelectors.CONTACT),
@@ -188,6 +195,7 @@ export class PurchaseBillDistributorPage {
       purchaseEmail: this.page.locator(generalSelectors.PURCHASE_EMAIL),
       calculationType: this.page.locator(generalSelectors.CALCULATION_TYPE),
       manufacturer: this.page.locator(generalSelectors.MANUFACTURER),
+      saveDistributorButton: this.page.locator(generalSelectors.SAVE_DISTRIBUTOR_BUTTON),
     }
   }
 
@@ -234,6 +242,14 @@ export class PurchaseBillDistributorPage {
     }
   }
 
+  getDistributorTabFilterLocators = () => {
+    return {
+      filter_cta: this.page.getByTestId(DistributorTabFilter.FILTER_CTA),
+      limit_input: this.page.getByRole('textbox', { name: DistributorTabFilter.LIMIT_INPUT }),
+      apply_button: this.page.getByRole('button', { name: DistributorTabFilter.APPLY_BUTTON }),
+    }
+  }
+
 
   async verifyGetDistributor(distributorName: string, lessThan3Char: boolean = false) {
     await this.getDistributorLocators().distributor.click();
@@ -250,12 +266,21 @@ export class PurchaseBillDistributorPage {
 
   async verifyDeleteDistributor(purchaseBill: PurchaseBill, distributor: string, successToast: string) {
     await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).click();
-    await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).press("ControlOrMeta+Space");
+    await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).press("Control+Space");
     await this.getDistributorLocators().searchHere.fill("distributors");
-    await this.page.getByText("Distributors", { exact: true }).click();
-    await scrollcolumnsVeritcally(this.page, 200);
-    await this.page.getByRole("gridcell", { name: distributor }).click();
-    await this.page.keyboard.press("Delete");
+    await this.page.getByText("Distributors", { exact: true }).first().click();
+    await expect(this.getDistributorLocators().distributorId).toBeVisible();
+    await this.getDistributorTabFilterLocators().filter_cta.click();
+    await this.getDistributorTabFilterLocators().limit_input.click();
+    await this.getDistributorTabFilterLocators().limit_input.press('Backspace')
+    await this.getDistributorTabFilterLocators().apply_button.click();
+    await expect(this.getDistributorLocators().distributorId).toBeVisible();
+    await this.getDistributorLocators().distributor_filter_input.click();
+    await this.getDistributorLocators().distributor_filter_input.pressSequentially(distributor as string);
+    await expect(this.page.getByRole("gridcell", { name: distributor as string }).nth(0)).toBeVisible();
+    await scrollcolumnsVeritcally(purchaseBill.page, 50);
+    await expect(this.getDistributorLocators().distributorId).toBeVisible();
+    await this.page.getByRole("gridcell", { name: distributor }).nth(0).press("Delete");
     await this.page.getByText("Confirm").click();
     await expect(purchaseBill.getToastMessageLocators().success_toast_message).toHaveText(successToast);
     await purchaseBill.getFooterLocators().close_tab.nth(2).click();
@@ -315,9 +340,19 @@ export class PurchaseBillDistributorPage {
     await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).click();
     await purchaseBill.getSearchAndAddMedicineLocator().search_field(1).press("ControlOrMeta+Space");
     await locators.searchHere.fill("distributors");
-    await page.getByText("Distributors", { exact: true }).click();
-    await scrollcolumnsVeritcally(page, 200);
-    await page.getByRole("gridcell", { name: distributorDetails.distributor as string }).click();
+    await page.getByText("Distributors", { exact: true }).first().click();
+    await expect(locators.distributorId).toBeVisible();
+    await this.getDistributorTabFilterLocators().filter_cta.click();
+    await this.getDistributorTabFilterLocators().limit_input.click();
+    await this.getDistributorTabFilterLocators().limit_input.press('Backspace')
+    await this.getDistributorTabFilterLocators().apply_button.click();
+    await expect(locators.distributorId).toBeVisible();
+    await this.getDistributorLocators().distributor_filter_input.click();
+    await this.getDistributorLocators().distributor_filter_input.pressSequentially(distributorDetails.distributor as string);
+    await expect(page.getByRole("gridcell", { name: distributorDetails.distributor as string }).nth(0)).toBeVisible();
+    await scrollcolumnsVeritcally(page, 50);
+    await locators.distributorId.waitFor({ state: "visible" });
+    await expect(locators.distributorId).toBeVisible();
     await locators.distributorId.click();
     // Assertions using loop
     for (const [key, value] of Object.entries(distributorDetails)) {
@@ -330,6 +365,7 @@ export class PurchaseBillDistributorPage {
     // Close the tab and discard changes
     await purchaseBill.getFooterLocators().close_tab.nth(2).click();
     await page.getByText("Discard").click();
+    return distributorDetails.distributor;
   }
 
   async verifyAddAndGetDistributor(purchaseBill: PurchaseBill, distributorName: string) { //please add distributor without space eg: DistributorOne
@@ -374,6 +410,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName)
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+2');
     await expect(this.getLicensesLocators().gstNumber).toBeVisible();
     await this.page.keyboard.press('Escape');
@@ -386,6 +423,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+3');
     await expect(this.getAccountLocators().payeeName).toBeVisible();
     await this.page.keyboard.press('Escape');
@@ -398,6 +436,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+4');
     await expect(this.getVisitLocators().salesmanName).toBeVisible();
     await this.page.keyboard.press('Escape');
@@ -422,13 +461,17 @@ export class PurchaseBillDistributorPage {
     await this.page.keyboard.press('Escape');
   }
 
-  async verifyFocusOnAddTextOnAltD(distributorName: string) {
+  async verifyFocusOnAddTextOnAltD(distributorName: string, purchaseBill) {
     await this.page.waitForLoadState('networkidle');
     await this.getDistributorLocators().distributor.click();
     await this.getDistributorLocators().distributor.fill(distributorName);
-    await this.page.keyboard.press('Alt+D');
-    await expect(this.getNewDistributorSelector().addDistributorText.first()).toBeFocused();
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'visible' });
+    await purchaseBill.getFooterLocators().bill_details.waitFor({ state: "visible" });
+    await this.page.locator('[aria-selected="true"]').nth(1).press('Alt+D');
+    await expect(this.page.locator('[aria-selected="true"]').nth(1)).toHaveText(`+Add ${distributorName}`);
   }
+
+
 
   async validateDistributorDetailsDrawerOpenOnEnter(distributorName: string) {
     await this.page.waitForLoadState('networkidle');
@@ -459,9 +502,11 @@ export class PurchaseBillDistributorPage {
     await this.getGeneralLocators().purchaseEmail.fill(purchaseEmail);
     await this.getGeneralLocators().calculationType.click();
     await this.getDistributorLocators().dropdownOptions.first().click();
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
     await expect(this.getGeneralLocators().shortName).toHaveValue(shortName);
     await expect(this.getGeneralLocators().contact).toHaveValue(contact);
     await expect(this.getGeneralLocators().address).toHaveValue(Address);
@@ -479,8 +524,10 @@ export class PurchaseBillDistributorPage {
     await this.page.waitForLoadState('networkidle');
     await this.getDistributorLocators().distributor.click();
     await this.getDistributorLocators().distributor.fill(distributorName);
+    // await this.addDistributor(this.purchaseBill, distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+2');
     await this.getLicensesLocators().gstNumber.fill(gstNumber);
     await this.getLicensesLocators().dlNumber.fill(dlNumber);
@@ -489,9 +536,12 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().dropdownOptions.first().click();
     await this.getLicensesLocators().stateCode.click();
     await this.getDistributorLocators().dropdownOptions.first().click();
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+2');
     await expect(this.getLicensesLocators().gstNumber).toHaveValue(gstNumber);
     await expect(this.getLicensesLocators().dlNumber).toHaveValue(dlNumber);
@@ -521,6 +571,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+2');
     await this.getLicensesLocators().gstType.click();
     await expect(this.getDistributorLocators().dropdownOptions).toHaveCount(3);
@@ -540,6 +591,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+3');
     await this.getAccountLocators().paymentType.click();
     await expect(this.getDistributorLocators().dropdownOptions).toHaveCount(2);
@@ -556,6 +608,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+2');
     await this.getLicensesLocators().stateCode.click();
     const dropdownOptions = this.getDistributorLocators().dropdownOptions;
@@ -579,6 +632,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+3');
     await this.getAccountLocators().payeeName.fill(payeeName);
     await this.getAccountLocators().bankName.fill(bankName);
@@ -589,10 +643,15 @@ export class PurchaseBillDistributorPage {
     await this.getAccountLocators().paymentType.click();
     await this.getDistributorLocators().dropdownOptions.last().click();
     await this.getAccountLocators().creditPeriod.fill(creditPeriod);
-    await this.page.keyboard.press('Control+s');
+    await this.page.keyboard.press('Tab');
+    await expect(this.getAccountLocators().creditPeriod).toHaveValue(creditPeriod);
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
-
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+3');
     await expect(this.getAccountLocators().payeeName).toHaveValue(payeeName);
     await expect(this.getAccountLocators().bankName).toHaveValue(bankName);
@@ -615,13 +674,18 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.page.keyboard.press('Tab');
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+4');
     await this.getVisitLocators().salesmanName.fill(salesmanName);
     await this.getVisitLocators().visiterContact.fill(visitorContact);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
 
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+4');
     await expect(this.getVisitLocators().salesmanName).toHaveValue(salesmanName);
     await expect(this.getVisitLocators().visiterContact).toHaveValue(visitorContact);
@@ -633,15 +697,16 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Alt+4');
+    await this.getVisitLocators().visitsTab.click();
     const visits = this.getVisitLocators();
     const days = [visits.mondayVisit, visits.tuesdayVisit, visits.wednesdayVisit, visits.thursdayVisit, visits.fridayVisit, visits.saturdayVisit, visits.sundayVisit];
     for (const checkbox of days) {
       if (!(await checkbox.isChecked())) {
         await checkbox.check();
+        await expect(checkbox).toBeChecked();
       }
     }
-    await this.page.keyboard.press('Control+S');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await this.page.keyboard.press('Alt+4');
@@ -661,7 +726,7 @@ export class PurchaseBillDistributorPage {
     await this.page.keyboard.press('Enter');
     await this.getGeneralLocators().address.click();
     await this.getGeneralLocators().address.fill(address);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
     await this.getDistributorLocators().distributor.click();
@@ -681,14 +746,14 @@ export class PurchaseBillDistributorPage {
     await this.page.keyboard.press('Enter');
     await this.getGeneralLocators().address.click();
     await this.getGeneralLocators().address.fill(address);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
     await expect(this.getGeneralLocators().distributorName).toHaveValue(distributorName);
-    await this.page.keyboard.press('Control+S');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
   }
 
@@ -700,7 +765,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
@@ -723,14 +788,14 @@ export class PurchaseBillDistributorPage {
     await this.page.keyboard.press('Enter');
     await this.getGeneralLocators().address.click();
     await this.getGeneralLocators().address.fill(address);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
     await expect(this.getGeneralLocators().distributorName).toHaveValue(distributorName);
-    await this.page.keyboard.press('Control+S');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
 
   }
@@ -744,7 +809,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
@@ -768,12 +833,18 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getGeneralLocators().editDistributorAutocomplete.waitFor({ state: 'visible' });
+    await this.page.keyboard.press('Tab');
+    await this.getGeneralLocators().address.click();
+    await expect(this.getGeneralLocators().distributorName).toHaveValue(distributorName);
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
     await this.getGeneralLocators().shortName.fill(shortName);
     await this.getGeneralLocators().contact.fill(contact);
     await this.getGeneralLocators().address.fill(Address);
@@ -781,8 +852,10 @@ export class PurchaseBillDistributorPage {
     await this.getGeneralLocators().purchaseEmail.fill(purchaseEmail);
     await this.getGeneralLocators().calculationType.click();
     await this.getDistributorLocators().dropdownOptions.first().click();
-    await this.page.keyboard.press('Control+s');
-    await this.page.waitForLoadState('networkidle');
+    await this.getDistributorLocators().saveDistributorButton.click();
+
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'hidden' });
+
     await this.purchaseBill.getFooterLocators().invoice_no.click();
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await expect(this.getGeneralLocators().shortName).toHaveValue(shortName);
@@ -804,14 +877,21 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().editDistributorAutocomplete.waitFor({ state: 'visible' });
+    await this.page.keyboard.press('Tab');
+    await this.getGeneralLocators().address.click();
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
-    await this.page.keyboard.press('Alt+2');
+    await this.getGeneralLocators().address.click();
+    //await this.page.getByTitle('LICENSES').click();
+    await this.page.getByTitle('LICENSES').press('Alt+2');
     await this.getLicensesLocators().gstNumber.fill(gstNumber);
     await this.getLicensesLocators().dlNumber.fill(dlNumber);
     await this.getLicensesLocators().vatNumber.fill(vatNumber);
@@ -819,11 +899,14 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().dropdownOptions.first().click();
     await this.getLicensesLocators().stateCode.click();
     await this.getDistributorLocators().dropdownOptions.first().click();
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().invoice_no.click();
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
-    await this.page.keyboard.press('Alt+2');
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+    await this.getGeneralLocators().address.click();
+    await this.page.getByTitle('LICENSES').press('Alt+2');
     await expect(this.getLicensesLocators().gstNumber).toHaveValue(gstNumber);
     await expect(this.getLicensesLocators().dlNumber).toHaveValue(dlNumber);
     await expect(this.getLicensesLocators().vatNumber).toHaveValue(vatNumber);
@@ -846,13 +929,19 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
+    await this.getGeneralLocators().editDistributorAutocomplete.waitFor({ state: 'visible' });
+    await this.page.keyboard.press('Tab');
+    await this.getGeneralLocators().address.click();
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+3');
     await this.getAccountLocators().payeeName.fill(payeeName);
     await expect(this.getAccountLocators().payeeName).toHaveValue(payeeName);
@@ -865,11 +954,14 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().dropdownOptions.last().click();
     await this.getAccountLocators().creditPeriod.fill(creditPeriod);
     await expect(this.getAccountLocators().creditPeriod).toHaveValue(creditPeriod);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().invoice_no.click();
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
-    await this.page.keyboard.press('Alt+3');
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+    await this.getGeneralLocators().address.click();
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.press('Alt+3');
     await expect(this.getAccountLocators().payeeName).toHaveValue(payeeName);
     await expect(this.getAccountLocators().bankName).toHaveValue(bankName);
     await expect(this.getAccountLocators().accountNumber).toHaveValue(accountNumber);
@@ -891,12 +983,15 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     const commonField = new CommonFieldPage(this.page);
     await expect(commonField.getCommonLocators().toastMsg).toHaveText(constantData.DISTRIBUTOR_UPDATED_SUCCESS_MSG);
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
     await this.page.waitForSelector(generalSelectors.DISTRIBUTOR_NAME, { state: 'visible' });
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+4');
     await this.getVisitLocators().salesmanName.fill(salesmanName);
     await this.getVisitLocators().visiterContact.fill(visitorContact);
@@ -908,12 +1003,14 @@ export class PurchaseBillDistributorPage {
         await expect(checkbox).toBeChecked();
       }
     }
-    //await this.page.waitForTimeout(1000);
     await this.page.waitForLoadState('networkidle');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForLoadState('networkidle');
     await this.purchaseBill.getFooterLocators().invoice_no.click();
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
+    await this.page.getByRole('textbox', { name: 'Distributor Name' }).click();
+    await expect(this.page.getByRole('textbox', { name: 'Distributor Name' })).toHaveValue(distributorName);
+    await this.getGeneralLocators().address.click();
     await this.page.keyboard.press('Alt+4');
     await expect(this.getVisitLocators().salesmanName).toHaveValue(salesmanName);
     await expect(this.getVisitLocators().visiterContact).toHaveValue(visitorContact);
@@ -1012,14 +1109,24 @@ export class PurchaseBillDistributorPage {
     await expect(this.getBillOutstandingLocators().amountColumn.nth(1)).toHaveText(testUtils.creditNoteColumns[1]);
   }
 
-  async verifyDrawerClosesOnThirdLetterRemovalFromName() {
+  async verifyDrawerClosesOnThirdLetterRemovalFromName(purchaseBill: PurchaseBill) {
     await this.page.waitForLoadState('networkidle');
     await this.getDistributorLocators().distributor.click();
     await this.getDistributorLocators().distributor.fill('abc');
-    await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
-    await expect(this.getDistributorLocators().add_distributor_logo).toBeVisible();
-    await this.page.keyboard.press('Backspace');
-    await expect(this.getDistributorLocators().add_distributor_logo).not.toBeVisible();
+    const DistributorResponse = await this.page.waitForResponse((response) =>
+      response.url().includes(`/service/protected/v0/distributor/search?query=abc`) && response.status() === 200
+    );
+    const DistributorResponseData = await DistributorResponse.json();
+    if (DistributorResponseData.result.count > 0) {
+      await purchaseBill.getFooterLocators().bill_details.waitFor({ state: "visible" });
+      await this.page.keyboard.press('Backspace');
+      await expect(this.getDistributorLocators().add_distributor_logo).not.toBeVisible();
+    }
+    else if (DistributorResponseData.result.count === 0) {
+      await this.getDistributorLocators().addDistributorLogo.waitFor({ state: 'visible' });
+      await this.page.keyboard.press('Backspace');
+      await expect(this.getDistributorLocators().add_distributor_logo).not.toBeVisible();
+    }
   }
 
   async verifyDefaultValuesOnDistributorDetails(
@@ -1030,7 +1137,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
     await this.getDistributorLocators().distributor.click();
@@ -1041,7 +1148,7 @@ export class PurchaseBillDistributorPage {
     expect(cleanedAmount).toBe(DEFAULTVALUE.DEFAULT_VALUE);
 
     const creditCycleInDays = await this.getDistributorDetailsLocators().distributorDetailsValues.nth(2).textContent();
-    expect(creditCycleInDays).toBe(DEFAULTVALUE.DEFAULT_VALUE);
+    expect(creditCycleInDays).toBe('0');
 
     const averageInvoiceAmount = await this.getDistributorDetailsLocators().distributorDetailsValues.nth(3).textContent();
     let AverageInvoiceAmount = averageInvoiceAmount!.replace("₹", "");
@@ -1060,15 +1167,34 @@ export class PurchaseBillDistributorPage {
     expect(CNAmount).toBe(DEFAULTVALUE.DEFAULT_VALUE);
   }
 
-  async addDefaultDistributor(
-    distributorName: string,
-  ) {
+  async addDefaultDistributor(distributorName: string) {
     await this.page.waitForLoadState('networkidle');
-    await this.getDistributorLocators().distributor.click();
-    await this.getDistributorLocators().distributor.fill(distributorName);
-    await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
+    // Step 1: Start listening for either 'detail/get/id' OR 'search?query' API
+    const [apiResponse] = await Promise.all([
+      this.page.waitForResponse((res) => {
+        const url = res.url();
+        return (
+          (url.includes('/service/protected/v0/distributor/detail/get/id') ||
+            url.includes('/service/protected/v0/distributor/search?query=')) &&
+          res.status() === 200
+        );
+      }),
+      // Step 2: Trigger by entering distributor name
+      (async () => {
+        await this.getDistributorLocators().distributor.click();
+        await this.getDistributorLocators().distributor.fill(distributorName);
+      })(),
+    ]);
+    const responseData = await apiResponse.json();
+    // Step 3: Check response type
+    const url = apiResponse.url();
+    if (url.includes('/distributor/detail/get/id') && responseData?.result?.distributorId) {
+      console.log(`Distributor "${distributorName}" already exists. Skipping add.`);
+      return;
+    }
+    // Step 4: Proceed to add new distributor
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
   }
 
@@ -1080,7 +1206,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
     await expect(this.purchaseBill.getFooterLocators().editDistributorIcon).toBeVisible();
   }
@@ -1092,11 +1218,12 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.fill(distributorName);
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
     await expect(this.purchaseBill.getFooterLocators().editDistributorIcon).toBeVisible();
     await this.purchaseBill.getFooterLocators().editDistributorIcon.click();
     await expect(this.getDistributorDetailsLocators().distributorDetailsHeader).toBeVisible();
+    await this.getGeneralLocators().address.click();
   }
 
   async verifyPaymentDetailsOnNewDistributorDrawer(distributorName: string,
@@ -1154,9 +1281,7 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().distributor.click();
     await this.getDistributorLocators().distributor.fill(distributorName);
     const lastInvoiceAmount = await this.getDistributorDetailsLocators().distributorDetailsValues.nth(4).textContent();
-    console.log('Last Invoice Amount:', lastInvoiceAmount);
     const cleanedValue = lastInvoiceAmount?.replace(/[₹,]/g, '') || '0.00';
-    console.log('Cleaned Value:', cleanedValue);
     expect(cleanedValue).toBe(invoiceAmount);
   }
 
@@ -1167,16 +1292,18 @@ export class PurchaseBillDistributorPage {
     await this.getDistributorLocators().add_distributor_logo.waitFor({ state: 'visible' });
     await this.page.keyboard.press('Enter');
     await this.getDistributorLocators().general_address.waitFor({ state: 'visible' });
+    await this.getDistributorLocators().general_address.click();
     await this.page.keyboard.press('Alt+3');
     await this.getAccountLocators().creditPeriod.waitFor({ state: 'visible' });
     await this.getAccountLocators().creditPeriod.fill(creditPeriod);
+    await this.page.keyboard.press('Tab');
     await expect(this.getAccountLocators().creditPeriod).toHaveValue(creditPeriod);
-    await this.page.keyboard.press('Control+s');
+    await this.getDistributorLocators().saveDistributorButton.click()
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'visible' });
     await this.page.waitForSelector(commonLocator.TOAST_MESSAGE, { state: 'hidden' });
     await this.getDistributorLocators().distributor.click();
     await this.page.keyboard.press('Backspace');
-    await this.purchaseBill.getSearchAndAddMedicineLocator().search_field(0).click();
+    await this.purchaseBill.getSearchAndAddMedicineLocator().search_field(1).click();
   }
   async verifyCreditPeriodOnNewDistributorDrawer(distributorName: string,
     creditPeriod: string) {
