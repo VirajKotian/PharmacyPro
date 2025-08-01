@@ -41,8 +41,6 @@ export class CommonFieldPage {
     }
   }
 
-
-
   async searchMedicine(
     textBoxName: string,
     medicineName: string,

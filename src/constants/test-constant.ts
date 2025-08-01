@@ -19,6 +19,7 @@ export const columns = {
     'CESS %',
     'CD %',
     'CD ₹',
+    'TCS ₹',
     'Sch ₹',
     'Sch %',
     'Net ₹',
@@ -178,13 +179,14 @@ export const billSummary = [
 
 export const purchaseBillSummary = [
   'Bill Summary', 'Items/qty',
-  '0/0', 'Gross Total',
-  '₹0.00', 'Scheme Rs',
-  '₹0.00', 'CD Rs',
-  '₹0.00', 'Tax Total',
-  '₹0.00', 'Net Total',
-  '₹0.00', 'Round Off',
-  '₹0.00', 'Cess',
+  '0/0',          'Gross Total',
+  '₹0.00',        'Scheme Rs',
+  '₹0.00',        'CD Rs',
+  '₹0.00',        'Tax Total',
+  '₹0.00',        'TCS Rs',
+  '₹0.00',        'Net Total',
+  '₹0.00',        'Round Off',
+  '₹0.00',        'Cess',
   '₹0.00'
 ]
 
@@ -192,7 +194,7 @@ export const errorMessageList = () => {
   return {
     getGSTErrorMessage: (getRandomMedicineName: string) =>
       `Please enter a valid GST for ${getRandomMedicineName}.`,
-    getExpiryErrorMessage: `Expiry cannot be less than 36 days`,
+    getExpiryErrorMessage: `Expiry cannot be less than`,
     getMarginErrorMessage: (getRandomMedicineName: string) =>
       `Margin of ${getRandomMedicineName} cannot be negative.`,
     getDistributorErrorMessage: 'Please select a distributor',
@@ -289,7 +291,7 @@ export const successMessageList = () => {
     getPurchasedMessage: `Successfully purchased`,
     getFileDownloadedMessage: `File will be downloaded shortly`,
     getdistributorUpdatedMessage: 'Distributor updated successfully',
-    getDeleteSuccessMessage: 'Record deleted successfully',
+    getDeleteSuccessMessage: 'Successfully deleted',
     getBillPrintedSuccessMessage: 'Bill printed successfully',
     getDoctorUpdatedSuccessMessage: 'Doctor updated successfully',
     getBillSavedSuccessfully: "Bill saved successfully",

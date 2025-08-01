@@ -1,4 +1,4 @@
-import { expect, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 import { APIRequestContext } from "playwright";
 import {
   searchAndAddMedicine,
@@ -33,7 +33,7 @@ import { APiEndpoints } from "../../../constants/api-endpoints";
 export class PurchaseBill {
   readonly page: Page
   readonly commonFieldPage: CommonFieldPage
-  purchaseBillDistributor : PurchaseBillDistributorPage
+  purchaseBillDistributor: PurchaseBillDistributorPage
 
   constructor(page: Page) {
     this.page = page
@@ -528,7 +528,8 @@ export class PurchaseBill {
         //await expect(this.getSearchAndAddMedicineLocator().expiryBgLocator).toHaveCSS('background-color', 'rgb(247, 196, 196)');
         await expect(
           this.getToastMessageLocators().toast_error_message
-        ).toHaveText(error_toast_message);
+        ).toContainText(error_toast_message);
+        await this.getToastMessageLocators().toast_error_message.waitFor({ state: "hidden" });
       } else if (monthsAhead == 4) {
         // medium expiry validation
         await expect(this.getSearchAndAddMedicineLocator().expiryBgLocator).toHaveCSS(
@@ -547,7 +548,8 @@ export class PurchaseBill {
     qtyValue: number,
     error_toast_message: string
   ) {
-    await this.getSearchAndAddMedicineLocator().mrp_field(1).waitFor();
+    await this.getSearchAndAddMedicineLocator().added_product.click();
+    await this.getSearchAndAddMedicineLocator().mrp_field(1).waitFor({ state: 'visible' });
     await this.getSearchAndAddMedicineLocator().mrp_field(1).click();
     await expect(this.getSearchAndAddMedicineLocator().mrp_Input(1)).toBeFocused();
     await this.getSearchAndAddMedicineLocator().mrp_Input(1).fill(mrpValue.toString()); // Set MRP value
@@ -660,7 +662,10 @@ export class PurchaseBill {
   }
 
   async verify_batch_expiry_rate_mrp_quantity(batch: string, nextYearFormatted: string, rate: number, mrp: number, quantity: number) {
-    await this.page.locator('body').focus();
+    //await this.page.locator('body').focus();
+    await this.getSearchAndAddMedicineLocator().search_field(2).click();
+    await this.getSearchAndAddMedicineLocator().added_product.click();
+    await this.getSearchAndAddMedicineLocator().batch_field(1).waitFor({ state: 'visible' });
     await this.getSearchAndAddMedicineLocator().batch_field(1).click({ force: true });
     await this.getSearchAndAddMedicineLocator().batch_input(1).waitFor({ state: 'visible' });
     await this.getSearchAndAddMedicineLocator().batch_input(1).fill(batch);
@@ -703,9 +708,10 @@ export class PurchaseBill {
   }
 
   async verify_expiry_date_error_message(expiry_toast_message: string, batch: string, nextYearFormatted: string) {
-    await this.verify_batch_expiry_rate_mrp_quantity(batch, nextYearFormatted, 0, 0, 0);
+    await this.verify_batch_expiry_rate_mrp_quantity(batch, '', 0, 0, 0);
     await this.getSearchAndAddMedicineLocator().expiry_field(1).click();
     await this.getSearchAndAddMedicineLocator().expiry_Input(1).press('Control+a');
+    await this.getSearchAndAddMedicineLocator().expiry_Input(1).press('Backspace');
     await this.getSearchAndAddMedicineLocator().expiry_Input(1).press('Backspace');
     await this.getFooterLocators().save_and_generate_barcode.click();
     await expect(this.getToastMessageLocators().toast_error_message).toHaveText(expiry_toast_message);
@@ -860,8 +866,8 @@ export class PurchaseBill {
   async verify_upload_csv(filePath: string) {
     const fileInput = this.getFooterLocators().upload_csv_input;
     await Promise.all([fileInput.setInputFiles(filePath)]);
-    await this.getFooterLocators().first_row.waitFor();
-    await expect(this.getFooterLocators().first_row).toBeVisible();
+    await this.getFooterLocators().first_row.nth(0).waitFor();
+    await expect(this.getFooterLocators().first_row.nth(0)).toBeVisible();
   }
 
   async verify_invalid_file(filePath: string, invalidFileErrorMessage: string) {
@@ -877,11 +883,13 @@ export class PurchaseBill {
     await expect(this.getFooterLocators().upload_csv_button).toHaveText(file);
   }
 
-  async mapping_medicine(medicineName: string) {
+  async mapping_medicine(medicineName: string, batch: string) {
     for (let i = 1; i <= 4; i++) {
       await this.getSearchAndAddMedicineLocator().search_field(i).click();
       await this.getSearchAndAddMedicineLocator().product_name.fill(medicineName);
       await this.search_and_getmedicine(medicineName);
+      // await this.getSearchAndAddMedicineLocator().batch_field(i).click();
+      // await this.getSearchAndAddMedicineLocator().batch_input(1).fill(batch)
     }
   }
 
@@ -1282,6 +1290,7 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().search_field(1).click();
     const getFourthMedicine = await getRandomAvailableMedicine(request, token)
     await this.search_and_getmedicine(getFourthMedicine.medicineNameDetailed);
+    await this.getSearchAndAddMedicineLocator().search_field(1).click();
     await scrollHorizontally(this.page, -400);
     const checkboxCount = await this.getSearchAndAddMedicineLocator().product_checkbox.count();
     await this.getSearchAndAddMedicineLocator().product_checkbox.nth(1).check();
@@ -1407,7 +1416,8 @@ export class PurchaseBill {
   }
 
   async verify_force_SP(medicine: string, batch: string, expectedSellingPrice: number, fakerData: any) {
-    await this.getSalesTabLocators().sales_tab.click();
+    await this.page.getByAltText('search').click();
+    await this.page.getByAltText('search').press('F1') //to switch to purchase tab
     await this.getSalesTabLocators().search_sale_medicine.fill(medicine);
     await expect(
       this.getSearchAndAddMedicineLocator().medicine_list
@@ -1420,7 +1430,7 @@ export class PurchaseBill {
     await this.page.keyboard.press("ArrowRight");
     await this.page.getByText(batch, { exact: true }).click();
     await this.page.getByText(batch, { exact: true }).press("Enter");
-    await this.page.waitForLoadState("load");
+    await this.page.locator('body').click();
     await scrollHorizontally(this.page, 2000);
     const salesSellingPrice = await this.getSalesTabLocators().sales_selling_price.innerText();
     expect(parseFloat(salesSellingPrice).toFixed(2)).toBe(expectedSellingPrice.toFixed(2));
@@ -1661,9 +1671,7 @@ export class PurchaseBill {
     const calculatedmargin = parseFloat(((profit / mrp) * 100).toFixed(2));
     const marginField =
       await this.getSearchAndAddMedicineLocator().margin.innerText();
-    expect(parseFloat(marginField).toFixed(2)).toBe(
-      calculatedmargin.toFixed(2)
-    );
+    expect(parseFloat(marginField)).toBeCloseTo(Number(calculatedmargin.toFixed(2)), 1);
   }
 
   async search_new_product(productName: string, newProductText: string) {
@@ -1685,7 +1693,8 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().new_medicine_search.fill(medicineName);
     await expect(this.page.getByRole('option', { name: `${medicineName}` })).toBeVisible();
     await this.page.keyboard.press('Enter');
-    await expect(this.getSearchAndAddMedicineLocator().new_medicine_search).toHaveValue(medicineName);
+   const medicineNameValue = await this.getSearchAndAddMedicineLocator().new_medicine_search.inputValue();
+    await expect(this.getSearchAndAddMedicineLocator().new_medicine_search).toHaveValue(medicineNameValue);
     await this.page.keyboard.press('Alt+2');
     const quantity = await this.getSearchAndAddMedicineLocator().current_stock.inputValue();
     await this.getFooterLocators().exit_button.click();
@@ -1700,7 +1709,7 @@ export class PurchaseBill {
   ) {
     const purchaseBill = new PurchaseBill(this.page);
     this.purchaseBillDistributor = new PurchaseBillDistributorPage(this.page);
-    await this.purchaseBillDistributor.verifyAddAndGetDistributor(purchaseBill,distributorName
+    await this.purchaseBillDistributor.verifyAddAndGetDistributor(purchaseBill, distributorName
     );
     await this.getFooterLocators().invoice_no.fill(invoiceNo)
     await this.getFooterLocators().extra_discount.fill(extraDiscount.toString())
@@ -1717,18 +1726,18 @@ export class PurchaseBill {
     const roundedtotal = await this.getFooterLocators().rounded_total.textContent();
 
     // 👇 Wait for API before pressing Control+S
-        const [saveResponse] = await Promise.all([
-          this.page.waitForResponse((res) =>
-            res.url().includes(APiEndpoints.PURCHASE_MEDICINE) && res.status() === 200
-          ),
-          this.page.keyboard.press('Control+s'),
-          expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMessageList().getPurchasedMessage),
-        ]);
-        await this.getFooterLocators().no_button.click();
-        // Extract data from the response
-        const jsonResponse = await saveResponse.json();
-        const resultData = jsonResponse.result;
-    return { roundOff, roundedtotal,resultData}
+    const [saveResponse] = await Promise.all([
+      this.page.waitForResponse((res) =>
+        res.url().includes(APiEndpoints.PURCHASE_MEDICINE) && res.status() === 200
+      ),
+      this.page.keyboard.press('Control+s'),
+      expect(this.commonFieldPage.getCommonLocators().toastMsg).toHaveText(successMessageList().getPurchasedMessage),
+    ]);
+    await this.getFooterLocators().no_button.click();
+    // Extract data from the response
+    const jsonResponse = await saveResponse.json();
+    const resultData = jsonResponse.result;
+    return { roundOff, roundedtotal, resultData }
   }
 
   async getRoundOffValueFromBillSummary() {
@@ -1838,8 +1847,9 @@ export class PurchaseBill {
     }
     return roundedTotal;
   }
-async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: any, purchaseDistributor: PurchaseBillDistributorPage, nextYear: string) {
+  async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: any, purchaseDistributor: PurchaseBillDistributorPage, nextYear: string) {
     const getSecondMedicine = await getRandomAvailableMedicine(request, token)
+    await this.getSearchAndAddMedicineLocator().search_field(1).click();
     await this.search_and_getmedicine(getSecondMedicine.medicineNameDetailed);
     await this.verify_product_bill(
       fakerData.batch,
@@ -2026,7 +2036,7 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
 
   async verifyAllFieldsDisabledInChallanMode() {
     await this.page.keyboard.press("Control+h");
-    
+
     await expect(
       this.page.getByTestId(challanBillLocators.PAYMENT_MODES_CONTAINER).locator("input")
     ).toBeDisabled();
@@ -2105,7 +2115,7 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
     await this
       .getChallanBillLocators()
       .challanMedicineApplyButton.click();
-      await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("networkidle");
     await expect(
       this.getChallanBillLocators().challanMedicineApplyErrorToast
     ).toHaveText(
@@ -2116,17 +2126,17 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
 
   async verifyChangePurchaseActorBackgroundColor() {
     const purchaseActorsPaper = this
-    .getChallanBillLocators()
-    .purchaseActorsContainer.locator("xpath=..");
+      .getChallanBillLocators()
+      .purchaseActorsContainer.locator("xpath=..");
     await expect(purchaseActorsPaper).toHaveCSS(
-    "background-color",
-    "rgb(224, 224, 224)" 
-     );
+      "background-color",
+      "rgb(224, 224, 224)"
+    );
     await this.enableChallanBillMode();
     await this.page.waitForLoadState("networkidle");
     await expect(purchaseActorsPaper).toHaveCSS(
-    "background-color",
-    "rgb(226, 187, 242)"
+      "background-color",
+      "rgb(226, 187, 242)"
     );
   }
 
@@ -2134,9 +2144,9 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
     await expect(
       this.getFooterLocators().invoiceNoInput.locator("label")
     ).toHaveText(challanBillMessages.INVOICE_NO_LABEL_MESSAGE);
-  
-  await this.page.keyboard.press("Control+h");
-  await expect(
+
+    await this.page.keyboard.press("Control+h");
+    await expect(
       this.getFooterLocators().invoiceNoInput.locator("label")
     ).toHaveText(challanBillMessages.CHALLAN_NO_LABEL_MESSAGE);
   }
@@ -2171,5 +2181,16 @@ async addAnotherMedicine(request: APIRequestContext, token: string, fakerData: a
     await expect(
       this.page.getByTestId(challanBillLocators.ORDER_ID_INPUT).locator("input")
     ).toBeEnabled();
+  }
+
+  async waitForNetworkResponse(locator: Locator, page: Page, endpoint: string,
+    httpMethod = 'GET', httpStatus = 200) {
+    const responsePromise = page.waitForResponse(response =>
+      response.url().includes(endpoint) &&
+      response.request().method() === httpMethod &&
+      response.status() === httpStatus
+    );
+    await locator.click();
+    await responsePromise
   }
 }

@@ -43,7 +43,7 @@ export const searchAndAddMedicine = {
   CURRENT_STOCK: '//input[@name="addProductCurrentStock"]',
   ROWLOCATOR: `//div[@class='ag-center-cols-container']`,
   BARCODE: '[col-id="barcode"]',
-  SOURCE_PRODUCT_FIELD:'[col-id="medicineNameSrc"]'
+  SOURCE_PRODUCT_FIELD: '[col-id="medicineNameSrc"]'
 }
 
 export const batchSelectors = {
@@ -99,7 +99,7 @@ export const salesTabSelectors = {
   SEARCH_SALE_MEDICINE: '//div[@col-id="medicineNameDetailed"]//input',
   FIRST_HIGHLIGHTED_SALE_MEDICINE:
     '//div[@aria-selected="true"]/div[@col-id="medicineNameDetailed"]',
-  SALES_SP: '//div[@col-id="perSKU"]',
+  SALES_SP: '//div[@col-id="discountedSellingRate"]',
   SALES_LEVEL_DISCOUNT: '//div[@col-id="discPer"]'
 }
 
@@ -192,6 +192,7 @@ export const distributorSelectors = {
   FIRST_ADDED_DISTRIBUTOR:
     '//div[@aria-selected="true"]//div[@col-id="distributorName"]',
   DISTRIBUTOR_CONTEXT_MENU: '//div[@id="autocomplete-overlay"]//div[1]',
+  DISTRIBUTOR_FILTER_INPUT: 'Distributor Filter Input',
   GENERAL_DISTRIBUTOR_NAME: '//input[@name="distributorName"]',
   GENERAL_SHORT_NAME: '//input[@name="srtCode"]',
   GENERAL_CONTACT: '//input[@name="contact"]',
@@ -221,6 +222,12 @@ export const distributorSelectors = {
   DROPDOWN_OPTIONS: '[role="option"]',
 }
 
+export const DistributorTabFilter = {
+  FILTER_CTA: 'report-grid-filter-cta',
+  LIMIT_INPUT: 'Limit',
+  APPLY_BUTTON: 'Apply Ctrl Enter',
+}
+
 export const BillSummarySelector = {
   BILL_SUMMARY_FIELDS_AND_VALUES:
     '[class*="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-1 css-1osj8n"]'
@@ -248,6 +255,7 @@ export const accountSelectors = {
 }
 
 export const visitSelectors = {
+  VISITS_TAB: 'VISITS',
   SALESMAN_NAME: '#purchase_edit_distributor_visits_salesman_name',
   VISITOR_CONTACT: '#purchase_edit_distributor_visits_contact',
   MONDAY_VISIT_CHECKBOX: '#purchase_edit_distributor_visits_monday',
@@ -262,14 +270,15 @@ export const visitSelectors = {
 export const addDistributorSelector = {
   QUICK_ADD: '//div[text()="Quick Add"]',
   ADD_NEW_DISTRIBUTOR: '//div[text()="Add New Distributor"]',
-  NAME_COLUMN: '//div[text()="Name"]',
-  ADDRESS_COLUMN: '//div[text()="Address"]',
-  IDENTIFIER_COLUMN: '//div[text()="Identifier"]',
+  NAME_COLUMN: '//span[@class="ag-header-cell-text" and text()="Name"]',
+  ADDRESS_COLUMN: '//span[@class="ag-header-cell-text" and text()="Address"]',
+  IDENTIFIER_COLUMN: '//span[@class="ag-header-cell-text" and text()="Identifier"]',
   ADD_DISTRIBUTOR_TEXT: '[col-id="distributorName"]',
   ADDRESS_ROW: '[col-id="address"]',
 }
 
 export const generalSelectors = {
+  EDIT_DISTRIBUTOR_AUTOCOMPLETE: '[class*="DistributorAutocomplete_add-distributor"]',
   DISTRIBUTOR_NAME: '#purchase_edit_distributor_name',
   SHORT_NAME: '#purchase_edit_distributor_short_name',
   CONTACT: '#purchase_edit_distributor_contact',
@@ -278,6 +287,7 @@ export const generalSelectors = {
   PURCHASE_EMAIL: '#purchase_edit_distributor_purchase_email',
   CALCULATION_TYPE: '#purchase_edit_distributor_calculation_type',
   MANUFACTURER: '#purchase_edit_distributor_manufacturers',
+  SAVE_DISTRIBUTOR_BUTTON: '#purchase_edit_distributor_save_button',
 }
 
 export const creditNoteSelectors = {
@@ -293,7 +303,7 @@ export const creditNoteSelectors = {
   AMOUNT_ROWS: '[role="gridcell"][col-id="amount"]',
   PENDING_AMOUNT_ROWS: '[role="gridcell"][col-id="pending"]',
   AMOUNT_CAPTURED_ROWS: '[role="gridcell"][col-id="amntCaptured"]',
-  RESOLVED_SWITCH: '[class*="MuiFormControlLabel-root Mui-"]',
+  RESOLVED_SWITCH: '[aria-selected="true"] [type = "checkbox"]',
   CREDIT_NOTE_REMARK: '#credit_note_remarks',
   APPLY_SELECTED_BUTTON: '//button[text()="Apply Selected"]',
   TOTAL_AMOUNT_TEXT: 'Total Amount',
@@ -313,7 +323,7 @@ export const invoiceInfoDrawerSelectors = {
   EXPIRY_COLUMN: '[role="columnheader"][col-id="expiry"]',
   COSTPRICE_COLUMN: '[role="columnheader"][col-id="costPrice"]',
   MRP_COLUMN: '[role="columnheader"][col-id="perSku"]',
-  PRODUCT_ROW: '[role="gridcell"][col-id="productNameDetailed"]',
+  PRODUCT_ROW: '[aria-selected="true"] [col-id="productNameDetailed"]',
   MANUFACTURER_ROW: '[role="gridcell"][col-id="manufacturer"]',
   BATCHNUMBER_ROW: '[role="gridcell"][col-id="batchNumber"]',
   QUANTITY_ROW: '[role="gridcell"][col-id="quantity"]',

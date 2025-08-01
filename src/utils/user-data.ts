@@ -132,18 +132,21 @@ export function getFormattedDate() {
   }
 }
 
-const fakerData = fakerUtils()
+let fakerData = fakerUtils()
 
-export const distributorDetails = {
-  distributor: fakerData.distributor,
-  shortName: fakerData.shortName,
-  contact: fakerData.contact,
-  address: fakerData.address,
-  emailValid: fakerData.emailValid,
-  purchaseEmail: fakerData.purchaseEmail,
-  calculationType: fakerData.calculationType,
-  //manufacturer: fakerData.manufacturer,
-};
+export function distributorDetails() {
+  const fakerData = fakerUtils();
+  return {
+    distributor: fakerData.distributor,
+    shortName: fakerData.shortName,
+    contact: fakerData.contact,
+    address: fakerData.address,
+    emailValid: fakerData.emailValid,
+    purchaseEmail: fakerData.purchaseEmail,
+    calculationType: fakerData.calculationType,
+    // manufacturer: fakerData.manufacturer,
+  };
+}
 
 export function expectRoundedTextMatch(
   actualValue: number | string | null | undefined,
