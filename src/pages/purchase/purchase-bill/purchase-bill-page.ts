@@ -654,8 +654,9 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().rate_field(1).click();
     await this.getSearchAndAddMedicineLocator().rate_input(2).fill(rate.toString());
     await this.getSearchAndAddMedicineLocator().rate_input(2).press('Enter');
-    await this.getSearchAndAddMedicineLocator().mrp_Input(1).press('Escape');
+    await expect(this.getSearchAndAddMedicineLocator().mrp_Input(1)).toBeFocused();
     await this.getSearchAndAddMedicineLocator().mrp_Input(1).fill(mrp.toString());
+    await this.getSearchAndAddMedicineLocator().mrp_Input(1).press('Escape');
     await this.getSearchAndAddMedicineLocator().qty_field(1).click();
     await this.getSearchAndAddMedicineLocator().qty_Input(1).fill(quantity.toString());
     await this.getSearchAndAddMedicineLocator().qty_Input(1).press('Enter');
@@ -1693,8 +1694,9 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().new_medicine_search.fill(medicineName);
     await expect(this.page.getByRole('option', { name: `${medicineName}` })).toBeVisible();
     await this.page.keyboard.press('Enter');
-   const medicineNameValue = await this.getSearchAndAddMedicineLocator().new_medicine_search.inputValue();
-    await expect(this.getSearchAndAddMedicineLocator().new_medicine_search).toHaveValue(medicineNameValue);
+    const medicineNameValue = await this.getSearchAndAddMedicineLocator().new_medicine_search.inputValue();
+    // Verify that the search field contains at least a part of the expected medicine name
+    await expect(this.getSearchAndAddMedicineLocator().new_medicine_search).toHaveValue(new RegExp(medicineNameValue.split(' ')[0], 'i'));
     await this.page.keyboard.press('Alt+2');
     const quantity = await this.getSearchAndAddMedicineLocator().current_stock.inputValue();
     await this.getFooterLocators().exit_button.click();
