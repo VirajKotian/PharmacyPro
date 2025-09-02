@@ -38,6 +38,8 @@ export class CommonFieldPage {
       autocomplete_open: this.page.locator(commonLocator.AUTOCOMPLETE_OPEN),
       spotlightSearchInput: this.page.getByTestId(commonLocator.SPOTLIGHT_SEARCH_INPUT),
       spotlight0Item: this.page.getByTestId(commonLocator.SPOTLIGHT_0_ITEM),
+      loader: this.page.locator(commonLocator.LOADER).first(),
+
     }
   }
 

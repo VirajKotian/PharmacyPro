@@ -29,6 +29,7 @@ import { getDistributorDetails, getRandomAvailableMedicine } from '../../../util
 import { CommonFieldPage } from '../../common/common-page'
 import { PaymentMode, testData } from '../../../constants/enums'
 import { APiEndpoints } from "../../../constants/api-endpoints";
+import { commonLocator } from "../../common/locator";
 
 export class PurchaseBill {
   readonly page: Page
@@ -1216,6 +1217,7 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().free(1).press('Enter');
     await this.getSearchAndAddMedicineLocator().gst_input(1).fill("0"); //keep gst as 0
     await this.getSearchAndAddMedicineLocator().gst_input(1).press('Enter');
+    await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
     const scheme = await this.getSearchAndAddMedicineLocator().scheme_Rs_field(1).innerText();
     const expectedSchemeValue = rate * free;
     expect(scheme).toBe(expectedSchemeValue.toString());

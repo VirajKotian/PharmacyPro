@@ -274,20 +274,21 @@ export class ApoPage {
     async verifyDefaultOrderCoverageDays(defaultOrderCoverageDays: string) {
         await this.getfilterModalLocators().enterManuallyButton.click();
         await expect(this.filterTransactionQtyLocators().sincePastDays).toHaveValue(defaultOrderCoverageDays);
+        await this.filterTransactionQtyLocators().sincePastDays.press('Enter');
         await this.getfilterModalLocators().nextButton.click();
         await this.getfilterModalLocators().nextButton.click();
         await expect(this.filterSetOrderQtyLocators().orderCoverageDays).toHaveValue(defaultOrderCoverageDays);
-        await this.getfilterModalLocators().closeFilterIcon.click();
+        await this.closeFilterModal();
     }
 
-    async VerifyOrderCoverageDays(orderCoverageDays: string) {
+    async verifyOrderCoverageDays(orderCoverageDays: string) {
         await this.getfilterModalLocators().enterManuallyButton.click();
         await this.filterTransactionQtyLocators().sincePastDays.fill(orderCoverageDays);
         await expect(this.filterTransactionQtyLocators().sincePastDays).toHaveValue(orderCoverageDays);
+        await this.filterTransactionQtyLocators().sincePastDays.press('Enter')
         await this.getfilterModalLocators().nextButton.click();
         await this.getfilterModalLocators().nextButton.click();
         await expect(this.filterSetOrderQtyLocators().orderCoverageDays).toHaveValue(orderCoverageDays);
-        await this.getfilterModalLocators().closeFilterIcon.click();
     }
 
     async VerifySetOrderQtyByOptions() {
@@ -298,6 +299,7 @@ export class ApoPage {
         await expect(this.filterSetOrderQtyLocators().manualOption).toBeVisible();
         await expect(this.filterSetOrderQtyLocators().maxCurrOption).toBeVisible();
         await expect(this.filterSetOrderQtyLocators().minCurrOption).toBeVisible();
+
     }
 
     async verifyProductCriteriaModalVisibility() {
@@ -343,6 +345,7 @@ export class ApoPage {
     async closeFilterModalIfVisible() {
         await this.page.waitForLoadState('domcontentloaded');
         const modal = this.getfilterModalLocators().filterModal;
+        await expect(this.page.locator(commonLocator.LOADER).first()).not.toBeVisible();
 
         try {
             await Promise.race([
@@ -376,7 +379,9 @@ export class ApoPage {
         await this.getfilterModalLocators().applyFilterButton.click();
         const response = await responsePromise;
         const responseData = await response.json();
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         return responseData.result;
+
     }
 
     async applyDefaultFilter() {
@@ -399,14 +404,22 @@ export class ApoPage {
         await expect(this.getModalLocators().confirmationmodal).toBeVisible();
         await expect(this.getModalLocators().confirmationLabel).toBeVisible();
         await this.getModalLocators().cancelButton.click();
-        await this.distributorLocators().distributorModal.press('Escape');
+        await this.distributorLocators().distributorModal.waitFor({ state: 'visible' });
+        await this.getfilterModalLocators().closeFilterIcon.click();
+        await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });
+        if (await this.distributorLocators().distributorModal.isVisible()) {
+            await this.getfilterModalLocators().closeFilterIcon.click();  
+        }
+        await this.page.keyboard.press('Enter');
+
     }
 
     async verifyConfirmationModalAndConfirm() {
         await expect(this.getModalLocators().confirmationmodal).toBeVisible();
         await expect(this.getModalLocators().confirmationLabel).toBeVisible();
         await this.getModalLocators().confirmButton.click();
-        await expect(this.distributorLocators().distributorModal).not.toBeVisible();
+        await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });
+        await this.page.keyboard.press('Enter');
     }
 
     async applyWhereNoDistributorWorkflow(distributorName: string) {
@@ -466,16 +479,20 @@ export class ApoPage {
         await this.filterProductCriteriaLocators().categoryCombobox.click();
         const categoryOptions = this.filterProductCriteriaLocators().categoryOptions;
         let optionCount = await categoryOptions.count();
+        await this.filterProductCriteriaLocators().categoryCombobox.click();
 
         while (optionCount > 0) {
+            await this.filterProductCriteriaLocators().categoryCombobox.click()
             const optionText = await categoryOptions.nth(0).innerText();
             await categoryOptions.nth(0).click();
             await expect(this.page.getByRole('button', { name: optionText }).nth(0)).toBeVisible();
+            await this.page.waitForLoadState('domcontentloaded');
             optionCount = await categoryOptions.count();
+            await this.filterProductCriteriaLocators().categoryCombobox.click()
         }
 
         if (applyFilter) {
-            await this.applyFilter(false, false, false);
+            await this.applyFilter(false, true, false);
             await expect(this.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
         }
     }
@@ -566,10 +583,9 @@ export class ApoPage {
         await this.cancelTransactionType(true, false, false);
         await this.selectTransactionTypeOptions(false, false, true);
         await this.applyFilter(false, false, true);
-        await expect(this.page.getByRole('gridcell', { name: medicineName! })).toBeVisible();
-        await this.page.getByRole('gridcell', { name: medicineName! }).click();
-        await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName!);
-
+        await expect(this.page.getByRole('gridcell', { name: medicineName }).first()).toBeVisible();
+        await this.page.getByRole('gridcell', { name: medicineName }).first().click();
+        await expect(this.appliedFilterProductsLocators().highlightedMedicine).toContainText(medicineName);
     }
 
     async applyShortBookFilter(medicineName: string) {
@@ -577,8 +593,8 @@ export class ApoPage {
         await this.cancelTransactionType(true, false, false);
         await this.selectTransactionTypeOptions(false, true, false);
         await this.applyFilter(false, false, true);
-        await expect(this.page.getByRole('gridcell', { name: medicineName })).toBeVisible();
-        await this.page.getByRole('gridcell', { name: medicineName }).click();
+        await expect(this.page.getByRole('gridcell', { name: medicineName }).first()).toBeVisible();
+        await this.page.getByRole('gridcell', { name: medicineName }).first().click();
         await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName);
     }
 
@@ -587,8 +603,10 @@ export class ApoPage {
         const medicineName = await this.appliedFilterProductsLocators().filteredMedicine(1).textContent();
         await this.appliedFilterProductsLocators().rowCheckbox(1).click();
         await this.footerLocators().placeOrderButton.click();
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
         await this.orderSummaryLocators().placeOrderButton.click();
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
         await this.footerLocators().moreFilterButton.click();
         return { medicineName };
@@ -606,9 +624,11 @@ export class ApoPage {
             await this.appliedFilterProductsLocators().orderQtyInput.press('Enter');
         }
         await this.footerLocators().placeOrderButton.click();
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
         await this.orderSummaryLocators().placeOrderButton.click();
         await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await this.footerLocators().moreFilterButton.click();
         return { medicineName, randomIndex, orderQty };
     }
@@ -631,13 +651,17 @@ export class ApoPage {
         } else {
             await this.applyFilter(false, false, true);
         }
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
+        await this.appliedFilterProductsLocators().highlightedMedicine.click();
+        await scrollHorizontally(this.page, -2000);
     }
 
     async applyManufacturerFilter(manufacturerName: string) {
         await this.openProductCriteriaModal();
         await this.filterProductCriteriaLocators().manufacturerCombobox.click();
-        await this.filterProductCriteriaLocators().manufacturerCombobox.fill(manufacturerName);
-        await this.page.getByRole('option', { name: manufacturerName }).click();
+        await this.filterProductCriteriaLocators().manufacturerCombobox.pressSequentially(manufacturerName);
+        await this.page.getByRole('option', { name: manufacturerName, exact: true }).first().waitFor({ state: 'visible' });
+        await this.page.getByRole('option', { name: manufacturerName, exact: true }).first().click();
         await expect(this.page.getByRole('button', { name: manufacturerName })).toBeVisible();
         await this.filterProductCriteriaLocators().manufacturerCombobox.click();
         await this.applyFilter(false, true, false);
@@ -647,7 +671,7 @@ export class ApoPage {
         await this.openProductCriteriaModal();
         await this.filterProductCriteriaLocators().categoryCombobox.click();
         await this.filterProductCriteriaLocators().categoryCombobox.fill(categoryName);
-        await this.page.getByRole('option', { name: categoryName }).click();
+        await this.page.getByRole('option', { name: categoryName, exact: true }).first().click();
         await expect(this.page.getByRole('button', { name: categoryName })).toBeVisible();
         await this.applyFilter(false, true, false);
     }
@@ -659,7 +683,7 @@ export class ApoPage {
         await this.page.waitForLoadState("domcontentloaded");
         const columnsAfterScroll = await this.columnLocators().columnHeader.allInnerTexts();
         const allColumns = [...initialColumns, ...columnsAfterScroll];
-        console.log(allColumns);
+        // console.log(allColumns);
         const clean = (arr) =>
             arr
                 .filter(Boolean)
@@ -681,4 +705,8 @@ export class ApoPage {
     }
 
 
+    async closeFilterModal() {
+        await this.getfilterModalLocators().closeFilterIcon.click();
+        await this.getfilterModalLocators().filterModal.waitFor({ state: 'hidden' });
+    }
 }

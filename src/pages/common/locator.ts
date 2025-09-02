@@ -20,7 +20,8 @@ export const commonLocator = {
   CONFIGURATION_PASSWORD_MODEL_TEXTINPUT: 'configuration-password-model-textinput',
   CONFIGURATION_PASSWORD: 'PharmacyPr0@1',
   SPOTLIGHT_SEARCH_INPUT: 'spotlight-search-input',
-  SPOTLIGHT_0_ITEM: 'spotlight-search-result-list-item-0'
+  SPOTLIGHT_0_ITEM: 'spotlight-search-result-list-item-0',
+  LOADER: '[class*="MuiCircularProgress-svg"]',
 };
 export const globalShortcutsModalLocator = {
   MODAL: 'global-shortcuts-modal',

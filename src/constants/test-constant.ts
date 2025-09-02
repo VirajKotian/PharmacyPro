@@ -1045,7 +1045,9 @@ export const apoDefaultEnabledColumns = [
   "Max Stk",
   "Min Stk",
   "Order Qty",
+  "Placed Quantity",
   "Product",
+  "Sales Quantity",
   "Sr. No.",
   "Tags",
 ]
