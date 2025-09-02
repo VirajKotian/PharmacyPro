@@ -12,9 +12,10 @@ export const purchaseMedicineRequestBody = (
   medicineId: string,
   distributorId: string
 ) => {
+  const fakerData = fakerUtils(); 
   return {
     distributorId: distributorId,
-    invoice: faker.string.numeric(6),
+    invoice: fakerData.invoiceNo,
     credit: 0,
     roff: 0,
     remarks: `This is the remarks for ${faker.person.firstName()}`,

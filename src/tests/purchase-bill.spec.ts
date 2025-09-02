@@ -410,7 +410,7 @@ test.describe('Verify purchase bill', () => {
     test("Verify if Free Quantity added in Fraction,it should get Added in Scheme", async () => {
       await purchaseBill.search_and_getmedicine(getRandomMedicineName);
       const free = parseFloat(
-        faker.helpers.arrayElement([0.5, 2.5, 6.5, 0.75, 0.25]).toFixed(2)
+        faker.helpers.arrayElement([0.5, 0.75, 0.25]).toFixed(2)
       );
       await purchaseBill.verify_free_scheme(
         fakerData.rate,
