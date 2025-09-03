@@ -51,7 +51,7 @@ export default defineConfig({
     launchOptions: {
       args: ['--window-position=0,0']
     },
-    trace: 'on'
+    trace: 'retain-on-failure'
   },
   projects: [
     {
