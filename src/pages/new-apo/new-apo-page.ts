@@ -604,7 +604,7 @@ export class ApoPage {
         await this.appliedFilterProductsLocators().rowCheckbox(1).click();
         await this.footerLocators().placeOrderButton.click();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
-        await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await this.orderSummaryLocators().orderSummaryModal.waitFor({ state: 'visible' });
         await this.orderSummaryLocators().placeOrderButton.click();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
@@ -625,7 +625,7 @@ export class ApoPage {
         }
         await this.footerLocators().placeOrderButton.click();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
-        await expect(this.orderSummaryLocators().orderSummaryModal).toBeVisible();
+        await this.orderSummaryLocators().orderSummaryModal.waitFor({ state: 'visible' });
         await this.orderSummaryLocators().placeOrderButton.click();
         await expect(this.getToastMessageLocators().successToastMessage).toBeVisible();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
