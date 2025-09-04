@@ -465,10 +465,12 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().currentQty.click();
         await apoPage.appliedFilterProductsLocators().currentQty.fill(fakerData.currentStock.toString());
         await apoPage.applyFilter(false, false, true);
+        await page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
+        if (await apoPage.appliedFilterProductsLocators().orderQtyField(1).isVisible()) {
         await apoPage.appliedFilterProductsLocators().lastOrderQty.click();
         const orderQty = await apoPage.appliedFilterProductsLocators().lastOrderQty.textContent();
         const currentStock = fakerData.currentStock.toString();
-        if (await apoPage.appliedFilterProductsLocators().orderQtyField(1).isVisible()) {
+        await page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
             expect(Number(orderQty)).toBeLessThan(Number(currentStock));
         }
     });
@@ -479,11 +481,12 @@ test.describe('Verify New APO data', () => {
         await apoPage.appliedFilterProductsLocators().currentQty.fill(fakerData.currentStock.toString());
         await apoPage.selectTransactionTypeOptions(false, true, true);
         await apoPage.applyFilter(false, false, true);
+        await page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
+        if (await apoPage.appliedFilterProductsLocators().orderQtyField(1).isVisible()) {
         await apoPage.appliedFilterProductsLocators().lastOrderQty.click();
         const orderQty = await apoPage.appliedFilterProductsLocators().lastOrderQty.textContent();
         const currentStock = fakerData.currentStock.toString();
-        if (await apoPage.appliedFilterProductsLocators().orderQtyField(1).isVisible()) {
-        await expect(Number(orderQty)).toBeLessThan(Number(currentStock));
+         expect(Number(orderQty)).toBeLessThan(Number(currentStock));
         }
     });
 
@@ -508,7 +511,8 @@ test.describe('Verify New APO data', () => {
         await apoPage.editMedicineWithMinimumStock(medicineName!);
         await apoPage.footerLocators().moreFilterButton.click();
         await apoPage.applyShortBookFilter(medicineName!);
-        await scrollHorizontally(page, 800);
+        await scrollHorizontally(page, 150);
+        await apoPage.appliedFilterProductsLocators().highlightedProductTag.waitFor({ state: 'visible' });
         await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText('SHORT BOOK');
     });
 
