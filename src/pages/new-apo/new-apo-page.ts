@@ -405,12 +405,12 @@ export class ApoPage {
         await expect(this.getModalLocators().confirmationLabel).toBeVisible();
         await this.getModalLocators().cancelButton.click();
         await this.distributorLocators().distributorModal.waitFor({ state: 'visible' });
-        await this.getfilterModalLocators().closeFilterIcon.click();
-        await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });
+        await this.distributorLocators().distributorModal.press('Tab') 
         if (await this.distributorLocators().distributorModal.isVisible()) {
-            await this.getfilterModalLocators().closeFilterIcon.click();  
+            await this.distributorLocators().distributorModal.press('Tab')
+            await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });  
         }
-        await this.page.keyboard.press('Enter');
+         await this.page.keyboard.press('Enter');
 
     }
 
@@ -593,8 +593,8 @@ export class ApoPage {
         await this.cancelTransactionType(true, false, false);
         await this.selectTransactionTypeOptions(false, true, false);
         await this.applyFilter(false, false, true);
-        await expect(this.page.getByRole('gridcell', { name: medicineName }).first()).toBeVisible();
-        await this.page.getByRole('gridcell', { name: medicineName }).first().click();
+        await expect(this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first()).toBeVisible();
+        await this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first().click();
         await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName);
     }
 

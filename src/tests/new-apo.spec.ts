@@ -367,6 +367,7 @@ test.describe('Verify New APO data', () => {
         await apoPage.applyDefaultFilter();
         await apoPage.searchAndAddProductLocators().searchProduct.click();
         await apoPage.searchAndAddProductLocators().searchProduct.fill('###');
+        await apoPage.searchAndAddProductLocators().medicineListModal.waitFor({ state: 'visible' });
         await expect(apoPage.searchAndAddProductLocators().medicineListModal).toBeVisible();
     });
 
@@ -527,7 +528,7 @@ test.describe('Verify New APO data', () => {
         await apoPage.getToastMessageLocators().successToastMessage.waitFor({ state: 'hidden' });
         await apoPage.closeTab(2);
         await apoPage.applyShortBookFilter(getMedicineResponse.medicineNameDetailed);
-        await scrollHorizontally(page, 800);
+        await scrollHorizontally(page, 150);
         await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText('SHORT BOOK');
     });
 
@@ -544,7 +545,7 @@ test.describe('Verify New APO data', () => {
         await expect(apoPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getProductAddedToShortBookMessage)
         await apoPage.closeTab(2);
         await apoPage.applyShortBookFilter(getMedicineResponse.medicineNameDetailed);
-        await scrollHorizontally(page, 800);
+        await scrollHorizontally(page, 150);
         await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toHaveText('SHORT BOOK(2)');
     });
 
@@ -554,7 +555,7 @@ test.describe('Verify New APO data', () => {
         await page.locator('body').press('F1');
         await apoPage.createPromiseOrder(salesBillResponse.patient.patientName, getMedicineResponse.medicineNameDetailed);
         await apoPage.applyPromiseOrderFilter(getMedicineResponse.medicineNameDetailed);
-        await scrollHorizontally(page, 1000);
+        await scrollHorizontally(page, 150);
         await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText('PROMISE ORDER');
     });
 
@@ -564,7 +565,7 @@ test.describe('Verify New APO data', () => {
         const qty = fakerData.loose
         await apoPage.createPromiseOrder(salesBillResponse.patient.patientName, getMedicineResponse.medicineNameDetailed, qty, true);
         await apoPage.applyPromiseOrderFilter(getMedicineResponse.medicineNameDetailed);
-        await scrollHorizontally(page, 800);
+        await scrollHorizontally(page, 150);
         await expect(apoPage.appliedFilterProductsLocators().highlightedProductTag).toContainText(`PROMISE ORDER(${qty})`);
     });
 
@@ -1254,7 +1255,6 @@ test.describe('Verify New APO data', () => {
         await fileInput.setInputFiles('src/test-data/APO Csv test upload.CSV');
         await expect(apoPage.appliedFilterProductsLocators().filteredMedicine(1)).toBeVisible();
     });
-
 
     test('Verify user is getting the list of column checkbox when user press Alt + O', async () => {
         await apoPage.applyDefaultFilter();
