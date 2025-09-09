@@ -396,7 +396,9 @@ export class ApoPage {
         await this.applyDefaultFilter();
         const distributorName = await this.appliedFilterProductsLocators().distributorName(1).textContent();
         await this.appliedFilterProductsLocators().distributorName(1).click();
-        await expect(this.distributorLocators().distributorName(1)).toHaveText(distributorName!);
+        await this.page.getByRole('gridcell', { name: distributorName! }).first().waitFor({ state: 'visible' });
+        await this.page.getByRole('gridcell', { name: distributorName! }).first().click();
+        await expect(this.page.getByRole('gridcell', { name: distributorName! }).first()).toHaveText(distributorName!);
         return distributorName;
     }
 
@@ -593,6 +595,7 @@ export class ApoPage {
         await this.cancelTransactionType(true, false, false);
         await this.selectTransactionTypeOptions(false, true, false);
         await this.applyFilter(false, false, true);
+        await this.appliedFilterProductsLocators().filteredMedicine(1).waitFor({ state: 'visible' });
         await expect(this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first()).toBeVisible();
         await this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first().click();
         await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName);
@@ -653,7 +656,7 @@ export class ApoPage {
         }
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await this.appliedFilterProductsLocators().highlightedMedicine.click();
-        await scrollHorizontally(this.page, -2000);
+        await scrollHorizontally(this.page, -500);
     }
 
     async applyManufacturerFilter(manufacturerName: string) {

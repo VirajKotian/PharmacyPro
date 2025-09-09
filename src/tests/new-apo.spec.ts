@@ -522,6 +522,7 @@ test.describe('Verify New APO data', () => {
         await page.locator('body').press('F1');
         await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
         await page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
+        await salesBillPage.getSearchAndAddMedicineLocator().qtyInput.waitFor({ state: 'visible' });
         await expect(salesBillPage.getSearchAndAddMedicineLocator().qtyInput).toHaveValue('1');
         await page.locator('body').press('Control+O');
         await expect(apoPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getProductAddedToShortBookMessage)
