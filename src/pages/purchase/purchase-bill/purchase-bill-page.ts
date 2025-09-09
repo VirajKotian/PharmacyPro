@@ -1147,6 +1147,7 @@ export class PurchaseBill {
     await this.getSearchAndAddMedicineLocator().select_all.waitFor({
       state: "attached",
     });
+    await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
     await this.getSearchAndAddMedicineLocator().select_all.check();
     for (let i = 0; i < columns.columnOptions.length; i++) {
       const checkboxLocator =
