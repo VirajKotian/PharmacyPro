@@ -839,8 +839,15 @@ export class DistributorPaymentPage {
   }
 
   async addInvoice() {
-    await expect(this.getFooterLocators().paymentInvoice).toBeEnabled();
+    await this.getFooterLocators().paymentInvoice.waitFor({state:'visible'});
+    const responsePromise = this.page.waitForResponse(
+          response =>
+            response.url().includes('/service/protected/v0/inventory/get/pending?distributorId') &&
+            response.status() === 200 &&
+            response.request().method() === 'GET'
+        )
     await this.getFooterLocators().paymentInvoice.click();
+    await responsePromise
     await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({ state: 'visible' });
     await this.getInvoiceDrawerLocators().checkboxList.nth(0).waitFor({ state: 'visible' });
     const invoice = await this.getInvoiceDrawerLocators().invoiceRows.nth(0).textContent();

@@ -731,15 +731,12 @@ test.describe('Verify purchase bill', () => {
     await purchaseBill.getInvoiceInfoDrawerLocators().invoiceInfoContainer.waitFor({ state: 'visible' });
     await purchaseBill.getInvoiceInfoDrawerLocators().productRow.first().click();
     await expect(page.getByRole('gridcell', { name: `${medicineName}` })).toHaveText(medicineName);
-   // expect(purchaseBill.getInvoiceInfoDrawerLocators().productRow.first()).toHaveText(medicineName);
     await purchaseBill.getInvoiceInfoDrawerLocators().manufacturerRow.first().waitFor({ state: 'visible' });
     expect(purchaseBill.getInvoiceInfoDrawerLocators().manufacturerRow.first()).toHaveText(manufacturerName);
     await purchaseBill.getInvoiceInfoDrawerLocators().batchNumberRow.first().waitFor({ state: 'visible' });
     expect(purchaseBill.getInvoiceInfoDrawerLocators().batchNumberRow.first()).toHaveText(batchNumber);
     await purchaseBill.getInvoiceInfoDrawerLocators().quantityRow.first().waitFor({ state: 'visible' });
     expect(purchaseBill.getInvoiceInfoDrawerLocators().quantityRow.first()).toHaveText(quantity);
-    console.log('formattedExpiry', formattedExpiry);
-    //await expect(page.getByRole('gridcell', { name: `${formattedExpiry}` })).toHaveText(formattedExpiry)
     await purchaseBill.getInvoiceInfoDrawerLocators().expiryRow.first().waitFor({ state: 'visible' });
     expect(purchaseBill.getInvoiceInfoDrawerLocators().expiryRow.first()).toHaveText(formattedExpiry);
     expect(purchaseBill.getInvoiceInfoDrawerLocators().costPriceRow.first()).toHaveText(costPrice);
