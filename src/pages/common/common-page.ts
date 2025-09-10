@@ -109,7 +109,7 @@ export class CommonFieldPage {
   async searchModule(moduleName: string) {
     await this.page.locator('body').press('ControlOrMeta+ ');
     await this.getCommonLocators().spotlightSearchInput.click();
-    await this.getCommonLocators().spotlightSearchInput.fill(moduleName);
+    await this.getCommonLocators().spotlightSearchInput.locator('input').fill(moduleName);
     await expect(this.getCommonLocators().spotlight0Item).toBeVisible();
     await this.page.waitForLoadState('load')
     await this.page.keyboard.press('Enter')

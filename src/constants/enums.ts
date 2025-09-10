@@ -140,3 +140,11 @@ export enum TooltipFormulas {
 export enum BANKNAME{
   AXIS_BANK = 'Axis Bank',
 }
+export enum GstSales {
+  BILL = 'BILL',
+  OTC = 'OTC',
+  STAGE = 'STAGE',
+  REGISTER = 'REGISTER',
+  PENDING = 'PENDING',
+  NET_PROFIT = 'NET PROFIT ₹',
+}
