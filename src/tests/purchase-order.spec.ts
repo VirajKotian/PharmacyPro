@@ -406,5 +406,4 @@ test.describe('Verify purchase order', () => {
         await purchaseOrder.verifyRackIsSetOnProductMaster(rack, getRandomMedicineName);
         await page.keyboard.press('Escape');
     });
-
 })

@@ -133,5 +133,6 @@ export const fakerUtils = () => {
       year: "2-digit",
     })
     .replace("/", "/"),
+    limit: faker.number.int({ min: 1, max: 100 }),
   }
 }

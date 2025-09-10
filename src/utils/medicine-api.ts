@@ -512,12 +512,12 @@ export const saveSalesReturnBill = async (
 
 
 
-export const getReportList = async (request: APIRequestContext, token: string, startDate: string, endDate: string) => {
+export const getReportList = async (request: APIRequestContext, token: string, startDate: string, endDate: string,orderStatus?: string,savedBy?: string,patientName?: string,paymentMedium?: string,terminal?: string,limit?: number) => {
   try {
     const getResponse = await request.post(
       `${APiEndpoints.BASE_URL}${APiEndpoints.REPORT_LIST_ENDPOINT}`,
       {
-        data: gstSalesFilters(startDate, endDate),
+        data: gstSalesFilters({startDate, endDate,orderStatus,savedBy,patientName,paymentMedium,terminal,limit}),
         headers: {
           ...headers,
           token: `${token}`,

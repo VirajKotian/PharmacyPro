@@ -478,70 +478,89 @@ export const patientDetails = {
 
 
 
-export const gstSalesFilters = (startDate: string, endDate: string) => {
+type GstSalesFiltersParams = {
+  startDate: string;
+  endDate: string;
+  orderStatus?: string;
+  savedBy?: string;
+  patientName?: string;
+  paymentMedium?: string;
+  terminal?: string;
+  limit?: number;
+};
+
+export const gstSalesFilters = ({
+  startDate,
+  endDate,
+  orderStatus,
+  savedBy,
+  patientName,
+  paymentMedium,
+  terminal,
+  limit
+}: GstSalesFiltersParams) => {
+  const filters: any[] = [
+    {
+      fieldName: "business_date",
+      fieldType: { type: "date", operation: "between" },
+      start: startDate,
+      end: endDate,
+    }
+  ];
+
+  if (orderStatus) {
+    filters.push({
+      fieldName: "order_status",
+      fieldType: { type: "string", operation: "similar_to" },
+      fieldValue: orderStatus,
+    });
+  }
+
+  if (savedBy) {
+    filters.push({
+      fieldName: "saved_by",
+      fieldType: { type: "string", operation: "similar_to" },
+      fieldValue: savedBy,
+    });
+  }
+
+  if (patientName) {
+    filters.push({
+      fieldName: "patient_name",
+      fieldType: { type: "string", operation: "like" },
+      fieldValue: patientName,
+    });
+  }
+
+  if (paymentMedium) {
+    filters.push({
+      fieldName: "payment_medium",
+      fieldType: { type: "string", operation: "eq" },
+      fieldValue: paymentMedium,
+    });
+  }
+
+  if (terminal) {
+    filters.push({
+      fieldName: "terminal",
+      fieldType: { type: "string", operation: "like" },
+      fieldValue: terminal,
+    });
+  }
+
   return {
     identifier: "gst_sales",
-    filters: [
-      {
-        fieldName: "business_date",
-        fieldType: {
-          type: "date",
-          operation: "between"
-        },
-        start: startDate,
-        end: endDate
-      },
-      //   {
-      //     fieldName: "order_status",
-      //     fieldType: {
-      //       type: "string",
-      //       operation: "similar_to"
-      //     },
-      //     fieldValue: "BILL"
-      //   },
-      //   {
-      //     fieldName: "saved_by",
-      //     fieldType: {
-      //       type: "string",
-      //       operation: "similar_to"
-      //     },
-      //     fieldValue: "admin"
-      //   },
-      //   {
-      //     fieldName: "patient_name",
-      //     fieldType: {
-      //       type: "string",
-      //       operation: "like"
-      //     },
-      //     fieldValue: "%AASTHA AGARWAL%"
-      //   },
-      //   {
-      //     fieldName: "payment_medium",
-      //     fieldType: {
-      //       type: "string",
-      //       operation: "eq"
-      //     },
-      //     fieldValue: "CASH"
-      //   },
-      //   {
-      //     fieldName: "terminal",
-      //     fieldType: {
-      //       type: "string",
-      //       operation: "like"
-      //     },
-      //     fieldValue: "%mayur%"
-      //   }
-    ],
+    filters,
     isFilterChanged: true,
     orderBy: [
       {
         fieldName: "created_time",
-        orderType: "desc"
+        orderType: "desc",
       }
     ],
-    limit: 100
-  }
-}
+    limit: limit ?? 100,
+  };
+};
 
 export function formatDate(date: Date): string {
   const year = date.getFullYear();
