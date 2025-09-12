@@ -66,17 +66,14 @@ export class PurchaseReturnPage {
         response.request().method() === 'GET'
     )
     await this.getPurchaseReturnLocators()
-      .distributorInput.locator('input')
+      .distributorInput
       .fill(distributorName)
     await responsePromise
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({state: 'visible'})
 
     await this.getPurchaseReturnLocators()
       .distributorSearchGridRow.nth(1)
       .click({ trial: true })
-    await this.getPurchaseReturnLocators()
-      .distributorSearchGridRow.nth(1)
-      .click()
-
     await this.page.keyboard.press('Enter')
     await this.page.waitForLoadState('networkidle')
     const remark = fakerUtils().remark
