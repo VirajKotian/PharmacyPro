@@ -10,10 +10,10 @@ const cdPer=parseInt(faker.string.numeric(2));
 
 export const purchaseMedicineRequestBody = (
   medicineId: string,
-  distributorId: string
+  distributorId: string,
+  isChallan?: boolean 
 ) => {
-  const fakerData = fakerUtils(); 
-  return {
+  const body: any = {
     distributorId: distributorId,
     invoice: fakerData.invoiceNo,
     credit: 0,
@@ -58,4 +58,10 @@ export const purchaseMedicineRequestBody = (
       },
     ],
   };
+
+  if (typeof isChallan !== 'undefined') {
+    body.isChallan = isChallan;
+  }
+
+  return body;
 };

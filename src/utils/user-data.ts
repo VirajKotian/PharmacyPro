@@ -590,3 +590,29 @@ export function getDateRangeForTesting(daysBack: number){
     endDate: formatDate(endDate)
   };
 }
+
+
+export const gstPurchaseReturnFilters = (startDate: string, endDate: string) => {
+  return {
+    identifier: "gst_purchase_return",
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between"
+        },
+        start: startDate,
+        end: endDate
+      }
+    ],
+    isFilterChanged: true,
+    orderBy: [
+      {
+        fieldName: "business_date",
+        orderType: "desc"
+      }
+    ],
+    limit: 100
+  }
+}

@@ -12,7 +12,7 @@ import { warnMessageList, successMessageList } from '../constants/test-constant'
 import { getDistributorDetails, getRandomAvailableMedicine, purchaseMedicine } from '../utils/medicine-api'
 
 
-test.describe('Verify purchase order', () => {
+test.describe('Verify purchase return', () => {
   let page: Page
   let purchaseOrder: PurchaseOrderPage
   let purchaseReturn: PurchaseReturnPage

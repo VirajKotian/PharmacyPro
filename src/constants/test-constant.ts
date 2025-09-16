@@ -737,6 +737,14 @@ export enum constantData {
   STOCK_AUDIT_PLACEHOLDER_TEXT = 'Scan or search products you want to audit',
   STOCK_AUDIT_DELETE_WARNING_MSG = 'Please select a product to delete',
   STOCK_AUDIT_ADD_PRODUCT_WARNING_MSG = 'Please add a product.',
+  CHALLAN_ORDER_DELETE_SUCCESS_MSG = 'Successfully deleted.',
+  CHALLAN_DISTRIBUTOR_FILTER_PLACEHOLDER_TEXT = 'Search distributor here',
+  CHALLAN_ORDER_STATUS = 'ALL',
+  CHALLAN_ORDER_PAYMENT_STATUS = 'ALL',
+  CHALLAN_ORDER_STATUS_CHALLAN = 'CHALLAN',
+  PURCHASE_RETURN_GST_SORT_BY_VALUE = 'Created Date',
+  PURCHASE_RETURN_GST_SORT_BY_VALUE_DEFAULT = 'Transaction Date',
+  PURCHASE_RETURN_GST_FILTER_PLACEHOLDER_TEXT = 'Search distributor here',
 }
 
 export const salesReturnOrdersReportColumns = {
@@ -896,6 +904,100 @@ export const salesReturnGstReportColumns = {
     'Shift Id'
   ]
 }
+
+export const purchaseReturnGstColumns = {
+  columnOptions: [
+    'Invoice',
+    'Return Order Id',
+    'Distributor Id',
+    'Distributor',
+    'Date',
+    'CGST ₹',
+    'SGST ₹',
+    'IGST ₹',
+    'CESS ₹',
+    'NET GST ₹',
+    'Amount ₹',
+    '0 GST ₹',
+    '0 AMT ₹',
+    '5 GST ₹',
+    '5 AMT ₹',
+    '12 GST ₹',
+    '12 AMT ₹',
+    '18 GST ₹',
+    '18 AMT ₹',
+    '28 GST ₹',
+    '28 AMT ₹',
+    'OTH GST ₹',
+    'OTH AMT',
+    'TAXABLE AMT',
+    'Terminal',
+    'Shift Id'
+  ],
+  lockedColumns: [
+    'Invoice',
+  ],
+  unlockedColumns: [
+    'Return Order Id',
+    'Distributor Id',
+    '0 GST ₹',
+    '0 AMT ₹',
+    '5 GST ₹',
+    '5 AMT ₹',
+    '12 GST ₹',
+    '12 AMT ₹',
+    '18 GST ₹',
+    '18 AMT ₹',
+    '28 GST ₹',
+    '28 AMT ₹',
+    'OTH GST ₹',
+    'OTH AMT',
+    'Shift Id'
+  ]
+}
+
+export const challanOrderColumns = {
+  columnOptions: [
+    'Id',
+    'Distributor Id',
+    'Distributor',
+    'Date',
+    'Challan Number',
+    'Invoice Number',
+    'Amount ₹',
+    'CD ₹',
+    'Tax ₹',
+    'User',
+    'User Full Name',
+    'MRP ₹',
+    'Status',
+    'Amt w/o Disc ₹',
+    'R. Off ₹',
+    'Terminal',
+    'Shift Id'
+  ],
+  lockedColumns: [
+    'Id',
+    'Date'
+  ],
+  unlockedColumns: [
+    'Distributor Id',
+    'Distributor',
+    'Challan Number',
+    'Invoice Number',
+    'Amount ₹',
+    'CD ₹',
+    'Tax ₹',
+    'User',
+    'User Full Name',
+    'MRP ₹',
+    'Status',
+    'Amt w/o Disc ₹',
+    'R. Off ₹',
+    'Terminal',
+    'Shift Id'
+  ]
+};
 
 export const gstSalesColumns = {
   columnOptions: [

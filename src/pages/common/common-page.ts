@@ -1,6 +1,8 @@
-import { expect, Locator, Page } from '@playwright/test'
+import { Download, expect, Locator, Page } from '@playwright/test'
 import { commonLocator, globalShortcutsModalLocator } from './locator'
 import { MODULE_NAME } from '../../constants/enums'
+import path from 'path'
+import { existsSync } from 'fs'
 
 export class CommonFieldPage {
   readonly page: Page
@@ -113,5 +115,24 @@ export class CommonFieldPage {
     await expect(this.getCommonLocators().spotlight0Item).toBeVisible();
     await this.page.waitForLoadState('load')
     await this.page.keyboard.press('Enter')
+  }
+
+  async getUniqueFileName(dir: string, fileName: string): Promise<string> {
+    const ext = path.extname(fileName);
+    const base = path.basename(fileName, ext);
+    let uniqueName = fileName;
+    let counter = 1;
+    while (existsSync(path.join(dir, uniqueName))) {
+      uniqueName = `${base}(${counter})${ext}`;
+      counter++;
+    }
+    return uniqueName;
+  }
+
+  async quickExport(download: Download) {
+    const downloadsDir = './downloads';
+    const fileName = download.suggestedFilename();
+    const uniqueFileName =  await this.getUniqueFileName(downloadsDir, fileName);
+    await download.saveAs(path.join(downloadsDir, uniqueFileName));
   }
 }
