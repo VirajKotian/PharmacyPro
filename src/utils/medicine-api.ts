@@ -2,6 +2,7 @@ import { APIRequestContext } from 'playwright'
 import { APiEndpoints } from '../constants/api-endpoints'
 import { faker } from '@faker-js/faker'
 import { purchaseMedicineRequestBody } from '../request-body/purchase-medicine'
+import { purchaseReturnRequestBody } from '../request-body/purchase-return'
 import { salesDoctorRequestBody } from '../request-body/sales-doctor'
 import { createBankAccount } from './user-data'
 import { salesReturnRequestBody } from '../request-body/sales-return'
@@ -93,12 +94,13 @@ export const purchaseMedicine = async (
   request: APIRequestContext,
   token: string,
   medicineId: string,
-  distributorId: string
+  distributorId: string,
+  isChallan?: boolean
 ) => {
   const getResponse = await request.post(
     `${APiEndpoints.BASE_URL}${APiEndpoints.PURCHASE_MEDICINE}`,
     {
-      data: purchaseMedicineRequestBody(medicineId, distributorId),
+      data: purchaseMedicineRequestBody(medicineId, distributorId, isChallan),
       headers: {
         ...headers,
         token: `${token}`
@@ -575,3 +577,133 @@ export const getDashboardSalesSummary = async (
     throw error;
   }
 };
+
+export const savePurchaseReturn = async (
+  request: APIRequestContext,
+  token: string,
+  purchaseMedicineResponse: any,
+  medicineResponse: any,
+  distributorId: string
+) => {
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.PURCHASE_RETURN_SAVE}`,
+    {
+      data: purchaseReturnRequestBody(purchaseMedicineResponse, medicineResponse, distributorId),
+      headers: {
+        ...headers,
+        token: `${token}`
+      }
+    }
+  )
+  const purchaseReturnResponse = await getResponse.json()
+  return purchaseReturnResponse.result
+}
+
+export const challanOrdersList = async (
+  request: APIRequestContext,
+  token: string,
+  limit?: number,
+  filters?: {
+    fieldName: string;
+    fieldType: {
+      type: string;
+      operation: string;
+    };
+    fieldValue?: string;
+  }[],
+  startDate?: string,
+  endDate?: string,
+  orderBy?: {
+    fieldName: string;
+    orderType: string;
+  }[]
+) => {
+  const payload = {
+    identifier: "challan",
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between",
+        },
+        start: startDate,
+        end: endDate,
+      },
+      ...(filters || [])
+    ],
+    isFilterChanged: true,
+    limit: limit || 100,
+    orderBy: orderBy || [
+      {
+        fieldName: "business_date",
+        orderType: "desc"
+      }
+    ]
+  };
+
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.FILTER_LIST}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+        'Content-Type': 'application/json', 
+      },
+      data: JSON.stringify(payload),
+    }
+  );
+
+  const responseJson = await getResponse.json();
+  return responseJson;
+};
+
+export const purchaseReturnGstList = async (
+  request: APIRequestContext,
+  token: string,
+  limit?: number,
+  filters?: {
+    fieldName: string;
+    fieldType: {
+      type: string;
+      operation: string;
+    };
+    fieldValue?: string;
+  }[],
+  startDate?: string,
+  endDate?: string,
+) => {
+   const payload = {
+    identifier: "gst_purchase_return",
+    filters: [
+      {
+        fieldName: "business_date",
+        fieldType: {
+          type: "date",
+          operation: "between",
+        },
+        start: startDate,
+        end: endDate,
+      },
+      ...(filters || [])
+    ],
+    isFilterChanged: false,
+    limit: limit,
+  };
+
+  const getResponse = await request.post(
+    `${APiEndpoints.BASE_URL}${APiEndpoints.FILTER_LIST}`,
+    {
+      headers: {
+        ...headers,
+        token: `${token}`,
+        'Content-Type': 'application/json', 
+      },
+      data: JSON.stringify(payload),
+
+    }
+  );
+
+  const responseJson = await getResponse.json();
+  return responseJson;  
+}

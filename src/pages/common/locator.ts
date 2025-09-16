@@ -69,3 +69,22 @@ export const paymentDetailsSelectors = {
   CHEQUENUMBER_ROWS: '[role="gridcell"][col-id="chequeNumber"]',
   TOTAL_PAID_ROWS: '[role="gridcell"][col-id="totalPaid"]',
 }
+
+export const columnLocators = {
+  COLUMN_BUTTON: 'report-grid-column-cta',
+  COLUMN_DRAWER: 'report-grid-column-filter-drawer',
+  COLUMN_DRAWER_SELECT_ALL_CHECKBOX: 'columns-select-all-checkbox',
+};
+
+export const configurationLocators = {
+  REPORT_DATA: 'other-config-number-of-days-for-report-data',
+}
+
+export const filterLocators = {
+  FILTER_BUTTON: 'report-grid-filter-cta',
+  FILTER_CONTAINER: 'report-grid-filter-drawer',
+};
+
+export const reportGridBody = {
+  AG_BODY_VIEWPORT: '.ag-body-viewport',
+};

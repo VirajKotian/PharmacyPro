@@ -11,6 +11,8 @@ export enum MODULE_NAME {
   SALES_RETURN_GST = 'GST SALES RETURN',
   GST_SALES = 'GST SALES',
   STOCK_AUDIT = 'Stock Audit',
+  PURCHASE_RETURN_GST = 'GST GRN (Purchase) Return',
+  CHALLAN_ORDERS = 'Challan Orders',
 }
 
 export enum DISTRIBUTOR_NAME {
@@ -147,4 +149,14 @@ export enum GstSales {
   REGISTER = 'REGISTER',
   PENDING = 'PENDING',
   NET_PROFIT = 'NET PROFIT ₹',
+}
+
+export enum ChallanOrderStatus {
+  CHALLAN = 'CHALLAN',
+  CLOSED = 'CLOSED'
+}
+
+export enum ChallanOrderPaymentStatus {
+  PAID = 'PAID',
+  UNPAID = 'UNPAID'
 }
