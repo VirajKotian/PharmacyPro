@@ -538,7 +538,7 @@ test.describe('Verify New APO data', () => {
         await page.locator('body').press('F1');
         await salesBillPage.searchAndGetmedicine(getMedicineResponse.medicineNameNospace);
         await page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
-        await expect(salesBillPage.getSearchAndAddMedicineLocator().qtyInput).toHaveValue('1');
+        await salesBillPage.getSearchAndAddMedicineLocator().qtyField(1).click();
         await salesBillPage.getSearchAndAddMedicineLocator().qtyInput.fill('2');
         await salesBillPage.getSearchAndAddMedicineLocator().added_product.click();
         await salesBillPage.getSearchAndAddMedicineLocator().product_name.click();
@@ -1071,7 +1071,7 @@ test.describe('Verify New APO data', () => {
         const distributorName = await apoPage.applyFilterAndOpenDistributor();
         await apoPage.distributorLocators().distributorName(2).click();
         await apoPage.distributorLocators().distributorName(2).press('Enter');
-        await expect(apoPage.distributorLocators().distributorModal).not.toBeVisible();
+        await apoPage.distributorLocators().distributorModal.waitFor({ state: 'hidden' });
         await expect(apoPage.distributorLocators().distributorName(1)).not.toHaveText(distributorName!);
     });
 

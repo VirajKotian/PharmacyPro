@@ -89,6 +89,7 @@ export const appliedFilterProductsSelectors = {
     HIGHLIGHTED_PRODUCT_TAG: '[aria-selected="true"] [col-id="tags"]',
     CHECKBOX: '[col-id="checked"] [type="checkbox"]',
     HIGHLIGHTED_MEDICINE_CHECKBOX: '[aria-selected="true"] [type="checkbox"]',
+    HIGHLIGHTED_ROW: '[aria-selected="true"]',
     ORDER_QTY: '[col-id="order_qty"]',
     SALES_QTY: '[col-id="sales_quantity"]',
     MAX_STOCK: '[col-id="max_stock"]',
@@ -152,7 +153,8 @@ export const editMedicineDetailsSelectors = {
 
 export const salesSelectors = {
 
-    PATIENT_INPUT: 'sales-patient-input',
+    //PATIENT_INPUT: 'sales-patient-input',
+    PATIENT_INPUT: '#sales_patient',
     MEDICINE_GRID_CONTAINER: 'sales-medicine-grid-sales-bill-container',
     PROMISE_ORDER_ADD_BUTTON: 'sales-promise-order-add-button',
     PROMISE_ORDER_SAVE_BUTTON: 'sales-promise-order-save-button',
