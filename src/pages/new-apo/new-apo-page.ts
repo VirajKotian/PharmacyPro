@@ -140,6 +140,7 @@ export class ApoPage {
         return {
             filteredMedicine: (i) => this.page.locator(appliedFilterProductsSelectors.MEDICINES).nth(i + 1),
             medicine: this.page.locator(appliedFilterProductsSelectors.MEDICINES),
+            highlightedRow: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_ROW).nth(1),
             highlightedMedicine: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_MEDICINE),
             highlightedProductTag: this.page.locator(appliedFilterProductsSelectors.HIGHLIGHTED_PRODUCT_TAG),
             rowCheckbox: (i) => this.page.locator(appliedFilterProductsSelectors.CHECKBOX).nth(i + 1),
@@ -208,7 +209,8 @@ export class ApoPage {
 
     salesLocators = () => {
         return {
-            patientInput: () => this.page.getByTestId(salesSelectors.PATIENT_INPUT),
+            //patientInput: () => this.page.getByTestId(salesSelectors.PATIENT_INPUT),
+            patientInput: () => this.page.locator(salesSelectors.PATIENT_INPUT),
             patientNameGridCell: (patientName: string) => this.page.getByRole('gridcell', { name: patientName }),
             medicineGridContainer: () => this.page.getByTestId(salesSelectors.MEDICINE_GRID_CONTAINER),
             promiseOrderAddButton: () => this.page.getByTestId(salesSelectors.PROMISE_ORDER_ADD_BUTTON),
@@ -425,6 +427,7 @@ export class ApoPage {
     }
 
     async applyWhereNoDistributorWorkflow(distributorName: string) {
+
         await expect(this.appliedFilterProductsLocators().distributorName(1)).not.toHaveText(distributorName);
         await expect(this.appliedFilterProductsLocators().distributorName(1)).toHaveText('');
         await this.appliedFilterProductsLocators().distributorName(1).click();
@@ -528,13 +531,14 @@ export class ApoPage {
         await this.editMedicineDetailsLocators().scheduleTypeCombobox.click();
         await this.page.getByRole('option', { name: ScheduleType.NON_SCHEDULED }).click();
         await this.editMedicineDetailsLocators().gstCombobox.click();
-        await this.page.getByRole('option', { name: GstPercent.ZERO_PERCENT }).click();
+        await this.page.getByRole('option', { name: GstPercent.ZERO_PERCENT }).first().click();
         await this.editMedicineDetailsLocators().saveProductButton.click();
         await expect(this.getToastMessageLocators().successToastMessage).toHaveText(constantData.PRODUCT_UPDATE_SUCCESS_TOAST_MSG);
     }
 
     // Sales page methods
     async selectPatient(patientName: string) {
+        await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         const locators = this.salesLocators();
         await locators.patientInput().click();
         await locators.patientInput().fill(patientName);
@@ -605,6 +609,7 @@ export class ApoPage {
         await this.applySincePastAndOrderCoverageDaysFilter(sincePastDays, orderCoverageDays);
         const medicineName = await this.appliedFilterProductsLocators().filteredMedicine(1).textContent();
         await this.appliedFilterProductsLocators().rowCheckbox(1).click();
+        // await expect(this.appliedFilterProductsLocators().rowCheckbox(1)).toBeChecked();
         await this.footerLocators().placeOrderButton.click();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
         await this.orderSummaryLocators().orderSummaryModal.waitFor({ state: 'visible' });
@@ -625,6 +630,10 @@ export class ApoPage {
             await this.appliedFilterProductsLocators().orderQtyField(randomIndex).click();
             await this.appliedFilterProductsLocators().orderQtyInput.fill('1');
             await this.appliedFilterProductsLocators().orderQtyInput.press('Enter');
+            await this.appliedFilterProductsLocators().highlightedRow.click();
+            await scrollHorizontally(this.page, -500);
+            await this.appliedFilterProductsLocators().highlightedRowCheckbox.check();
+            await expect(this.appliedFilterProductsLocators().highlightedRowCheckbox).toBeChecked();
         }
         await this.footerLocators().placeOrderButton.click();
         await this.page.locator(commonLocator.LOADER).first().waitFor({ state: 'hidden' });
