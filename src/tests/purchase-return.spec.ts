@@ -2,7 +2,7 @@ import { PurchaseOrderPage } from '../pages/purchase/purchase-order/purchase-ord
 import { PurchaseReturnPage } from '../pages/purchase/purchase-return/purchase-return-page'
 
 import test, { expect, Page } from '@playwright/test'
-import { getUserData, setUserSessionData } from '../utils/user-data'
+import { getUserData, scrollHorizontally, setUserSessionData } from '../utils/user-data'
 import { purchaseReturnColumnsLocator, purchaseReturnProductGridLocator, purchaseReturnSearchTableLocator, purchaseReturnToastLocator} from '../pages/purchase/purchase-return/locator'
 import { SalesBillPage } from '../pages/sales/sales-bill/sales-bill-page'
 import { MODULE_NAME } from '../constants/enums'
@@ -85,9 +85,9 @@ test.describe('Verify purchase return', () => {
     const medicine=await getRandomAvailableMedicine(request, token);
     await purchaseReturn.verifyReturnMedicineFromAnotherDistributor(request, medicine.medicineNameDetailed, token);
     await page.keyboard.press('Control+s');
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator(commonLocator.MODAL_OK_BUTTON)).toBeVisible();
-    await page.keyboard.press('Escape');
+    const commonField = new CommonFieldPage(page);
+    await commonField.getCommonLocators().modalOKButton.waitFor({ state: 'visible' })
+    await commonField.getCommonLocators().modalOKButton.click();
   })
 
   test("Verify you can purchase return medicine from another distributor", async ({request}) => {
@@ -157,20 +157,6 @@ test.describe('Verify purchase return', () => {
     await page.keyboard.press('Alt+o');
   });
 
-  test("verify purchase return tab will be open then columns drawer will be open then click on select all checkbox will be checked and unchecked", async () => {
-    await page.waitForLoadState('networkidle');
-    await page.keyboard.press('Alt+o');
-    const gridLocators = purchaseReturn.getGridLocators();
-    await expect(gridLocators.columnsDrawer).toBeVisible();
-    await gridLocators.selectAllCheckbox.waitFor({ state: 'visible'});
-    await expect(gridLocators.selectAllCheckbox).not.toBeChecked();
-    await gridLocators.selectAllCheckbox.click();
-    await expect(gridLocators.selectAllCheckbox).toBeChecked();
-    await gridLocators.selectAllCheckbox.click();
-    await expect(gridLocators.selectAllCheckbox).not.toBeChecked();
-    await page.keyboard.press('Escape');
-  });
-
   test("verify purchase return tab will be open then columns drawer will be open then using shortcut key on select all checkbox then checkbox will be checked and unchecked", async () => {
     await purchaseReturn.selectAllCheckboxInColumns();
   })
@@ -189,6 +175,21 @@ test.describe('Verify purchase return', () => {
     await buttonLocators.saveBillButton.click();
     await purchaseReturn.verifyDistributorErrorAndFocus();
   })
+
+  test("verify purchase return tab will be open then columns drawer will be open then click on select all checkbox will be checked and unchecked", async () => {
+    await page.waitForLoadState('networkidle');
+    await purchaseReturn.getPurchaseReturnLocators().distributorInput.waitFor({ state: 'visible' });
+    await page.keyboard.press('Alt+o');
+    const gridLocators = purchaseReturn.getGridLocators();
+    await expect(gridLocators.columnsDrawer).toBeVisible();
+    await gridLocators.selectAllCheckbox.waitFor({ state: 'visible'});
+    await expect(gridLocators.selectAllCheckbox).not.toBeChecked();
+    await gridLocators.selectAllCheckbox.click();
+    await expect(gridLocators.selectAllCheckbox).toBeChecked();
+    await gridLocators.selectAllCheckbox.click();
+    await expect(gridLocators.selectAllCheckbox).not.toBeChecked();
+    await page.keyboard.press('Escape');
+  });
 
   test("verify when click on add button then search product field will be focus.", async () => {
     const gridLocators = purchaseReturn.getGridLocators();
@@ -272,20 +273,6 @@ test.describe('Verify purchase return', () => {
     );
   })
 
-  test("verify if CD % column are checked in alt+o drawer it will be visible in product grid", async () => {
-    await purchaseReturn.verifyColumnVisibility(
-      purchaseReturnColumnsLocator.PURCHASE_RETURN_COLUMNS_CD_PERCENT,
-      'cdPer'
-    );
-  })
-
-  test("verify if Scheme column are checked in alt+o drawer it will be visible in product grid", async () => {
-    await purchaseReturn.verifyColumnVisibility(
-      purchaseReturnColumnsLocator.PURCHASE_RETURN_COLUMNS_SCHEME,
-      'scheme'
-    );
-  })
-
   test("verify if when turn on apply tcs switch then tcs column will be visible in product grid", async () => {
     const switchLocators = purchaseReturn.getSwitchLocators();
     await switchLocators.editTcsSwitch.click();
@@ -302,6 +289,14 @@ test.describe('Verify purchase return', () => {
     const switchLocators = purchaseReturn.getSwitchLocators();
     await switchLocators.editTcsSwitch.click();
     await expect(billSummaryLocators.tcsValue).not.toHaveText(await purchaseReturn.formatNumber(0));
+  })
+
+
+  test("verify if CD % column are checked in alt+o drawer it will be visible in product grid", async () => {
+    await purchaseReturn.verifyColumnVisibility(
+      purchaseReturnColumnsLocator.PURCHASE_RETURN_COLUMNS_CD_PERCENT,
+      'cdPer'
+    );
   })
 
   test("Verify purchase return tab contain purchase return reason field by default it will be Damage", async () => {
@@ -321,6 +316,13 @@ test.describe('Verify purchase return', () => {
     const switchLocators = purchaseReturn.getSwitchLocators();
     await switchLocators.applyGstSwitch.click();
     await expect(billSummaryLocators.gstValue).toHaveText(await purchaseReturn.formatNumber(0));
+  })
+
+  test("verify if Scheme column are checked in alt+o drawer it will be visible in product grid", async () => {
+    await purchaseReturn.verifyColumnVisibility(
+      purchaseReturnColumnsLocator.PURCHASE_RETURN_COLUMNS_SCHEME,
+      'scheme'
+    );
   })
 
   test("Verify if in distributor field if fill any 3 character distributor auto complete will be visible", async () => {
@@ -358,9 +360,11 @@ test.describe('Verify purchase return', () => {
 
   test("Verify product is checked then total amount will be visible in grid footer", async () => {
     await purchaseReturn.searchAndSelectProduct(getRandomMedicineName);
+    await scrollHorizontally(page, 200);
     const cellValue = await page.locator(purchaseReturnProductGridLocator.PURCHASE_RETURN_TOTAL_CELL).textContent();
     const _total = Math.round(parseFloat(cellValue || '0'));
     const gridLocators = purchaseReturn.getGridLocators();
+    await scrollHorizontally(page, -200);
     await gridLocators.checkboxFirstRow.click();
     await expect(gridLocators.checkedItemsTotal).toHaveText(`Total:₹${_total.toFixed(2)}`);
   })
@@ -387,12 +391,12 @@ test.describe('Verify purchase return', () => {
    await purchaseReturn.purchaseReturnConfiguration();
    const configLocators = purchaseReturn.getConfigurationLocators();
    await expect(configLocators.deductionPercent).toBeVisible();
-   let deductionPercentValue = await configLocators.deductionPercent.locator('input').inputValue();
+   let deductionPercentValue = await configLocators.deductionPercent.inputValue();
    await salesBill.closeTab(2);
    await purchaseReturn.verifyReturnReasonDamageToExpiry();
    const formLocators = purchaseReturn.getFormLocators();
    const expectedValue = parseFloat(deductionPercentValue).toFixed(2);
-   await expect(formLocators.deductionInput.locator('input')).toHaveValue(expectedValue);
+   await expect(formLocators.deductionInput).toHaveValue(expectedValue);
   })
 
   test("Verify if some deduction is set in configuration then return reason is Expiry then deduction percent will be applyed in bill summary", async () => {

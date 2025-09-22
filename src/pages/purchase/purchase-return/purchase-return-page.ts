@@ -130,8 +130,8 @@ export class PurchaseReturnPage {
   getFormLocators() {
     return {
       distributorInput: this.page
-        .getByTestId(purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_INPUT)
-        .locator(purchaseReturnLocator.DISTRIBUTOR_INPUT_TEXT),
+        .getByTestId(purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_INPUT),
+        // .locator(purchaseReturnLocator.DISTRIBUTOR_INPUT_TEXT),
       distributorAutocomplete: this.page.getByTestId(
         purchaseReturnLocator.PURCHASE_RETURN_DISTRIBUTOR_AUTOCOMPLETE
       ),
@@ -235,8 +235,8 @@ export class PurchaseReturnPage {
       ),
       modalPassword: this.page.getByTestId(commonLocator.MODAL_PASSWORD),
       maxReturnableQuantity: this.page
-        .getByTestId(purchaseReturnConfigLocator.MAX_RETURNABLE_QUANTITY)
-        .locator('input'),
+        .getByTestId(purchaseReturnConfigLocator.MAX_RETURNABLE_QUANTITY),
+        //.locator('input'),
       validateDistributor: this.page.getByTestId(
         purchaseReturnConfigLocator.VALIDATE_DISTRIBUTOR
       ),
@@ -332,6 +332,7 @@ export class PurchaseReturnPage {
   }
 
   async selectAllCheckboxInColumns() {
+    await this.getPurchaseReturnLocators().distributorInput.waitFor({ state: 'visible' })
     await this.page.keyboard.press('Alt+o')
     const gridLocators = this.getGridLocators()
     await expect(gridLocators.columnsDrawer).toBeVisible()
@@ -393,9 +394,9 @@ export class PurchaseReturnPage {
   }
 
   async verifyColumnVisibility(columnCheckboxId: string, columnId: string) {
+    await this.getPurchaseReturnLocators().distributorInput.waitFor({ state: 'visible' })
     await this.page.keyboard.press('Alt+o')
-    const gridLocators = this.getGridLocators()
-    await expect(gridLocators.columnsDrawer).toBeVisible()
+    await this.getGridLocators().columnsDrawer.waitFor({ state: 'visible' })
     const checkbox = this.page.getByTestId(columnCheckboxId)
     await checkbox.waitFor({ state: 'visible' })
     const isChecked = await checkbox.isChecked()
@@ -422,7 +423,8 @@ export class PurchaseReturnPage {
 
   async purchaseReturnConfiguration() {
     const configLocators = this.getConfigurationLocators()
-    await configLocators.configurationIconButton.click()
+    await configLocators.configurationIconButton.click();
+    await configLocators.configurationPasswordModalTextInput.waitFor({state:'visible' })
     await configLocators.configurationPasswordModalTextInput.click()
     await configLocators.modalPassword.fill(
       commonLocator.CONFIGURATION_PASSWORD
@@ -550,11 +552,9 @@ export class PurchaseReturnPage {
     const billSummaryLocators = this.getBillSummaryLocators()
 
     await expect(configLocators.deductionPercent).toBeVisible()
-    let deductionPercentValue = await configLocators.deductionPercent
-      .locator('input')
-      .inputValue()
+    let deductionPercentValue = await configLocators.deductionPercent.inputValue()
     if (!parseFloat(deductionPercentValue)) {
-      await configLocators.deductionPercent.locator('input').fill('10')
+      await configLocators.deductionPercent.fill('10')
       await this.page.keyboard.press('Enter')
       deductionPercentValue = '10'
     }
