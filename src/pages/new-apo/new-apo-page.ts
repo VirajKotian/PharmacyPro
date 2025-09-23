@@ -409,12 +409,12 @@ export class ApoPage {
         await expect(this.getModalLocators().confirmationLabel).toBeVisible();
         await this.getModalLocators().cancelButton.click();
         await this.distributorLocators().distributorModal.waitFor({ state: 'visible' });
-        await this.distributorLocators().distributorModal.press('Tab') 
+        await this.distributorLocators().distributorModal.press('Tab')
         if (await this.distributorLocators().distributorModal.isVisible()) {
             await this.distributorLocators().distributorModal.press('Tab')
-            await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });  
+            await this.distributorLocators().distributorModal.waitFor({ state: 'hidden' });
         }
-         await this.page.keyboard.press('Enter');
+        await this.page.keyboard.press('Enter');
 
     }
 
@@ -600,8 +600,9 @@ export class ApoPage {
         await this.selectTransactionTypeOptions(false, true, false);
         await this.applyFilter(false, false, true);
         await this.appliedFilterProductsLocators().filteredMedicine(1).waitFor({ state: 'visible' });
-        await expect(this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first()).toBeVisible();
-        await this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first().click();
+        await this.appliedFilterProductsLocators().highlightedMedicine.click();
+        await this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first().waitFor({ state: 'visible' })
+        await this.page.getByRole('gridcell').filter({ hasText: medicineName.split(" ")[0] }).first().click({ trial: false });
         await expect(this.appliedFilterProductsLocators().highlightedMedicine).toHaveText(medicineName);
     }
 
@@ -623,7 +624,7 @@ export class ApoPage {
     async applyFilterforDeductOrderedQty(sincePastDays: string, orderCoverageDays: string, checkDeductOrderedQty?: boolean, modifyOrderQty: boolean = false) {
         await this.applySincePastAndOrderCoverageDaysFilter(sincePastDays, orderCoverageDays, checkDeductOrderedQty);
         const medicineCount = await this.appliedFilterProductsLocators().medicine.count();
-        const randomIndex = Math.floor(Math.random() * (medicineCount - 1)) + 1;
+        const randomIndex = medicineCount > 1 ? Math.floor(Math.random() * (medicineCount - 1)) + 1 : 1;
         const medicineName = await this.appliedFilterProductsLocators().filteredMedicine(randomIndex).textContent();
         const orderQty = await this.appliedFilterProductsLocators().orderQtyField(randomIndex).textContent();
         if (modifyOrderQty && orderQty) {

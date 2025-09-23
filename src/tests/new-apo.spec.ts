@@ -544,6 +544,7 @@ test.describe('Verify New APO data', () => {
         await salesBillPage.getSearchAndAddMedicineLocator().product_name.click();
         await salesBillPage.getSearchAndAddMedicineLocator().product_name.press('Control+O');
         await expect(apoPage.getToastMessageLocators().successToastMessage).toHaveText(successMessageList().getProductAddedToShortBookMessage)
+        await apoPage.getToastMessageLocators().successToastMessage.waitFor({ state: 'hidden' });
         await apoPage.closeTab(2);
         await apoPage.applyShortBookFilter(getMedicineResponse.medicineNameDetailed);
         await scrollHorizontally(page, 150);
