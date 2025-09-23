@@ -10,7 +10,7 @@ export const commonLocator = {
   MODAL_OK_BUTTON: 'modal_ok_button',
   AUTOCOMPLETE_OPEN: 'autocomplete-content',
   SETTINGS_ICON: 'SettingsIcon',
-  MODAL_PASSWORD: 'modal_password',
+  MODAL_PASSWORD: 'configuration-password-model-textinput',
   SELECT_ALL_TEXT: 'Select All',
   SELECT_ALL_MODAL: '[class*="ColumnFilters_column-filters_"]',
   COLUMN_LIST: '[class*="ColumnFilters_column-filters-list-item__"]',
