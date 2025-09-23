@@ -69,7 +69,7 @@ export class PurchaseReturnPage {
       .distributorInput
       .fill(distributorName)
     await responsePromise
-    await this.commonFieldPage.getCommonLocators().autocompleteOpen.waitFor({state: 'visible'})
+    await this.commonFieldPage.getCommonLocators().autocompleteOpen.first().waitFor({state: 'visible'})
 
     await this.getPurchaseReturnLocators()
       .distributorSearchGridRow.nth(1)
